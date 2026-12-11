@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+        Contestory Shared Design Tokens
+        Single source of truth for Light & Dark theme color primitives,
+        surface/card/border/text/accent roles, shell spacing, and typography.
+    -->
+
+    <!-- ================================================================
+         LIGHT THEME TOKENS
+         ================================================================ -->
+    <!-- Surfaces -->
+    <color name="token_light_surface">#FCF8FF</color>
+    <color name="token_light_surface_subtle">#F6F2FA</color>
+    <color name="token_light_surface_container">#F0ECF4</color>
+
+    <!-- Elevated Cards & Floating Containers -->
+    <color name="token_light_card_lowest">#FFFFFF</color>
+    <color name="token_light_card_elevated">#F6F2FA</color>
+    <color name="token_light_card_floating">#EAE7EF</color>
+    <color name="token_light_card_highest">#E4E1E9</color>
+
+    <!-- Hairline Borders & Outlines -->
+    <color name="token_light_border_hairline">#C8C5D0</color>
+    <color name="token_light_border_strong">#787680</color>
+
+    <!-- Text Hierarchy -->
+    <color name="token_light_text_primary">#1B1B21</color>
+    <color name="token_light_text_secondary">#47464F</color>
+    <color name="token_light_text_muted">#787680</color>
+
+    <!-- Accent & Interactive Roles -->
+    <color name="token_light_accent">#5C51DC</color>
+    <color name="token_light_on_accent">#FFFFFF</color>
+    <color name="token_light_accent_light">#7A70EC</color>
+    <color name="token_light_accent_container">#E3DFFF</color>
+    <color name="token_light_on_accent_container">#180964</color>
+    <color name="token_light_accent_secondary">#5E5C71</color>
+    <color name="token_light_on_accent_secondary">#FFFFFF</color>
+    <color name="token_light_accent_secondary_container">#E4E0F9</color>
+    <color name="token_light_on_accent_secondary_container">#1B192C</color>
+
+    <!-- ================================================================
+         DARK THEME TOKENS
+         ================================================================ -->
+    <!-- Surfaces -->
+    <color name="token_dark_surface">#131318</color>
+    <color name="token_dark_surface_subtle">#1B1B21</color>
+    <color name="token_dark_surface_container">#1F1F25</color>
+
+    <!-- Elevated Cards & Floating Containers -->
+    <color name="token_dark_card_lowest">#0E0E13</color>
+    <color name="token_dark_card_elevated">#1B1B21</color>
+    <color name="token_dark_card_floating">#2A2930</color>
+    <color name="token_dark_card_highest">#35343A</color>
+
+    <!-- Hairline Borders & Outlines -->
+    <color name="token_dark_border_hairline">#47464F</color>
+    <color name="token_dark_border_strong">#928F9A</color>
+
+    <!-- Text Hierarchy -->
+    <color name="token_dark_text_primary">#E4E1E9</color>
+    <color name="token_dark_text_secondary">#C8C5D0</color>
+    <color name="token_dark_text_muted">#928F9A</color>
+
+    <!-- Accent & Interactive Roles -->
+    <color name="token_dark_accent">#C5C0FF</color>
+    <color name="token_dark_on_accent">#2C1E93</color>
+    <color name="token_dark_accent_light">#D7D3FF</color>
+    <color name="token_dark_accent_container">#4337B7</color>
+    <color name="token_dark_on_accent_container">#E3DFFF</color>
+    <color name="token_dark_accent_secondary">#C7C4DC</color>
+    <color name="token_dark_on_accent_secondary">#302E41</color>
+    <color name="token_dark_accent_secondary_container">#464459</color>
+    <color name="token_dark_on_accent_secondary_container">#E4E0F9</color>
+
+    <!-- ================================================================
+         GEOMETRY, HAIRLINE & SHELL CLEARANCE TOKENS
+         ================================================================ -->
+    <dimen name="token_border_hairline_width">1dp</dimen>
+    <dimen name="token_card_corner_radius">20dp</dimen>
+    <dimen name="token_card_compact_corner_radius">18dp</dimen>
+
+    <dimen name="token_header_padding_horizontal">20dp</dimen>
+    <dimen name="token_header_padding_top">20dp</dimen>
+    <dimen name="token_header_padding_bottom">12dp</dimen>
+
+    <dimen name="token_nav_pill_height">64dp</dimen>
+    <dimen name="token_nav_pill_corner_radius">28dp</dimen>
+    <dimen name="token_nav_pill_margin_horizontal">20dp</dimen>
+    <dimen name="token_nav_pill_margin_bottom">16dp</dimen>
+
+    <!-- Bottom clearance for all scrollable tabs so items clear the 64dp+16dp floating pill -->
+    <dimen name="token_scroll_bottom_clearance">96dp</dimen>
+
+    <!-- ================================================================
+         TYPOGRAPHY TOKENS (Inter UI Sans + Tabular Numerals)
+         ================================================================ -->
+    <style name="TextAppearance.Contestory.HeadlineMedium" parent="TextAppearance.Material3.HeadlineMedium">
+        <item name="fontFamily">@font/inter</item>
+        <item name="android:fontFamily">@font/inter</item>
+    </style>
+
+    <style name="TextAppearance.Contestory.TitleLarge" parent="TextAppearance.Material3.TitleLarge">
+        <item name="fontFamily">@font/inter</item>
+        <item name="android:fontFamily">@font/inter</item>
+    </style>
+
+    <style name="TextAppearance.Contestory.TitleMedium" parent="TextAppearance.Material3.TitleMedium">
+        <item name="fontFamily">@font/inter</item>
+        <item name="android:fontFamily">@font/inter</item>
+    </style>
+
+    <style name="TextAppearance.Contestory.TitleSmall" parent="TextAppearance.Material3.TitleSmall">
+        <item name="fontFamily">@font/inter</item>
+        <item name="android:fontFamily">@font/inter</item>
+    </style>
+
+    <style name="TextAppearance.Contestory.BodyLarge" parent="TextAppearance.Material3.BodyLarge">
+        <item name="fontFamily">@font/inter</item>
+        <item name="android:fontFamily">@font/inter</item>
+    </style>
+
+    <style name="TextAppearance.Contestory.BodyMedium" parent="TextAppearance.Material3.BodyMedium">
+        <item name="fontFamily">@font/inter</item>
+        <item name="android:fontFamily">@font/inter</item>
+    </style>
+
+    <style name="TextAppearance.Contestory.BodySmall" parent="TextAppearance.Material3.BodySmall">
+        <item name="fontFamily">@font/inter</item>
+        <item name="android:fontFamily">@font/inter</item>
+    </style>
+
+    <style name="TextAppearance.Contestory.LabelLarge" parent="TextAppearance.Material3.LabelLarge">
+        <item name="fontFamily">@font/inter</item>
+        <item name="android:fontFamily">@font/inter</item>
+    </style>
+
+    <style name="TextAppearance.Contestory.LabelMedium" parent="TextAppearance.Material3.LabelMedium">
+        <item name="fontFamily">@font/inter</item>
+        <item name="android:fontFamily">@font/inter</item>
+    </style>
+
+    <style name="TextAppearance.Contestory.LabelSmall" parent="TextAppearance.Material3.LabelSmall">
+        <item name="fontFamily">@font/inter</item>
+        <item name="android:fontFamily">@font/inter</item>
+    </style>
+
+    <!-- Tabular-numeric roles for clocks, durations, dates, and countdowns -->
+    <style name="TextAppearance.Contestory.TabularNumeric" parent="TextAppearance.Contestory.BodyMedium">
+        <item name="android:fontFeatureSettings">tnum</item>
+    </style>
+
+    <style name="TextAppearance.Contestory.HeaderDate" parent="TextAppearance.Contestory.LabelLarge">
+        <item name="android:fontFeatureSettings">tnum</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+    </style>
+
+    <style name="TextAppearance.Contestory.HeaderTitle" parent="TextAppearance.Contestory.HeadlineMedium">
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+
+    <style name="TextAppearance.Contestory.MetaTabular" parent="TextAppearance.Contestory.BodySmall">
+        <item name="android:fontFeatureSettings">tnum</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+    </style>
+
+    <style name="TextAppearance.Contestory.CountdownDigit" parent="TextAppearance.Contestory.TabularNumeric">
+        <item name="android:textSize">13.5sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+
+    <style name="TextAppearance.Contestory.ScheduleTime" parent="TextAppearance.Contestory.TabularNumeric">
+        <item name="android:textSize">12.5sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">?attr/colorPrimary</item>
+    </style>
+
+    <!-- ================================================================
+         SHARED COMPONENT TOKEN STYLES
+         ================================================================ -->
+    <style name="Widget.Contestory.Card.Elevated" parent="Widget.Material3.CardView.Filled">
+        <item name="cardBackgroundColor">?attr/colorSurfaceContainerLow</item>
+        <item name="cardCornerRadius">@dimen/token_card_corner_radius</item>
+        <item name="cardElevation">0dp</item>
+        <item name="strokeColor">?attr/colorOutlineVariant</item>
+        <item name="strokeWidth">@dimen/token_border_hairline_width</item>
+    </style>
+
+    <style name="Widget.Contestory.FloatingNavCard" parent="Widget.Material3.CardView.Elevated">
+        <item name="cardBackgroundColor">?attr/colorSurfaceContainerHigh</item>
+        <item name="cardCornerRadius">@dimen/token_nav_pill_corner_radius</item>
+        <item name="cardElevation">3dp</item>
+        <item name="strokeColor">?attr/colorOutlineVariant</item>
+        <item name="strokeWidth">@dimen/token_border_hairline_width</item>
+    </style>
+</resources>

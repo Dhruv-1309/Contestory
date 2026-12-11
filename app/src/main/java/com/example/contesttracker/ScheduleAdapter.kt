@@ -23,7 +23,7 @@ import java.util.*
  */
 class ScheduleAdapter(
     private val showReminderToggle: Boolean = true,
-    private val onContestClick: ((String) -> Unit)? = null,
+    private val onContestClick: ((ContestModel) -> Unit)? = null,
     private val onReminderToggle: ((ContestModel, Boolean) -> Unit)? = null
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
@@ -39,10 +39,6 @@ class ScheduleAdapter(
     fun submitContests(contests: List<ContestModel>) {
         allContests = contests
         updateItems()
-    }
-
-    fun refreshItems() {
-        notifyDataSetChanged()
     }
 
     private fun updateItems() {
@@ -135,7 +131,7 @@ class ScheduleAdapter(
             val context = itemView.context
             val displayText = getDisplayDate(context, header.dateKey)
             title.text = displayText
-            
+
             itemView.contentDescription = displayText
             androidx.core.view.ViewCompat.setStateDescription(
                 itemView,
@@ -153,6 +149,7 @@ class ScheduleAdapter(
     inner class ContestViewHolder(view: View) : RecyclerView.ViewHolder(view) {
         private val name:       TextView    = view.findViewById(R.id.contestName)
         private val time:       TextView    = view.findViewById(R.id.contestTime)
+        private val duration:   TextView    = view.findViewById(R.id.contestDuration)
         private val platform:   TextView    = view.findViewById(R.id.platformName)
         private val logo:       ImageView   = view.findViewById(R.id.platformLogo)
         private val bellButton: ImageButton = view.findViewById(R.id.bellButton)
@@ -165,7 +162,8 @@ class ScheduleAdapter(
             logo.setImageResource(p.logoResId)
 
             val startMillis = contest.startMillis
-            time.text = TIME_FMT.format(Date(startMillis))
+            time.text = ContestTimeUtils.formatClockTime(startMillis)
+            duration.text = ContestTimeUtils.formatDuration(contest.durationSeconds)
 
             val hasStarted = System.currentTimeMillis() >= startMillis
             if (showReminderToggle && !hasStarted) {
@@ -173,23 +171,20 @@ class ScheduleAdapter(
                 bindBellState(contest)
             } else {
                 bellButton.isVisible = false
+                bellButton.setOnClickListener(null)
             }
 
-            if (contest.url != null) {
-                itemView.setOnClickListener { onContestClick?.invoke(contest.url) }
-            } else {
-                itemView.setOnClickListener(null)
-            }
+            itemView.setOnClickListener { onContestClick?.invoke(contest) }
         }
 
         private fun bindBellState(contest: ContestModel) {
             val context = itemView.context
             val enabled = ReminderPreferences.isEnabled(context, contest.id)
-            updateBellIcon(enabled)
+            BellButtonUi.applyState(bellButton, enabled)
 
             bellButton.setOnClickListener {
                 val newEnabled = !ReminderPreferences.isEnabled(context, contest.id)
-                
+
                 if (newEnabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                     val alarmManager = context.getSystemService(android.app.AlarmManager::class.java)
                     if (alarmManager != null && !alarmManager.canScheduleExactAlarms()) {
@@ -203,15 +198,9 @@ class ScheduleAdapter(
                 }
 
                 ReminderPreferences.setEnabled(context, contest.id, newEnabled)
-                updateBellIcon(newEnabled)
+                BellButtonUi.applyState(bellButton, newEnabled, animateToggle = true)
                 onReminderToggle?.invoke(contest, newEnabled)
             }
-        }
-
-        private fun updateBellIcon(enabled: Boolean) {
-            bellButton.setImageResource(
-                if (enabled) R.drawable.ic_bell_on else R.drawable.ic_bell_off
-            )
         }
     }
 
@@ -221,6 +210,5 @@ class ScheduleAdapter(
 
         private val DATE_KEY_FMT = SimpleDateFormat("yyyy-MM-dd", Locale.US)
         private val DISPLAY_DATE_FMT = SimpleDateFormat("EEE, MMM d", Locale.getDefault())
-        private val TIME_FMT = SimpleDateFormat("HH:mm", Locale.getDefault())
     }
 }

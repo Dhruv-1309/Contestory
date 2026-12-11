@@ -2,21 +2,20 @@
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
+    style="@style/Widget.App.Card.Filled"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginHorizontal="16dp"
     android:layout_marginVertical="5dp"
-    app:cardBackgroundColor="@color/bg_card"
-    app:cardCornerRadius="18dp"
-    app:cardElevation="1dp"
-    app:strokeColor="@color/border"
-    app:strokeWidth="1dp">
+    android:foreground="?attr/selectableItemBackground"
+    app:cardCornerRadius="@dimen/token_card_compact_corner_radius">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:paddingHorizontal="16dp"
-        android:paddingVertical="14dp">
+        android:paddingStart="14dp"
+        android:paddingEnd="10dp"
+        android:paddingVertical="12dp">
 
         <!-- Circular Platform Logo Container -->
         <ImageView
@@ -32,67 +31,86 @@
             app:layout_constraintTop_toTopOf="parent"
             tools:src="@drawable/ic_leetcode" />
 
-        <!-- Contest name -->
+        <!-- Contest name (2-line wrap to avoid premature truncation) -->
         <TextView
             android:id="@+id/contestName"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="12dp"
-            android:layout_marginEnd="8dp"
+            android:layout_marginEnd="10dp"
             android:ellipsize="end"
-            android:maxLines="1"
-            android:textColor="@color/text_primary"
-            android:textSize="14.5sp"
+            android:lineSpacingExtra="2dp"
+            android:maxLines="2"
+            android:textAppearance="?attr/textAppearanceTitleSmall"
+            android:textColor="?attr/colorOnSurface"
             android:textStyle="bold"
-            app:layout_constraintEnd_toStartOf="@id/contestTime"
+            app:layout_constraintBottom_toTopOf="@id/platformName"
+            app:layout_constraintEnd_toStartOf="@id/timeColumn"
             app:layout_constraintStart_toEndOf="@id/platformLogo"
             app:layout_constraintTop_toTopOf="parent"
-            tools:text="Codeforces Round 900" />
+            app:layout_constraintVertical_chainStyle="packed"
+            tools:text="2026-2027 ICPC, NERC, Southern and Volga Russian Regional Contest" />
 
         <!-- Platform label below name -->
         <TextView
             android:id="@+id/platformName"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="3dp"
-            android:textColor="@color/text_secondary"
-            android:textSize="11.5sp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textAppearance="?attr/textAppearanceBodySmall"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="@id/contestName"
             app:layout_constraintStart_toStartOf="@id/contestName"
             app:layout_constraintTop_toBottomOf="@id/contestName"
             tools:text="Codeforces" />
 
-        <!-- Start time chip -->
-        <TextView
-            android:id="@+id/contestTime"
+        <!-- Aligned Start Time + Duration Column -->
+        <LinearLayout
+            android:id="@+id/timeColumn"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_badge"
-            android:backgroundTint="@color/bg_countdown"
-            android:fontFamily="monospace"
-            android:paddingHorizontal="8dp"
-            android:paddingVertical="4dp"
-            android:textColor="@color/accent_purple"
-            android:textSize="12.5sp"
-            android:textStyle="bold"
+            android:layout_marginEnd="6dp"
+            android:gravity="end"
+            android:orientation="vertical"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toStartOf="@id/bellButton"
-            app:layout_constraintTop_toTopOf="parent"
-            tools:text="20:00" />
+            app:layout_constraintTop_toTopOf="parent">
 
-        <!-- Bell toggle button -->
+            <TextView
+                android:id="@+id/contestTime"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.Contestory.ScheduleTime"
+                android:textSize="13.5sp"
+                tools:text="08:00" />
+
+            <TextView
+                android:id="@+id/contestDuration"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textAppearance="@style/TextAppearance.Contestory.MetaTabular"
+                android:textSize="11.5sp"
+                tools:text="2h 0m" />
+        </LinearLayout>
+
+        <!-- High-contrast Bell Toggle Button (48dp touch target) -->
         <ImageButton
             android:id="@+id/bellButton"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
-            android:layout_marginStart="6dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="@drawable/bg_bell_inactive"
             android:contentDescription="@string/desc_toggle_reminder"
-            android:padding="8dp"
+            android:padding="14dp"
             android:scaleType="centerInside"
             android:visibility="gone"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent"
+            tools:background="@drawable/bg_bell_active"
             tools:src="@drawable/ic_bell_on"
             tools:visibility="visible" />
 

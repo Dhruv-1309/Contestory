@@ -238,6 +238,17 @@ class ContestTrackerTest {
         assertNotEquals(id1Hour, id1HourContest2)
     }
 
+    @Test
+    fun testHeroCountdownFormatting() {
+        val multiDayMillis = ((10L * 24 + 17L) * 3600L + 30L * 60L + 21L) * 1000L
+        assertEquals("10d 17h 30m", ContestAdapter.formatHeroCountdown(multiDayMillis))
+
+        val subDayMillis = (2L * 3600L + 45L * 60L + 12L) * 1000L
+        assertEquals("02h 45m 12s", ContestAdapter.formatHeroCountdown(subDayMillis))
+
+        assertEquals("00h 00m 00s", ContestAdapter.formatHeroCountdown(-5000L))
+    }
+
     private class FakeSharedPreferences : SharedPreferences {
         val map = mutableMapOf<String, Any?>()
 

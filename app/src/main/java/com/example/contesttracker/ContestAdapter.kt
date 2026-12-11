@@ -2,7 +2,6 @@ package com.example.contesttracker
 
 import android.app.AlarmManager
 import android.content.Intent
-import android.content.res.ColorStateList
 import android.net.Uri
 import android.os.Build
 import android.os.Handler
@@ -26,8 +25,9 @@ import java.util.concurrent.TimeUnit
 
 class ContestAdapter(
     private val onOpenContest: (String) -> Unit,
-    private val onReminderToggle: ((ContestModel, Boolean) -> Unit)? = null
-) : ListAdapter<ContestModel, ContestAdapter.ContestViewHolder>(ContestDiffCallback()) {
+    private val onReminderToggle: ((ContestModel, Boolean) -> Unit)? = null,
+    private val compact: Boolean = false
+) : ListAdapter<ContestModel, RecyclerView.ViewHolder>(ContestDiffCallback()) {
 
     private val countdownHandler = Handler(Looper.getMainLooper())
     private var isCountdownActive = false
@@ -44,6 +44,7 @@ class ContestAdapter(
     }
 
     fun startCountdown() {
+        if (compact) return
         if (!isCountdownActive && currentList.isNotEmpty()) {
             isCountdownActive = true
             countdownHandler.post(countdownRunnable)
@@ -63,18 +64,25 @@ class ContestAdapter(
         }
     }
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ContestViewHolder {
-        val view = LayoutInflater.from(parent.context)
-            .inflate(R.layout.item_contest, parent, false)
-        return ContestViewHolder(view)
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
+        val inflater = LayoutInflater.from(parent.context)
+        return if (compact) {
+            CompactViewHolder(inflater.inflate(R.layout.item_upcoming_compact, parent, false))
+        } else {
+            ContestViewHolder(inflater.inflate(R.layout.item_contest, parent, false))
+        }
     }
 
-    override fun onBindViewHolder(holder: ContestViewHolder, position: Int) {
-        holder.bind(getItem(position))
+    override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
+        val contest = getItem(position)
+        when (holder) {
+            is ContestViewHolder -> holder.bind(contest)
+            is CompactViewHolder -> holder.bind(contest)
+        }
     }
 
-    override fun onBindViewHolder(holder: ContestViewHolder, position: Int, payloads: MutableList<Any>) {
-        if (payloads.contains(COUNTDOWN_PAYLOAD)) {
+    override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int, payloads: MutableList<Any>) {
+        if (holder is ContestViewHolder && payloads.contains(COUNTDOWN_PAYLOAD)) {
             holder.updateCountdown(getItem(position))
         } else {
             super.onBindViewHolder(holder, position, payloads)
@@ -86,8 +94,30 @@ class ContestAdapter(
         super.onDetachedFromRecyclerView(recyclerView)
     }
 
+    private fun bindReminderBell(bellButton: ImageButton, contest: ContestModel) {
+        val context = bellButton.context
+        val isReminderEnabled = ReminderPreferences.isEnabled(context, contest.id)
+        BellButtonUi.applyState(bellButton, isReminderEnabled)
+        bellButton.setOnClickListener {
+            val newEnabled = !ReminderPreferences.isEnabled(context, contest.id)
+            if (newEnabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                val alarmManager = context.getSystemService(AlarmManager::class.java)
+                if (alarmManager != null && !alarmManager.canScheduleExactAlarms()) {
+                    val intent = Intent(
+                        Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                        Uri.parse("package:${context.packageName}")
+                    )
+                    context.startActivity(intent)
+                    return@setOnClickListener
+                }
+            }
+            ReminderPreferences.setEnabled(context, contest.id, newEnabled)
+            BellButtonUi.applyState(bellButton, newEnabled, animateToggle = true)
+            onReminderToggle?.invoke(contest, newEnabled)
+        }
+    }
+
     inner class ContestViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        private val platformBadgeContainer: View = itemView.findViewById(R.id.platformBadgeContainer)
         private val platformBadgeText: TextView = itemView.findViewById(R.id.platformBadgeText)
         private val platformLogo: ImageView = itemView.findViewById(R.id.platformLogo)
         private val liveBadge: View = itemView.findViewById(R.id.liveBadge)
@@ -95,9 +125,7 @@ class ContestAdapter(
         private val contestNameText: TextView = itemView.findViewById(R.id.contestNameText)
         private val durationText: TextView = itemView.findViewById(R.id.durationText)
         private val timerIcon: ImageView = itemView.findViewById(R.id.timerIcon)
-        private val hoursBox: TextView = itemView.findViewById(R.id.hoursBox)
-        private val minutesBox: TextView = itemView.findViewById(R.id.minutesBox)
-        private val secondsBox: TextView = itemView.findViewById(R.id.secondsBox)
+        private val countdownText: TextView = itemView.findViewById(R.id.countdownText)
         private val timeRangeText: TextView = itemView.findViewById(R.id.timeRangeText)
         private val openButton: MaterialButton = itemView.findViewById(R.id.openContestButton)
 
@@ -109,63 +137,37 @@ class ContestAdapter(
             platformLogo.imageTintList = null
             platformLogo.setImageResource(platform.logoResId)
 
-            val (bgColor, textColor) = when (platform) {
-                Platform.CODEFORCES -> R.color.platform_codeforces_bg to R.color.platform_codeforces_text
-                Platform.LEETCODE   -> R.color.platform_leetcode_bg to R.color.platform_leetcode_text
-                Platform.ATCODER    -> R.color.platform_atcoder_bg to R.color.platform_atcoder_text
-                Platform.CODECHEF   -> R.color.platform_codechef_bg to R.color.platform_codechef_text
+            val textColor = when (platform) {
+                Platform.CODEFORCES -> R.color.platform_codeforces_text
+                Platform.LEETCODE   -> R.color.platform_leetcode_text
+                Platform.ATCODER    -> R.color.platform_atcoder_text
+                Platform.CODECHEF   -> R.color.platform_codechef_text
             }
-            
-            val resolvedTextColor = ContextCompat.getColor(context, textColor)
-            platformBadgeContainer.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(context, bgColor))
-            platformBadgeText.setTextColor(resolvedTextColor)
-            
+            platformBadgeText.setTextColor(ContextCompat.getColor(context, textColor))
+
             contestNameText.text = contest.name
             durationText.text = ContestTimeUtils.formatDuration(contest.durationSeconds)
-            
+
             val startMillis = contest.startMillis
             val endMillis = contest.endMillis
             val now = System.currentTimeMillis()
-            
+
             val isLive = now in startMillis..endMillis
             liveBadge.isVisible = isLive
-            
-            // Bell toggle on Home card for upcoming contests
+
             if (now < startMillis) {
                 contestBellButton.isVisible = true
-                val isReminderEnabled = ReminderPreferences.isEnabled(context, contest.id)
-                contestBellButton.setImageResource(
-                    if (isReminderEnabled) R.drawable.ic_bell_on else R.drawable.ic_bell_off
-                )
-                contestBellButton.setOnClickListener {
-                    val newEnabled = !ReminderPreferences.isEnabled(context, contest.id)
-                    if (newEnabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                        val alarmManager = context.getSystemService(AlarmManager::class.java)
-                        if (alarmManager != null && !alarmManager.canScheduleExactAlarms()) {
-                            val intent = Intent(
-                                Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
-                                Uri.parse("package:${context.packageName}")
-                            )
-                            context.startActivity(intent)
-                            return@setOnClickListener
-                        }
-                    }
-                    ReminderPreferences.setEnabled(context, contest.id, newEnabled)
-                    contestBellButton.setImageResource(
-                        if (newEnabled) R.drawable.ic_bell_on else R.drawable.ic_bell_off
-                    )
-                    onReminderToggle?.invoke(contest, newEnabled)
-                }
+                bindReminderBell(contestBellButton, contest)
             } else {
                 contestBellButton.isVisible = false
                 contestBellButton.setOnClickListener(null)
             }
 
             val targetTime = if (now < startMillis) startMillis else endMillis
-            val formattedTime = TIME_RANGE_FMT.format(Date(targetTime))
+            val formattedTime = ContestTimeUtils.formatClockTime(targetTime)
             val timeLabelRes = if (now < startMillis) R.string.starts_at else R.string.ends_at
             timeRangeText.text = context.getString(timeLabelRes, formattedTime)
-            
+
             updateCountdown(contest)
 
             if (contest.url != null) {
@@ -181,29 +183,83 @@ class ContestAdapter(
             val startMillis = contest.startMillis
             val endMillis = contest.endMillis
             val now = System.currentTimeMillis()
-            
+
             // Live contests count down to contest end time; upcoming contests count down to start time!
             val diff = when {
                 now < startMillis -> (startMillis - now).coerceAtLeast(0)
                 now in startMillis..endMillis -> (endMillis - now).coerceAtLeast(0)
                 else -> 0L
             }
-            
-            val h = TimeUnit.MILLISECONDS.toHours(diff)
-            val m = TimeUnit.MILLISECONDS.toMinutes(diff) % 60
+
+            countdownText.text = formatHeroCountdown(diff)
             val s = TimeUnit.MILLISECONDS.toSeconds(diff) % 60
-            
-            hoursBox.text = "%02d".format(h)
-            minutesBox.text = "%02d".format(m)
-            secondsBox.text = "%02d".format(s)
-            
             timerIcon.rotation = s * 6f
+        }
+    }
+
+    inner class CompactViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+        private val logo: ImageView = itemView.findViewById(R.id.platformLogo)
+        private val name: TextView = itemView.findViewById(R.id.contestName)
+        private val platformMeta: TextView = itemView.findViewById(R.id.platformName)
+        private val timeText: TextView = itemView.findViewById(R.id.contestTime)
+        private val bellButton: ImageButton = itemView.findViewById(R.id.bellButton)
+
+        fun bind(contest: ContestModel) {
+            val platform = contest.platform ?: return
+
+            logo.imageTintList = null
+            logo.setImageResource(platform.logoResId)
+            name.text = contest.name
+            platformMeta.text = "${platform.displayName}, ${ContestTimeUtils.formatDuration(contest.durationSeconds)}"
+            timeText.text = formatCompactStartTime(contest.startMillis)
+
+            if (System.currentTimeMillis() < contest.startMillis) {
+                bellButton.isVisible = true
+                bindReminderBell(bellButton, contest)
+            } else {
+                bellButton.isVisible = false
+                bellButton.setOnClickListener(null)
+            }
+
+            if (contest.url != null) {
+                itemView.setOnClickListener { onOpenContest(contest.url) }
+            } else {
+                itemView.setOnClickListener(null)
+            }
         }
     }
 
     companion object {
         private const val COUNTDOWN_PAYLOAD = "countdown"
-        private val TIME_RANGE_FMT = SimpleDateFormat("h:mm a", Locale.getDefault())
+        private val COMPACT_DAY_KEY_FMT = SimpleDateFormat("yyyyMMdd", Locale.US)
+        private val COMPACT_DATE_FMT = SimpleDateFormat("MMM d", Locale.getDefault())
+
+        fun formatHeroCountdown(diffMillis: Long): String {
+            val clamped = diffMillis.coerceAtLeast(0L)
+            val days = TimeUnit.MILLISECONDS.toDays(clamped)
+            val hours = TimeUnit.MILLISECONDS.toHours(clamped) % 24
+            val minutes = TimeUnit.MILLISECONDS.toMinutes(clamped) % 60
+            val seconds = TimeUnit.MILLISECONDS.toSeconds(clamped) % 60
+            return if (days > 0) {
+                "${days}d %02dh %02dm".format(hours, minutes)
+            } else {
+                "%02dh %02dm %02ds".format(hours, minutes, seconds)
+            }
+        }
+
+        private fun formatCompactStartTime(startMillis: Long): String {
+            val startDate = Date(startMillis)
+            val startKey = COMPACT_DAY_KEY_FMT.format(startDate)
+            val todayKey = COMPACT_DAY_KEY_FMT.format(Date())
+            val tomorrowCal = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, 1) }
+            val tomorrowKey = COMPACT_DAY_KEY_FMT.format(tomorrowCal.time)
+            val timeStr = ContestTimeUtils.formatClockTime(startMillis)
+            return when (startKey) {
+                todayKey -> "Today, $timeStr"
+                tomorrowKey -> "Tomorrow, $timeStr"
+                else -> "${COMPACT_DATE_FMT.format(startDate)}, $timeStr"
+            }
+        }
     }
 }
 

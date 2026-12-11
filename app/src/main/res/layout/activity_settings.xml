@@ -4,7 +4,8 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_primary"
+    android:background="?attr/colorSurface"
+    android:clipToPadding="false"
     android:fillViewport="true"
     android:visibility="gone"
     tools:visibility="visible">
@@ -14,172 +15,300 @@
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:paddingHorizontal="20dp"
-        android:paddingTop="8dp"
-        android:paddingBottom="100dp">
+        android:paddingTop="4dp"
+        android:paddingBottom="@dimen/token_scroll_bottom_clearance">
 
         <!-- Card 1: Platforms Subscription -->
         <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.App.Card.Filled"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            app:cardBackgroundColor="@color/bg_card"
-            app:cardCornerRadius="20dp"
-            app:cardElevation="0dp"
-            app:strokeColor="@color/border"
-            app:strokeWidth="1dp">
+            android:layout_marginTop="4dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="18dp">
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="14dp">
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:letterSpacing="0.1"
+                    android:letterSpacing="0.08"
                     android:text="@string/platforms_section"
-                    android:textColor="@color/accent_purple"
-                    android:textSize="12sp"
-                    android:textStyle="bold" />
+                    android:textAppearance="?attr/textAppearanceLabelLarge"
+                    android:textColor="?attr/colorPrimary" />
 
-                <com.google.android.material.materialswitch.MaterialSwitch
-                    android:id="@+id/switchCodeforces"
+                <!-- Codeforces Row -->
+                <LinearLayout
+                    android:id="@+id/rowCodeforces"
                     android:layout_width="match_parent"
                     android:layout_height="48dp"
-                    android:layout_marginTop="12dp"
-                    android:text="Codeforces"
-                    android:textColor="@color/text_primary"
-                    android:textSize="15sp"
-                    app:thumbTint="@color/accent_purple"
-                    app:trackTint="@color/border" />
+                    android:layout_marginTop="8dp"
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
 
-                <com.google.android.material.materialswitch.MaterialSwitch
-                    android:id="@+id/switchLeetCode"
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:layout_marginEnd="12dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_codeforces" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Codeforces"
+                        android:textAppearance="?attr/textAppearanceBodyLarge"
+                        android:textColor="?attr/colorOnSurface" />
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/switchCodeforces"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:contentDescription="Codeforces"
+                        android:minHeight="0dp"
+                        android:minWidth="0dp"
+                        android:scaleX="0.88"
+                        android:scaleY="0.88"
+                        app:thumbTint="@color/selector_switch_thumb"
+                        app:trackDecorationTint="@color/selector_switch_track_decoration"
+                        app:trackTint="@color/selector_switch_track" />
+                </LinearLayout>
+
+                <!-- LeetCode Row -->
+                <LinearLayout
+                    android:id="@+id/rowLeetCode"
                     android:layout_width="match_parent"
                     android:layout_height="48dp"
-                    android:text="LeetCode"
-                    android:textColor="@color/text_primary"
-                    android:textSize="15sp"
-                    app:thumbTint="@color/accent_purple"
-                    app:trackTint="@color/border" />
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
 
-                <com.google.android.material.materialswitch.MaterialSwitch
-                    android:id="@+id/switchCodeChef"
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:layout_marginEnd="12dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_leetcode" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="LeetCode"
+                        android:textAppearance="?attr/textAppearanceBodyLarge"
+                        android:textColor="?attr/colorOnSurface" />
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/switchLeetCode"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:contentDescription="LeetCode"
+                        android:minHeight="0dp"
+                        android:minWidth="0dp"
+                        android:scaleX="0.88"
+                        android:scaleY="0.88"
+                        app:thumbTint="@color/selector_switch_thumb"
+                        app:trackDecorationTint="@color/selector_switch_track_decoration"
+                        app:trackTint="@color/selector_switch_track" />
+                </LinearLayout>
+
+                <!-- CodeChef Row -->
+                <LinearLayout
+                    android:id="@+id/rowCodeChef"
                     android:layout_width="match_parent"
                     android:layout_height="48dp"
-                    android:text="CodeChef"
-                    android:textColor="@color/text_primary"
-                    android:textSize="15sp"
-                    app:thumbTint="@color/accent_purple"
-                    app:trackTint="@color/border" />
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
 
-                <com.google.android.material.materialswitch.MaterialSwitch
-                    android:id="@+id/switchAtCoder"
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:layout_marginEnd="12dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_codechef" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="CodeChef"
+                        android:textAppearance="?attr/textAppearanceBodyLarge"
+                        android:textColor="?attr/colorOnSurface" />
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/switchCodeChef"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:contentDescription="CodeChef"
+                        android:minHeight="0dp"
+                        android:minWidth="0dp"
+                        android:scaleX="0.88"
+                        android:scaleY="0.88"
+                        app:thumbTint="@color/selector_switch_thumb"
+                        app:trackDecorationTint="@color/selector_switch_track_decoration"
+                        app:trackTint="@color/selector_switch_track" />
+                </LinearLayout>
+
+                <!-- AtCoder Row -->
+                <LinearLayout
+                    android:id="@+id/rowAtCoder"
                     android:layout_width="match_parent"
                     android:layout_height="48dp"
-                    android:text="AtCoder"
-                    android:textColor="@color/text_primary"
-                    android:textSize="15sp"
-                    app:thumbTint="@color/accent_purple"
-                    app:trackTint="@color/border" />
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:layout_marginEnd="12dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_atcoder" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="AtCoder"
+                        android:textAppearance="?attr/textAppearanceBodyLarge"
+                        android:textColor="?attr/colorOnSurface" />
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/switchAtCoder"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:contentDescription="AtCoder"
+                        android:minHeight="0dp"
+                        android:minWidth="0dp"
+                        android:scaleX="0.88"
+                        android:scaleY="0.88"
+                        app:thumbTint="@color/selector_switch_thumb"
+                        app:trackDecorationTint="@color/selector_switch_track_decoration"
+                        app:trackTint="@color/selector_switch_track" />
+                </LinearLayout>
 
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
         <!-- Card 2: Notifications -->
         <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.App.Card.Filled"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            app:cardBackgroundColor="@color/bg_card"
-            app:cardCornerRadius="20dp"
-            app:cardElevation="0dp"
-            app:strokeColor="@color/border"
-            app:strokeWidth="1dp">
+            android:layout_marginTop="12dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="18dp">
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="14dp">
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:letterSpacing="0.1"
-                    android:text="NOTIFICATIONS"
-                    android:textColor="@color/accent_purple"
-                    android:textSize="12sp"
-                    android:textStyle="bold" />
+                    android:letterSpacing="0.08"
+                    android:text="@string/notifications_section"
+                    android:textAppearance="?attr/textAppearanceLabelLarge"
+                    android:textColor="?attr/colorPrimary" />
 
-                <com.google.android.material.materialswitch.MaterialSwitch
-                    android:id="@+id/switchEnableNotifications"
+                <LinearLayout
+                    android:id="@+id/rowEnableNotifications"
                     android:layout_width="match_parent"
                     android:layout_height="48dp"
-                    android:layout_marginTop="12dp"
-                    android:text="Enable Notifications"
-                    android:textColor="@color/text_primary"
-                    android:textSize="15sp"
-                    app:thumbTint="@color/accent_purple"
-                    app:trackTint="@color/border" />
+                    android:layout_marginTop="8dp"
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Enable Notifications"
+                        android:textAppearance="?attr/textAppearanceBodyLarge"
+                        android:textColor="?attr/colorOnSurface" />
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/switchEnableNotifications"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:contentDescription="Enable Notifications"
+                        android:minHeight="0dp"
+                        android:minWidth="0dp"
+                        android:scaleX="0.88"
+                        android:scaleY="0.88"
+                        app:thumbTint="@color/selector_switch_thumb"
+                        app:trackDecorationTint="@color/selector_switch_track_decoration"
+                        app:trackTint="@color/selector_switch_track" />
+                </LinearLayout>
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnFixAlarmPermission"
                     style="@style/Widget.Material3.Button.OutlinedButton"
                     android:layout_width="match_parent"
                     android:layout_height="48dp"
-                    android:layout_marginTop="16dp"
+                    android:layout_marginTop="10dp"
                     android:text="Fix Alarm Permission"
                     android:textAllCaps="false"
-                    android:textColor="@color/accent_purple"
                     android:textSize="15sp"
                     android:visibility="gone"
-                    app:cornerRadius="14dp"
-                    app:strokeColor="@color/accent_purple" />
+                    app:cornerRadius="12dp" />
 
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Card 3: Theme Selector -->
+        <!-- Card 3: Appearance -->
         <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.App.Card.Filled"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            app:cardBackgroundColor="@color/bg_card"
-            app:cardCornerRadius="20dp"
-            app:cardElevation="0dp"
-            app:strokeColor="@color/border"
-            app:strokeWidth="1dp">
+            android:layout_marginTop="12dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="18dp">
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="14dp">
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:letterSpacing="0.1"
-                    android:text="APPEARANCE"
-                    android:textColor="@color/accent_purple"
-                    android:textSize="12sp"
-                    android:textStyle="bold" />
+                    android:letterSpacing="0.08"
+                    android:text="@string/appearance_section"
+                    android:textAppearance="?attr/textAppearanceLabelLarge"
+                    android:textColor="?attr/colorPrimary" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
+                    android:layout_marginTop="4dp"
                     android:text="Choose your preferred app theme"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="13sp" />
+                    android:textAppearance="?attr/textAppearanceBodySmall"
+                    android:textColor="?attr/colorOnSurfaceVariant" />
 
                 <com.google.android.material.chip.ChipGroup
                     android:id="@+id/themeChipGroup"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
+                    android:layout_marginTop="10dp"
                     app:chipSpacingHorizontal="8dp"
                     app:selectionRequired="true"
                     app:singleSelection="true">
@@ -190,9 +319,13 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="System"
-                        android:textColor="@color/text_primary"
+                        android:textColor="@color/selector_chip_text"
+                        app:checkedIconVisible="false"
                         app:chipBackgroundColor="@color/selector_chip_bg"
-                        app:chipStrokeWidth="0dp" />
+                        app:chipCornerRadius="100dp"
+                        app:chipMinHeight="34dp"
+                        app:chipStrokeColor="@color/selector_chip_stroke"
+                        app:chipStrokeWidth="1dp" />
 
                     <com.google.android.material.chip.Chip
                         android:id="@+id/chipThemeLight"
@@ -200,9 +333,13 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Light"
-                        android:textColor="@color/text_primary"
+                        android:textColor="@color/selector_chip_text"
+                        app:checkedIconVisible="false"
                         app:chipBackgroundColor="@color/selector_chip_bg"
-                        app:chipStrokeWidth="0dp" />
+                        app:chipCornerRadius="100dp"
+                        app:chipMinHeight="34dp"
+                        app:chipStrokeColor="@color/selector_chip_stroke"
+                        app:chipStrokeWidth="1dp" />
 
                     <com.google.android.material.chip.Chip
                         android:id="@+id/chipThemeDark"
@@ -210,62 +347,46 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Dark"
-                        android:textColor="@color/text_primary"
+                        android:textColor="@color/selector_chip_text"
+                        app:checkedIconVisible="false"
                         app:chipBackgroundColor="@color/selector_chip_bg"
-                        app:chipStrokeWidth="0dp" />
+                        app:chipCornerRadius="100dp"
+                        app:chipMinHeight="34dp"
+                        app:chipStrokeColor="@color/selector_chip_stroke"
+                        app:chipStrokeWidth="1dp" />
 
                 </com.google.android.material.chip.ChipGroup>
 
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Save Button -->
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/saveSettingsButton"
-            android:layout_width="match_parent"
-            android:layout_height="54dp"
-            android:layout_marginTop="24dp"
-            android:backgroundTint="@color/accent_purple"
-            android:text="@string/save_settings"
-            android:textAllCaps="false"
-            android:textColor="@color/bg_card"
-            android:textSize="16sp"
-            android:textStyle="bold"
-            app:cornerRadius="16dp"
-            app:elevation="4dp" />
-
-        <!-- App Updates Card -->
+        <!-- Card 4: App Updates -->
         <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.App.Card.Filled"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            app:cardBackgroundColor="@color/bg_card"
-            app:cardCornerRadius="20dp"
-            app:cardElevation="0dp"
-            app:strokeColor="@color/border"
-            app:strokeWidth="1dp">
+            android:layout_marginTop="12dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="18dp">
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="14dp">
 
-                <!-- Section header -->
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:letterSpacing="0.1"
+                    android:letterSpacing="0.08"
                     android:text="@string/update_section_title"
-                    android:textColor="@color/accent_purple"
-                    android:textSize="12sp"
-                    android:textStyle="bold" />
+                    android:textAppearance="?attr/textAppearanceLabelLarge"
+                    android:textColor="?attr/colorPrimary" />
 
                 <!-- Current version row -->
                 <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="48dp"
-                    android:layout_marginTop="14dp"
+                    android:layout_height="44dp"
+                    android:layout_marginTop="8dp"
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
@@ -274,28 +395,27 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="@string/current_version_label"
-                        android:textColor="@color/text_primary"
-                        android:textSize="15sp" />
+                        android:textAppearance="?attr/textAppearanceBodyLarge"
+                        android:textColor="?attr/colorOnSurface" />
 
                     <TextView
                         android:id="@+id/tvCurrentVersion"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="14sp" />
+                        android:textAppearance="@style/TextAppearance.Contestory.MetaTabular"
+                        android:textColor="?attr/colorOnSurfaceVariant" />
 
                 </LinearLayout>
 
-                <!-- Divider -->
-                <View
+                <com.google.android.material.divider.MaterialDivider
                     android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:background="@color/border" />
+                    android:layout_height="wrap_content"
+                    app:dividerColor="?attr/colorOutlineVariant" />
 
                 <!-- Last checked row -->
                 <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="48dp"
+                    android:layout_height="44dp"
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
@@ -304,38 +424,37 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="@string/last_checked_label"
-                        android:textColor="@color/text_primary"
-                        android:textSize="15sp" />
+                        android:textAppearance="?attr/textAppearanceBodyLarge"
+                        android:textColor="?attr/colorOnSurface" />
 
                     <TextView
                         android:id="@+id/tvLastChecked"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="14sp" />
+                        android:textAppearance="@style/TextAppearance.Contestory.MetaTabular"
+                        android:textColor="?attr/colorOnSurfaceVariant" />
 
                 </LinearLayout>
 
-                <!-- Divider -->
-                <View
+                <com.google.android.material.divider.MaterialDivider
                     android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:background="@color/border" />
+                    android:layout_height="wrap_content"
+                    app:dividerColor="?attr/colorOutlineVariant" />
 
                 <!-- Update channel label + chips -->
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="14dp"
+                    android:layout_marginTop="10dp"
                     android:text="@string/update_channel_label"
-                    android:textColor="@color/text_primary"
-                    android:textSize="15sp" />
+                    android:textAppearance="?attr/textAppearanceBodyLarge"
+                    android:textColor="?attr/colorOnSurface" />
 
                 <com.google.android.material.chip.ChipGroup
                     android:id="@+id/chipGroupUpdateChannel"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
+                    android:layout_marginTop="8dp"
                     app:chipSpacingHorizontal="8dp"
                     app:selectionRequired="true"
                     app:singleSelection="true">
@@ -346,9 +465,13 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/channel_stable"
-                        android:textColor="@color/text_primary"
+                        android:textColor="@color/selector_chip_text"
+                        app:checkedIconVisible="false"
                         app:chipBackgroundColor="@color/selector_chip_bg"
-                        app:chipStrokeWidth="0dp" />
+                        app:chipCornerRadius="100dp"
+                        app:chipMinHeight="34dp"
+                        app:chipStrokeColor="@color/selector_chip_stroke"
+                        app:chipStrokeWidth="1dp" />
 
                     <com.google.android.material.chip.Chip
                         android:id="@+id/chipBeta"
@@ -356,9 +479,13 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/channel_beta"
-                        android:textColor="@color/text_primary"
+                        android:textColor="@color/selector_chip_text"
+                        app:checkedIconVisible="false"
                         app:chipBackgroundColor="@color/selector_chip_bg"
-                        app:chipStrokeWidth="0dp" />
+                        app:chipCornerRadius="100dp"
+                        app:chipMinHeight="34dp"
+                        app:chipStrokeColor="@color/selector_chip_stroke"
+                        app:chipStrokeWidth="1dp" />
 
                 </com.google.android.material.chip.ChipGroup>
 
@@ -368,94 +495,78 @@
                     style="@style/Widget.Material3.Button.OutlinedButton"
                     android:layout_width="match_parent"
                     android:layout_height="48dp"
-                    android:layout_marginTop="16dp"
+                    android:layout_marginTop="12dp"
                     android:text="@string/check_for_updates"
                     android:textAllCaps="false"
-                    android:textColor="@color/accent_purple"
                     android:textSize="15sp"
-                    app:cornerRadius="14dp"
-                    app:strokeColor="@color/accent_purple" />
+                    app:cornerRadius="12dp" />
 
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- About Card -->
-
+        <!-- Card 5: About -->
         <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.App.Card.Filled"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="28dp"
-            app:cardBackgroundColor="@color/bg_card"
-            app:cardCornerRadius="20dp"
-            app:cardElevation="0dp"
-            app:strokeColor="@color/border"
-            app:strokeWidth="1dp">
+            android:layout_marginTop="12dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center_horizontal"
                 android:orientation="vertical"
-                android:padding="20dp">
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="16dp">
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:letterSpacing="0.1"
+                    android:letterSpacing="0.08"
                     android:text="@string/about_title"
-                    android:textColor="@color/about_label"
-                    android:textSize="12sp"
-                    android:textStyle="bold" />
+                    android:textAppearance="?attr/textAppearanceLabelLarge"
+                    android:textColor="?attr/colorPrimary" />
 
                 <TextView
                     android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="@string/app_name"
+                    android:textAppearance="?attr/textAppearanceTitleLarge"
+                    android:textColor="?attr/colorOnSurface"
+                    android:textStyle="bold" />
+
+                <com.google.android.material.divider.MaterialDivider
+                    android:layout_width="100dp"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
-                    android:text="@string/app_name"
-                    android:textColor="@color/text_primary"
-                    android:textSize="20sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/versionInfoText"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="@string/version_info"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="13sp" />
-
-                <View
-                    android:layout_width="100dp"
-                    android:layout_height="1dp"
-                    android:layout_marginTop="16dp"
-                    android:layout_marginBottom="16dp"
-                    android:background="@color/border" />
+                    android:layout_marginBottom="12dp"
+                    app:dividerColor="?attr/colorOutlineVariant" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/dev_by"
-                    android:textColor="@color/dev_label"
-                    android:textSize="13sp" />
+                    android:textAppearance="?attr/textAppearanceBodySmall"
+                    android:textColor="?attr/colorOnSurfaceVariant" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
                     android:text="@string/dev_name_dhruv"
-                    android:textColor="@color/dev_name"
-                    android:textSize="15sp"
+                    android:textAppearance="?attr/textAppearanceTitleSmall"
+                    android:textColor="?attr/colorPrimary"
                     android:textStyle="bold" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="20dp"
+                    android:layout_marginTop="14dp"
                     android:gravity="center"
                     android:text="@string/copyright"
-                    android:textColor="@color/copyright_text"
-                    android:textSize="11sp" />
+                    android:textAppearance="?attr/textAppearanceLabelSmall"
+                    android:textColor="?attr/colorOnSurfaceVariant" />
 
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>

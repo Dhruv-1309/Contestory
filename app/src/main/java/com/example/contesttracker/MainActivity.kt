@@ -8,7 +8,7 @@ import android.os.Bundle
 import android.provider.Settings
 import android.util.TypedValue
 import android.view.View
-import android.widget.ImageButton
+import android.widget.ImageView
 import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
@@ -24,9 +24,11 @@ import com.example.contesttracker.update.ApkInstaller
 import com.example.contesttracker.update.UpdateManager
 import com.example.contesttracker.update.UpdatePreferences
 import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
+import com.google.android.material.color.DynamicColors
 import com.google.android.material.materialswitch.MaterialSwitch
 import java.io.File
 import java.text.SimpleDateFormat
@@ -43,7 +45,8 @@ class MainActivity : AppCompatActivity() {
     
     private lateinit var progressBar: ProgressBar
     private lateinit var bottomNavigation: BottomNavigationView
-    private lateinit var themeToggleButton: ImageButton
+    private lateinit var currentDateText: TextView
+    private lateinit var headerTitleText: TextView
     
     private lateinit var homeLayout: View
     private lateinit var scheduleLayout: View
@@ -52,11 +55,12 @@ class MainActivity : AppCompatActivity() {
     
     private lateinit var emptyState: View
     private lateinit var remindersEmptyState: View
+    private lateinit var btnBrowseSchedule: MaterialButton
     private lateinit var homeEmptyState: View
     private lateinit var homeEmptyTitle: TextView
     private lateinit var homeEmptySubtitle: TextView
     private lateinit var liveNowLabel: View
-    private lateinit var upcomingLabel: View
+    private lateinit var upcomingHeaderRow: View
     private lateinit var staleBanner: TextView
     private lateinit var alarmPermissionBanner: TextView
     private lateinit var batteryOptBanner: TextView
@@ -72,9 +76,10 @@ class MainActivity : AppCompatActivity() {
     }
 
     private var isSyncingPlatforms = false
+    private var activeToast: Toast? = null
     private val selectedPlatforms = mutableSetOf<Platform>()
-    private val platformChips = mutableMapOf<Platform, Chip>()
-    private var allChip: Chip? = null
+    private val platformChips = mutableMapOf<Platform, MutableList<Chip>>()
+    private val allChips = mutableListOf<Chip>()
     private val platformSwitches = mutableMapOf<Platform, MaterialSwitch>()
 
     private fun loadSelectedPlatforms() {
@@ -86,10 +91,10 @@ class MainActivity : AppCompatActivity() {
         isSyncingPlatforms = true
         try {
             val allSelected = PlatformPreferences.areAllPlatformsSelected(selectedPlatforms)
-            allChip?.isChecked = allSelected
+            allChips.forEach { it.isChecked = allSelected }
             Platform.entries.forEach { platform ->
                 val isSelected = selectedPlatforms.contains(platform)
-                platformChips[platform]?.isChecked = isSelected
+                platformChips[platform]?.forEach { it.isChecked = isSelected }
                 platformSwitches[platform]?.isChecked = isSelected
             }
         } finally {
@@ -139,6 +144,9 @@ class MainActivity : AppCompatActivity() {
         val savedTheme = prefs.getString("app_theme", "system") ?: "system"
         applyAppTheme(savedTheme)
 
+        // Apply Material You Dynamic Color on Android 12+ (falls back to #5C51DC M3 palette)
+        DynamicColors.applyToActivityIfAvailable(this)
+
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
@@ -156,18 +164,6 @@ class MainActivity : AppCompatActivity() {
             setupSettingsUI()
             syncChipsAndSwitches()
             bindViewModel()
-            
-            val currentNightMode = resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK
-            val isDark = currentNightMode == android.content.res.Configuration.UI_MODE_NIGHT_YES
-            themeToggleButton.setImageResource(if (isDark) R.drawable.ic_sun else R.drawable.ic_theme_toggle)
-            
-            themeToggleButton.setOnClickListener {
-                val isCurrentlyDark = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
-                val newTheme = if (isCurrentlyDark) "light" else "dark"
-                prefs.edit().putString("app_theme", newTheme).apply()
-                applyAppTheme(newTheme)
-            }
-            
             loadInitialData()
 
             // Daily background alarm
@@ -327,7 +323,8 @@ class MainActivity : AppCompatActivity() {
     private fun initViews() {
         progressBar = findViewById(R.id.progressBar)
         bottomNavigation = findViewById(R.id.bottomNavigation)
-        themeToggleButton = findViewById(R.id.themeToggleButton)
+        currentDateText = findViewById(R.id.currentDateText)
+        headerTitleText = findViewById(R.id.appLogo)
         
         homeLayout = findViewById(R.id.homeLayout)
         scheduleLayout = findViewById(R.id.scheduleLayout)
@@ -336,20 +333,16 @@ class MainActivity : AppCompatActivity() {
         
         emptyState = scheduleLayout.findViewById(R.id.scheduleEmptyState)
         remindersEmptyState = remindersLayout.findViewById(R.id.remindersEmptyState)
+        btnBrowseSchedule = remindersLayout.findViewById(R.id.btnBrowseSchedule)
 
         homeEmptyState   = homeLayout.findViewById(R.id.homeEmptyState)
         homeEmptyTitle   = homeLayout.findViewById(R.id.homeEmptyTitle)
         homeEmptySubtitle = homeLayout.findViewById(R.id.homeEmptySubtitle)
         liveNowLabel          = homeLayout.findViewById(R.id.liveNowLabel)
-        upcomingLabel         = homeLayout.findViewById(R.id.upcomingLabel)
+        upcomingHeaderRow     = homeLayout.findViewById(R.id.upcomingHeaderRow)
         staleBanner           = homeLayout.findViewById(R.id.staleBanner)
         alarmPermissionBanner = homeLayout.findViewById(R.id.alarmPermissionBanner)
         batteryOptBanner      = homeLayout.findViewById(R.id.batteryOptBanner)
-
-        val notificationButton: ImageButton = findViewById(R.id.notificationButton)
-        notificationButton.setOnClickListener {
-            bottomNavigation.selectedItemId = R.id.nav_reminders
-        }
     }
 
     private fun setupAdapters() {
@@ -363,17 +356,18 @@ class MainActivity : AppCompatActivity() {
         )
         upcomingAdapter = ContestAdapter(
             onOpenContest = { url -> openContest(url) },
-            onReminderToggle = reminderToggleHandler
+            onReminderToggle = reminderToggleHandler,
+            compact = true
         )
         // Both Schedule and Reminders tabs have reminder toggles enabled
         scheduleAdapter = ScheduleAdapter(
             showReminderToggle = true,
-            onContestClick = { url -> openContest(url) },
+            onContestClick = { contest -> showContestDetailSheet(contest) },
             onReminderToggle = reminderToggleHandler
         )
         remindersAdapter = ScheduleAdapter(
             showReminderToggle = true,
-            onContestClick = { url -> openContest(url) },
+            onContestClick = { contest -> showContestDetailSheet(contest) },
             onReminderToggle = reminderToggleHandler
         )
     }
@@ -387,8 +381,7 @@ class MainActivity : AppCompatActivity() {
         }
         liveAdapter?.notifyDataSetChanged()
         upcomingAdapter?.notifyDataSetChanged()
-        scheduleAdapter?.refreshItems()
-        remindersAdapter?.refreshItems()
+        applyFilters()
     }
 
     private fun setupScheduleUI() {
@@ -396,12 +389,17 @@ class MainActivity : AppCompatActivity() {
             layoutManager = LinearLayoutManager(this@MainActivity)
             adapter = scheduleAdapter
         }
+        val scheduleChips = scheduleLayout.findViewById<ChipGroup>(R.id.schedulePlatformChipGroup)
+        populatePlatformChips(scheduleChips)
     }
 
     private fun setupRemindersUI() {
         remindersLayout.findViewById<RecyclerView>(R.id.remindersRecyclerView).apply {
             layoutManager = LinearLayoutManager(this@MainActivity)
             adapter = remindersAdapter
+        }
+        btnBrowseSchedule.setOnClickListener {
+            bottomNavigation.selectedItemId = R.id.nav_schedule
         }
     }
 
@@ -417,11 +415,41 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    override fun onRestoreInstanceState(savedInstanceState: Bundle) {
+        super.onRestoreInstanceState(savedInstanceState)
+        val target = when (bottomNavigation.selectedItemId) {
+            R.id.nav_schedule -> scheduleLayout
+            R.id.nav_reminders -> remindersLayout
+            R.id.nav_settings -> settingsLayout
+            else -> homeLayout
+        }
+        switchScreen(target)
+    }
+
     private fun switchScreen(target: View): Boolean {
         homeLayout.isVisible = target == homeLayout
         scheduleLayout.isVisible = target == scheduleLayout
         remindersLayout.isVisible = target == remindersLayout
         settingsLayout.isVisible = target == settingsLayout
+
+        when (target) {
+            homeLayout -> {
+                currentDateText.isVisible = true
+                headerTitleText.text = getString(R.string.app_name)
+            }
+            scheduleLayout -> {
+                currentDateText.isVisible = false
+                headerTitleText.text = getString(R.string.nav_schedule)
+            }
+            remindersLayout -> {
+                currentDateText.isVisible = false
+                headerTitleText.text = getString(R.string.nav_reminders)
+            }
+            settingsLayout -> {
+                currentDateText.isVisible = false
+                headerTitleText.text = getString(R.string.nav_settings)
+            }
+        }
         
         syncChipsAndSwitches()
 
@@ -447,25 +475,40 @@ class MainActivity : AppCompatActivity() {
             adapter = upcomingAdapter
         }
 
+        homeLayout.findViewById<View>(R.id.viewFullScheduleLink).setOnClickListener {
+            bottomNavigation.selectedItemId = R.id.nav_schedule
+        }
+
+        platformChipGroup = findViewById(R.id.platformChipGroup)
+        allChips.clear()
+        platformChips.clear()
+        populatePlatformChips(platformChipGroup)
+    }
+
+    private fun populatePlatformChips(chipGroup: ChipGroup) {
+        chipGroup.removeAllViews()
+
         val chipBg     = ContextCompat.getColorStateList(this, R.color.selector_chip_bg)
         val chipText   = ContextCompat.getColorStateList(this, R.color.selector_chip_text)
         val chipStroke = ContextCompat.getColorStateList(this, R.color.selector_chip_stroke)
 
-        platformChipGroup = findViewById(R.id.platformChipGroup)
-        platformChipGroup.removeAllViews()
-        platformChips.clear()
-
         val strokeWidthPx  = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 1f, resources.displayMetrics)
-        val cornerRadiusPx = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 16f, resources.displayMetrics)
+        val cornerRadiusPx = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 100f, resources.displayMetrics)
+        val chipMinHeightPx = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 36f, resources.displayMetrics)
+        val chipPadPx = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 10f, resources.displayMetrics)
 
-        allChip = Chip(this).apply {
+        val allChip = Chip(this).apply {
             text = "All"
             isCheckable = true
+            isCheckedIconVisible = false
             isChecked = PlatformPreferences.areAllPlatformsSelected(selectedPlatforms)
             chipBackgroundColor = chipBg
             setTextColor(chipText)
             chipStrokeColor = chipStroke
             chipStrokeWidth = strokeWidthPx
+            chipMinHeight = chipMinHeightPx
+            chipStartPadding = chipPadPx
+            chipEndPadding = chipPadPx
             shapeAppearanceModel = shapeAppearanceModel.toBuilder()
                 .setAllCornerSizes(cornerRadiusPx)
                 .build()
@@ -474,17 +517,22 @@ class MainActivity : AppCompatActivity() {
                 setAllPlatformsEnabled(isChecked)
             }
         }
-        platformChipGroup.addView(allChip)
+        allChips.add(allChip)
+        chipGroup.addView(allChip)
 
         Platform.entries.forEach { platform ->
             val chip = Chip(this).apply {
                 text = platform.displayName
                 isCheckable = true
+                isCheckedIconVisible = false
                 isChecked = selectedPlatforms.contains(platform)
                 chipBackgroundColor = chipBg
                 setTextColor(chipText)
                 chipStrokeColor = chipStroke
                 chipStrokeWidth = strokeWidthPx
+                chipMinHeight = chipMinHeightPx
+                chipStartPadding = chipPadPx
+                chipEndPadding = chipPadPx
                 chipIcon = ContextCompat.getDrawable(this@MainActivity, platform.logoResId)
                 isChipIconVisible = true
                 chipIconTint = null
@@ -492,38 +540,57 @@ class MainActivity : AppCompatActivity() {
                 shapeAppearanceModel = shapeAppearanceModel.toBuilder()
                     .setAllCornerSizes(cornerRadiusPx)
                     .build()
-                
+
                 setOnCheckedChangeListener { _, isChecked ->
                     if (isSyncingPlatforms) return@setOnCheckedChangeListener
                     setPlatformEnabled(platform, isChecked)
                 }
             }
-            platformChips[platform] = chip
-            platformChipGroup.addView(chip)
+            platformChips.getOrPut(platform) { mutableListOf() }.add(chip)
+            chipGroup.addView(chip)
+        }
+    }
+
+    private fun showPreferencesSavedToast() {
+        activeToast?.cancel()
+        activeToast = Toast.makeText(this, getString(R.string.preferences_saved), Toast.LENGTH_SHORT).apply {
+            show()
         }
     }
 
     private fun setupSettingsUI() {
         val prefs = getSharedPreferences(SettingsActivity.PREFS_NAME, MODE_PRIVATE)
-        val saveBtn: MaterialButton = settingsLayout.findViewById(R.id.saveSettingsButton)
-        
+
         platformSwitches.clear()
         platformSwitches[Platform.CODEFORCES] = settingsLayout.findViewById(R.id.switchCodeforces)
         platformSwitches[Platform.LEETCODE]   = settingsLayout.findViewById(R.id.switchLeetCode)
         platformSwitches[Platform.CODECHEF]   = settingsLayout.findViewById(R.id.switchCodeChef)
         platformSwitches[Platform.ATCODER]    = settingsLayout.findViewById(R.id.switchAtCoder)
 
+        val platformRows = mapOf(
+            Platform.CODEFORCES to R.id.rowCodeforces,
+            Platform.LEETCODE   to R.id.rowLeetCode,
+            Platform.CODECHEF   to R.id.rowCodeChef,
+            Platform.ATCODER    to R.id.rowAtCoder
+        )
+
         platformSwitches.forEach { (platform, switchView) ->
             switchView.isChecked = selectedPlatforms.contains(platform)
             switchView.setOnCheckedChangeListener { _, isChecked ->
                 if (isSyncingPlatforms) return@setOnCheckedChangeListener
                 setPlatformEnabled(platform, isChecked)
+                showPreferencesSavedToast()
+            }
+            platformRows[platform]?.let { rowId ->
+                settingsLayout.findViewById<View>(rowId)?.setOnClickListener {
+                    switchView.toggle()
+                }
             }
         }
 
         val notificationSwitch = settingsLayout.findViewById<MaterialSwitch>(R.id.switchEnableNotifications)
         notificationSwitch.isChecked = prefs.getBoolean("enable_notifications", true)
-        
+
         val btnFixAlarm = settingsLayout.findViewById<MaterialButton>(R.id.btnFixAlarmPermission)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             val alarmManager = getSystemService(AlarmManager::class.java)
@@ -543,38 +610,9 @@ class MainActivity : AppCompatActivity() {
             btnFixAlarm.isVisible = false
         }
 
-        // Theme Selection
-        val themeChipGroup = settingsLayout.findViewById<ChipGroup>(R.id.themeChipGroup)
-        val savedTheme = prefs.getString("app_theme", "system") ?: "system"
-        when (savedTheme) {
-            "light" -> themeChipGroup.check(R.id.chipThemeLight)
-            "dark" -> themeChipGroup.check(R.id.chipThemeDark)
-            else -> themeChipGroup.check(R.id.chipThemeSystem)
-        }
-        
-        saveBtn.setOnClickListener {
-            val enableNotifications = notificationSwitch.isChecked
-            val selectedTheme = when (themeChipGroup.checkedChipId) {
-                R.id.chipThemeLight -> "light"
-                R.id.chipThemeDark -> "dark"
-                else -> "system"
-            }
-            
-            val edit = prefs.edit()
-            edit.putBoolean("enable_notifications", enableNotifications)
-            edit.putString("app_theme", selectedTheme)
-            platformSwitches.forEach { (p, sw) ->
-                edit.putBoolean(PlatformPreferences.key(p), sw.isChecked)
-            }
-            edit.apply()
+        notificationSwitch.setOnCheckedChangeListener { _, enableNotifications ->
+            prefs.edit().putBoolean("enable_notifications", enableNotifications).apply()
 
-            // Update selectedPlatforms and synchronize Home chips with new settings
-            selectedPlatforms.clear()
-            platformSwitches.forEach { (p, sw) ->
-                if (sw.isChecked) selectedPlatforms.add(p)
-            }
-            syncChipsAndSwitches()
-            
             val scheduler = NotificationScheduler(this)
             if (!enableNotifications) {
                 scheduler.cancelAll()
@@ -600,16 +638,40 @@ class MainActivity : AppCompatActivity() {
                 }
             }
 
-            applyAppTheme(selectedTheme)
-            Toast.makeText(this, "Settings Saved", Toast.LENGTH_SHORT).show()
+            updateAlarmPermissionBanner()
+            updateBatteryOptBanner()
             applyFilters()
-            viewModel.loadContests()
+            showPreferencesSavedToast()
+        }
+
+        settingsLayout.findViewById<View>(R.id.rowEnableNotifications)?.setOnClickListener {
+            notificationSwitch.toggle()
+        }
+
+        // Theme Selection (instant apply + persist)
+        val themeChipGroup = settingsLayout.findViewById<ChipGroup>(R.id.themeChipGroup)
+        val savedTheme = prefs.getString("app_theme", "system") ?: "system"
+        when (savedTheme) {
+            "light" -> themeChipGroup.check(R.id.chipThemeLight)
+            "dark" -> themeChipGroup.check(R.id.chipThemeDark)
+            else -> themeChipGroup.check(R.id.chipThemeSystem)
+        }
+
+        themeChipGroup.setOnCheckedStateChangeListener { _, checkedIds ->
+            val selectedTheme = when {
+                checkedIds.contains(R.id.chipThemeLight) -> "light"
+                checkedIds.contains(R.id.chipThemeDark) -> "dark"
+                else -> "system"
+            }
+            if (selectedTheme == (prefs.getString("app_theme", "system") ?: "system")) {
+                return@setOnCheckedStateChangeListener
+            }
+            prefs.edit().putString("app_theme", selectedTheme).apply()
+            showPreferencesSavedToast()
+            applyAppTheme(selectedTheme)
         }
 
         setupUpdateSettingsUI()
-
-        settingsLayout.findViewById<android.widget.TextView>(R.id.versionInfoText)
-            ?.text = "Version ${BuildConfig.VERSION_NAME}"
     }
 
     private fun setupUpdateSettingsUI() {
@@ -635,9 +697,13 @@ class MainActivity : AppCompatActivity() {
         }
 
         chipGroupChannel.setOnCheckedStateChangeListener { _, checkedIds ->
-            updatePrefs.updateChannel = when {
+            val newChannel = when {
                 checkedIds.contains(R.id.chipBeta) -> UpdatePreferences.CHANNEL_BETA
                 else -> UpdatePreferences.CHANNEL_STABLE
+            }
+            if (updatePrefs.updateChannel != newChannel) {
+                updatePrefs.updateChannel = newChannel
+                showPreferencesSavedToast()
             }
         }
 
@@ -697,10 +763,11 @@ class MainActivity : AppCompatActivity() {
             now in it.startMillis..it.endMillis
         }
 
-        // Upcoming today: contests scheduled for later today
-        val upcoming = filteredByPlatform.filter {
-            it.startMillis > now && dayFmt.format(Date(it.startMillis)) == todayKey
-        }
+        // Starting Soon: next 4 upcoming contests across schedule to avoid empty lower screen
+        val upcoming = filteredByPlatform
+            .filter { it.startMillis > now }
+            .sortedBy { it.startMillis }
+            .take(4)
 
         lAdapter.submitList(running)
         uAdapter.submitList(upcoming)
@@ -721,7 +788,7 @@ class MainActivity : AppCompatActivity() {
         liveNowLabel.isVisible = hasLive
         homeLayout.findViewById<View>(R.id.liveRecyclerView).isVisible = hasLive
 
-        upcomingLabel.isVisible = hasUpcoming
+        upcomingHeaderRow.isVisible = hasUpcoming
         homeLayout.findViewById<View>(R.id.upcomingRecyclerView).isVisible = hasUpcoming
 
         if (!hasVisibleContests) {
@@ -742,26 +809,105 @@ class MainActivity : AppCompatActivity() {
 
         // Schedule tab: all contests for the selected platforms
         sAdapter.submitContests(filteredByPlatform)
+        scheduleLayout.findViewById<View>(R.id.scheduleRecyclerView).isVisible = filteredByPlatform.isNotEmpty()
         emptyState.isVisible = filteredByPlatform.isEmpty()
-        
-        // Reminders tab: all upcoming contests across all dates with full alarm control!
-        val remindersList = filteredByPlatform.filter { it.startMillis > now }
-        rAdapter.submitContests(remindersList)
-        
+
+        // Reminders tab: only upcoming contests with active reminder enabled
         val areNotificationsEnabled = getSharedPreferences(SettingsActivity.PREFS_NAME, MODE_PRIVATE)
             .getBoolean("enable_notifications", true)
-            
+
+        remindersLayout.findViewById<View>(R.id.alarmInfoBanner).isVisible = areNotificationsEnabled
+        remindersLayout.findViewById<View>(R.id.leadTimeLabel).isVisible = areNotificationsEnabled
+        remindersLayout.findViewById<View>(R.id.leadTimeScrollView).isVisible = areNotificationsEnabled
+
+        val remindersList = if (areNotificationsEnabled) {
+            filteredByPlatform.filter {
+                it.startMillis > now && ReminderPreferences.isEnabled(this, it.id)
+            }
+        } else {
+            emptyList()
+        }
+        rAdapter.submitContests(remindersList)
+        remindersLayout.findViewById<View>(R.id.remindersRecyclerView).isVisible =
+            areNotificationsEnabled && remindersList.isNotEmpty()
+
         if (!areNotificationsEnabled) {
             remindersEmptyState.isVisible = true
             remindersLayout.findViewById<TextView>(R.id.remindersEmptyTitle)?.text = getString(R.string.reminders_empty_no_notif_title)
             remindersLayout.findViewById<TextView>(R.id.remindersEmptySubtitle)?.text = getString(R.string.reminders_empty_no_notif_subtitle)
+            btnBrowseSchedule.isVisible = false
         } else if (remindersList.isEmpty()) {
             remindersEmptyState.isVisible = true
-            remindersLayout.findViewById<TextView>(R.id.remindersEmptyTitle)?.text = getString(R.string.no_contests_scheduled)
+            remindersLayout.findViewById<TextView>(R.id.remindersEmptyTitle)?.text = getString(R.string.reminders_empty_title)
             remindersLayout.findViewById<TextView>(R.id.remindersEmptySubtitle)?.text = getString(R.string.reminders_empty_subtitle)
+            btnBrowseSchedule.isVisible = true
         } else {
             remindersEmptyState.isVisible = false
         }
+    }
+
+    private fun showContestDetailSheet(contest: ContestModel) {
+        val dialog = BottomSheetDialog(this)
+        val view = layoutInflater.inflate(R.layout.bottom_sheet_contest_detail, null)
+        dialog.setContentView(view)
+
+        val platform = contest.platform
+        val logoView = view.findViewById<ImageView>(R.id.sheetPlatformLogo)
+        val platformNameView = view.findViewById<TextView>(R.id.sheetPlatformName)
+        if (platform != null) {
+            logoView.setImageResource(platform.logoResId)
+            platformNameView.text = platform.displayName
+            val textColorRes = when (platform) {
+                Platform.CODEFORCES -> R.color.platform_codeforces_text
+                Platform.LEETCODE   -> R.color.platform_leetcode_text
+                Platform.ATCODER    -> R.color.platform_atcoder_text
+                Platform.CODECHEF   -> R.color.platform_codechef_text
+            }
+            platformNameView.setTextColor(ContextCompat.getColor(this, textColorRes))
+        }
+
+        view.findViewById<TextView>(R.id.sheetContestTitle).text = contest.name
+        view.findViewById<TextView>(R.id.sheetStartTime).text = ContestTimeUtils.formatDateAndClock(contest.startMillis)
+        view.findViewById<TextView>(R.id.sheetEndTime).text = ContestTimeUtils.formatDateAndClock(contest.endMillis)
+        view.findViewById<TextView>(R.id.sheetDuration).text = ContestTimeUtils.formatDuration(contest.durationSeconds)
+
+        val alarmCard = view.findViewById<View>(R.id.sheetAlarmCard)
+        val alarmSwitch = view.findViewById<MaterialSwitch>(R.id.sheetAlarmSwitch)
+        val isUpcoming = System.currentTimeMillis() < contest.startMillis
+        alarmCard.isVisible = isUpcoming
+        if (isUpcoming) {
+            alarmSwitch.isChecked = ReminderPreferences.isEnabled(this, contest.id)
+            alarmSwitch.setOnCheckedChangeListener { buttonView, isChecked ->
+                if (!buttonView.isPressed) return@setOnCheckedChangeListener
+                if (isChecked && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    val alarmManager = getSystemService(AlarmManager::class.java)
+                    if (alarmManager != null && !alarmManager.canScheduleExactAlarms()) {
+                        alarmSwitch.isChecked = false
+                        startActivity(
+                            Intent(
+                                Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                                Uri.parse("package:$packageName")
+                            )
+                        )
+                        return@setOnCheckedChangeListener
+                    }
+                }
+                onReminderToggled(contest, isChecked)
+            }
+        }
+
+        val openBtn = view.findViewById<MaterialButton>(R.id.sheetOpenContestButton)
+        if (contest.url != null) {
+            openBtn.isVisible = true
+            openBtn.setOnClickListener {
+                dialog.dismiss()
+                openContest(contest.url)
+            }
+        } else {
+            openBtn.isVisible = false
+        }
+
+        dialog.show()
     }
 
     private fun loadInitialData() {

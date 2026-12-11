@@ -4,73 +4,187 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_primary"
+    android:background="?attr/colorSurface"
     android:visibility="gone"
     tools:visibility="visible">
 
-    <!--
-        alarmInfoText is constrained to the top with a rounded alert banner style.
-        The RecyclerView is constrained BELOW it so the banner never overlaps the list.
-    -->
-    <TextView
-        android:id="@+id/alarmInfoText"
+    <!-- Concise Info Banner -->
+    <LinearLayout
+        android:id="@+id/alarmInfoBanner"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="16dp"
-        android:layout_marginTop="12dp"
+        android:layout_marginTop="8dp"
         android:background="@drawable/bg_banner_stale"
         android:gravity="center_vertical"
+        android:orientation="horizontal"
         android:paddingHorizontal="14dp"
-        android:paddingVertical="9dp"
-        android:text="⏰ Alarms ring 5 minutes before each enabled contest. Tap its bell to turn it off."
-        android:textColor="@color/banner_stale_text"
-        android:textSize="12.5sp"
-        android:textStyle="bold"
+        android:paddingVertical="10dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toTopOf="parent">
+
+        <ImageView
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:layout_marginEnd="10dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_timer"
+            app:tint="?attr/colorOnSecondaryContainer" />
+
+        <TextView
+            android:id="@+id/alarmInfoText"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/reminders_info_concise"
+            android:textAppearance="?attr/textAppearanceLabelMedium"
+            android:textColor="?attr/colorOnSecondaryContainer" />
+    </LinearLayout>
+
+    <!-- Lead-time Selector Section -->
+    <TextView
+        android:id="@+id/leadTimeLabel"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="20dp"
+        android:layout_marginTop="14dp"
+        android:text="@string/reminders_lead_time_label"
+        android:textAppearance="?attr/textAppearanceLabelMedium"
+        android:textColor="?attr/colorOnSurfaceVariant"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/alarmInfoBanner" />
+
+    <HorizontalScrollView
+        android:id="@+id/leadTimeScrollView"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:clipToPadding="false"
+        android:fadingEdgeLength="24dp"
+        android:overScrollMode="never"
+        android:paddingStart="20dp"
+        android:paddingEnd="24dp"
+        android:requiresFadingEdge="horizontal"
+        android:scrollbars="none"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/leadTimeLabel">
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/leadTimeChipGroup"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingVertical="4dp"
+            app:chipSpacingHorizontal="8dp"
+            app:selectionRequired="true"
+            app:singleLine="true"
+            app:singleSelection="true">
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipLead5m"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:text="@string/lead_5m"
+                android:textColor="@color/selector_chip_text"
+                app:checkedIconVisible="false"
+                app:chipBackgroundColor="@color/selector_chip_bg"
+                app:chipCornerRadius="100dp"
+                app:chipMinHeight="34dp"
+                app:chipStrokeColor="@color/selector_chip_stroke"
+                app:chipStrokeWidth="1dp" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipLead15m"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/lead_15m"
+                android:textColor="@color/selector_chip_text"
+                app:checkedIconVisible="false"
+                app:chipBackgroundColor="@color/selector_chip_bg"
+                app:chipCornerRadius="100dp"
+                app:chipMinHeight="34dp"
+                app:chipStrokeColor="@color/selector_chip_stroke"
+                app:chipStrokeWidth="1dp" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipLead30m"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/lead_30m"
+                android:textColor="@color/selector_chip_text"
+                app:checkedIconVisible="false"
+                app:chipBackgroundColor="@color/selector_chip_bg"
+                app:chipCornerRadius="100dp"
+                app:chipMinHeight="34dp"
+                app:chipStrokeColor="@color/selector_chip_stroke"
+                app:chipStrokeWidth="1dp" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipLead1h"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/lead_1h"
+                android:textColor="@color/selector_chip_text"
+                app:checkedIconVisible="false"
+                app:chipBackgroundColor="@color/selector_chip_bg"
+                app:chipCornerRadius="100dp"
+                app:chipMinHeight="34dp"
+                app:chipStrokeColor="@color/selector_chip_stroke"
+                app:chipStrokeWidth="1dp" />
+
+        </com.google.android.material.chip.ChipGroup>
+    </HorizontalScrollView>
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/remindersRecyclerView"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="4dp"
         android:clipToPadding="false"
-        android:paddingBottom="84dp"
+        android:paddingBottom="@dimen/token_scroll_bottom_clearance"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/alarmInfoText" />
+        app:layout_constraintTop_toBottomOf="@id/leadTimeScrollView" />
 
     <LinearLayout
         android:id="@+id/remindersEmptyState"
-        android:layout_width="wrap_content"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:gravity="center"
         android:orientation="vertical"
+        android:paddingHorizontal="36dp"
+        android:paddingBottom="@dimen/token_scroll_bottom_clearance"
         android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/leadTimeScrollView"
         tools:visibility="visible">
 
         <ImageView
-            android:layout_width="72dp"
-            android:layout_height="72dp"
-            android:alpha="0.35"
+            android:layout_width="64dp"
+            android:layout_height="64dp"
+            android:alpha="0.4"
             android:importantForAccessibility="no"
             android:src="@drawable/ic_nav_reminders"
-            app:tint="@color/accent_purple" />
+            app:tint="?attr/colorPrimary" />
 
         <TextView
             android:id="@+id/remindersEmptyTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
+            android:gravity="center"
             android:text="@string/reminders_empty_title"
-            android:textColor="@color/text_primary"
-            android:textSize="17sp"
+            android:textAppearance="?attr/textAppearanceTitleMedium"
+            android:textColor="?attr/colorOnSurface"
             android:textStyle="bold" />
 
         <TextView
@@ -80,10 +194,24 @@
             android:layout_marginTop="8dp"
             android:gravity="center"
             android:lineSpacingMultiplier="1.3"
-            android:paddingHorizontal="40dp"
             android:text="@string/reminders_empty_subtitle"
-            android:textColor="@color/text_secondary"
-            android:textSize="13.5sp" />
+            android:textAppearance="?attr/textAppearanceBodyMedium"
+            android:textColor="?attr/colorOnSurfaceVariant" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnBrowseSchedule"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:layout_marginTop="16dp"
+            android:insetTop="2dp"
+            android:insetBottom="2dp"
+            android:paddingHorizontal="20dp"
+            android:text="@string/reminders_browse_schedule"
+            android:textAllCaps="false"
+            android:textAppearance="?attr/textAppearanceLabelLarge"
+            android:textStyle="bold"
+            app:cornerRadius="12dp" />
     </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

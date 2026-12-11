@@ -38,9 +38,15 @@ object ContestTimeUtils {
 
     fun formatLocalDateTime(value: String): String {
         val millis = startTimeMillis(value) ?: return value
-        return SimpleDateFormat("EEE, dd MMM yyyy, hh:mm a", Locale.getDefault())
+        return SimpleDateFormat("EEE, dd MMM yyyy, HH:mm", Locale.getDefault())
             .format(Date(millis))
     }
+
+    fun formatClockTime(millis: Long): String =
+        SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(millis))
+
+    fun formatDateAndClock(millis: Long): String =
+        SimpleDateFormat("EEE, MMM d, HH:mm", Locale.getDefault()).format(Date(millis))
 
     fun formatDuration(seconds: Long): String {
         val days = TimeUnit.SECONDS.toDays(seconds)
