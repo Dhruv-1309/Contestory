@@ -67,12 +67,16 @@
             android:id="@+id/contestTime"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginEnd="2dp"
+            android:layout_marginEnd="4dp"
+            android:gravity="end"
+            android:maxLines="1"
+            android:minWidth="112dp"
+            android:textAlignment="viewEnd"
             android:textAppearance="@style/TextAppearance.Contestory.ScheduleTime"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toStartOf="@id/bellButton"
             app:layout_constraintTop_toTopOf="parent"
-            tools:text="Tomorrow, 20:05" />
+            tools:text="Tomorrow, 07:00" />
 
         <ImageButton
             android:id="@+id/bellButton"

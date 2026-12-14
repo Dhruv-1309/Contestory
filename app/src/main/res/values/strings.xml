@@ -62,12 +62,22 @@
     <string name="reminders_empty_title">No reminders active</string>
     <string name="reminders_empty_subtitle">Tap any bell in Schedule to set an alert.</string>
     <string name="reminders_browse_schedule">Browse Schedule</string>
-    <string name="reminders_info_concise">Alarms fire 5 min before each active contest.</string>
-    <string name="reminders_lead_time_label">Alert lead time (before start)</string>
-    <string name="lead_5m">5 min</string>
-    <string name="lead_15m">15 min</string>
-    <string name="lead_30m">30 min</string>
-    <string name="lead_1h">1 hr</string>
+    <string name="reminders_info_concise">Dual exact alarms fire 1 hour and 15 min before each active contest.</string>
+
+    <!-- Notification Reliability (Settings) -->
+    <string name="reliability_section_title">NOTIFICATION RELIABILITY</string>
+    <string name="reliability_notif_permission">Notifications Permission</string>
+    <string name="reliability_exact_alarms">Exact Alarms</string>
+    <string name="reliability_unrestricted_battery">Unrestricted Battery</string>
+    <string name="status_granted">Granted</string>
+    <string name="status_action_needed">Action Needed</string>
+    <string name="action_fix">Fix</string>
+    <string name="send_test_alarm_10s">Send Test Alarm (10s)</string>
+    <string name="test_alarm_scheduled_toast">Test alarm scheduled for 10 seconds from now. Lock your screen to verify.</string>
+    <string name="exact_alarm_prompt_toast">Reminder enabled. Grant Exact Alarms in Settings for lock-screen precision.</string>
+    <string name="exact_alarm_dialog_title">Grant Exact Alarm Access</string>
+    <string name="exact_alarm_dialog_message">Your reminder is saved, but exact alarm access is disabled. Grant it so 1-hour and 15-minute reminders fire on time even in Doze mode.</string>
+    <string name="exact_alarm_dialog_action">Open Settings</string>
     <string name="detail_starts">Starts</string>
     <string name="detail_ends">Ends</string>
     <string name="detail_duration">Duration</string>

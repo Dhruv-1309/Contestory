@@ -68,4 +68,31 @@ object ContestTimeUtils {
         val seconds = TimeUnit.MILLISECONDS.toSeconds(remaining) % 60
         return "%02dd %02dh %02dm %02ds".format(days, hours, minutes, seconds)
     }
+
+    /**
+     * Removes duplicate contest entries by canonical contest URL (when present)
+     * and by (platform, normalized title, startMillis) tuple.
+     */
+    fun deduplicateContests(contests: List<ContestModel>): List<ContestModel> {
+        if (contests.size <= 1) return contests
+        val seenUrls = HashSet<String>(contests.size)
+        val seenMeta = HashSet<String>(contests.size)
+        val result = ArrayList<ContestModel>(contests.size)
+        for (contest in contests) {
+            val canonicalUrl = contest.url
+                ?.trim()
+                ?.lowercase(Locale.US)
+                ?.trimEnd('/')
+                ?.takeIf { it.isNotEmpty() }
+            val normalizedTitle = contest.name.trim().lowercase(Locale.US)
+            val metaKey = "${contest.platform?.name ?: contest.resourceId}|$normalizedTitle|${contest.startMillis}"
+
+            val duplicateUrl = canonicalUrl != null && !seenUrls.add(canonicalUrl)
+            val duplicateMeta = !seenMeta.add(metaKey)
+            if (duplicateUrl || duplicateMeta) continue
+
+            result.add(contest)
+        }
+        return result
+    }
 }

@@ -1,12 +1,7 @@
 package com.example.contesttracker
 
-import android.app.AlarmManager
-import android.content.Intent
-import android.net.Uri
-import android.os.Build
 import android.os.Handler
 import android.os.Looper
-import android.provider.Settings
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -100,20 +95,12 @@ class ContestAdapter(
         BellButtonUi.applyState(bellButton, isReminderEnabled)
         bellButton.setOnClickListener {
             val newEnabled = !ReminderPreferences.isEnabled(context, contest.id)
-            if (newEnabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                val alarmManager = context.getSystemService(AlarmManager::class.java)
-                if (alarmManager != null && !alarmManager.canScheduleExactAlarms()) {
-                    val intent = Intent(
-                        Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
-                        Uri.parse("package:${context.packageName}")
-                    )
-                    context.startActivity(intent)
-                    return@setOnClickListener
-                }
-            }
             ReminderPreferences.setEnabled(context, contest.id, newEnabled)
             BellButtonUi.applyState(bellButton, newEnabled, animateToggle = true)
             onReminderToggle?.invoke(contest, newEnabled)
+            if (newEnabled) {
+                NotificationReliabilityHelper.promptExactAlarmIfNeeded(context)
+            }
         }
     }
 
@@ -146,7 +133,7 @@ class ContestAdapter(
             platformBadgeText.setTextColor(ContextCompat.getColor(context, textColor))
 
             contestNameText.text = contest.name
-            durationText.text = ContestTimeUtils.formatDuration(contest.durationSeconds)
+            durationText.text = formatHeroDuration(contest.durationSeconds)
 
             val startMillis = contest.startMillis
             val endMillis = contest.endMillis
@@ -241,10 +228,23 @@ class ContestAdapter(
             val minutes = TimeUnit.MILLISECONDS.toMinutes(clamped) % 60
             val seconds = TimeUnit.MILLISECONDS.toSeconds(clamped) % 60
             return if (days > 0) {
-                "${days}d %02dh %02dm".format(hours, minutes)
+                "${days}d %02dh %02dm left".format(hours, minutes)
             } else {
-                "%02dh %02dm %02ds".format(hours, minutes, seconds)
+                "%02dh %02dm %02ds left".format(hours, minutes, seconds)
             }
+        }
+
+        fun formatHeroDuration(durationSeconds: Long): String {
+            val totalSeconds = durationSeconds.coerceAtLeast(0L)
+            val days = TimeUnit.SECONDS.toDays(totalSeconds)
+            val hours = TimeUnit.SECONDS.toHours(totalSeconds) % 24
+            val minutes = TimeUnit.SECONDS.toMinutes(totalSeconds) % 60
+            val parts = buildList {
+                if (days > 0) add("${days}d")
+                if (hours > 0) add("${hours}h")
+                if (minutes > 0 || (days == 0L && hours == 0L)) add("${minutes}m")
+            }
+            return "${parts.joinToString(" ")} duration"
         }
 
         private fun formatCompactStartTime(startMillis: Long): String {

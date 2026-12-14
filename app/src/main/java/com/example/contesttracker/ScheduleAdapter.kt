@@ -1,6 +1,5 @@
 package com.example.contesttracker
 
-import android.os.Build
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -184,22 +183,12 @@ class ScheduleAdapter(
 
             bellButton.setOnClickListener {
                 val newEnabled = !ReminderPreferences.isEnabled(context, contest.id)
-
-                if (newEnabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                    val alarmManager = context.getSystemService(android.app.AlarmManager::class.java)
-                    if (alarmManager != null && !alarmManager.canScheduleExactAlarms()) {
-                        val intent = android.content.Intent(
-                            android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
-                            android.net.Uri.parse("package:${context.packageName}")
-                        )
-                        context.startActivity(intent)
-                        return@setOnClickListener
-                    }
-                }
-
                 ReminderPreferences.setEnabled(context, contest.id, newEnabled)
                 BellButtonUi.applyState(bellButton, newEnabled, animateToggle = true)
                 onReminderToggle?.invoke(contest, newEnabled)
+                if (newEnabled) {
+                    NotificationReliabilityHelper.promptExactAlarmIfNeeded(context)
+                }
             }
         }
     }

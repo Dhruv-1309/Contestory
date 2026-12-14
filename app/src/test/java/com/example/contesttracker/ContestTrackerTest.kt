@@ -216,37 +216,146 @@ class ContestTrackerTest {
         val contestId1 = 12345L
         val contestId2 = 12346L
 
-        fun calcId(cId: Long, offset: Int): Int =
-            java.util.Objects.hash(cId, offset).and(0x7FFF_FFFF)
+        val id60mContest1 = NotificationScheduler.alarmRequestCode(contestId1, 60)
+        val id15mContest1 = NotificationScheduler.alarmRequestCode(contestId1, 15)
+        val idTestAlarm = NotificationScheduler.alarmRequestCode(
+            NotificationScheduler.TEST_ALARM_CONTEST_ID,
+            NotificationScheduler.TEST_ALARM_OFFSET_MINUTES
+        )
 
-        val id1Hour = calcId(contestId1, 1)
-        val id15Min = calcId(contestId1, 2)
-        val idStart = calcId(contestId1, 3)
-        val idAlarm = calcId(contestId1, 4)
+        assertEquals(java.util.Objects.hash(contestId1, 60), id60mContest1)
+        assertEquals(java.util.Objects.hash(contestId1, 15), id15mContest1)
 
-        // All IDs for the same contest must be distinct
-        val ids1 = setOf(id1Hour, id15Min, idStart, idAlarm)
-        assertEquals(4, ids1.size)
-
-        // All IDs must be positive 31-bit integers
-        ids1.forEach { id ->
-            assertTrue("ID must be positive: $id", id >= 0)
-        }
+        // All IDs for the same contest and test alarm must be distinct
+        assertEquals(3, setOf(id60mContest1, id15mContest1, idTestAlarm).size)
 
         // Different contest produces distinct IDs
-        val id1HourContest2 = calcId(contestId2, 1)
-        assertNotEquals(id1Hour, id1HourContest2)
+        assertNotEquals(id60mContest1, NotificationScheduler.alarmRequestCode(contestId2, 60))
+        assertNotEquals(id15mContest1, NotificationScheduler.alarmRequestCode(contestId2, 15))
+    }
+
+    @Test
+    fun testComputeValidOffsetsSkipsPastTriggers() {
+        val now = 1_700_000_000_000L
+        // 2 hours in the future -> all reminder and alarm offsets remain
+        assertEquals(
+            listOf(60, 15, 5, 0),
+            NotificationScheduler.computeValidOffsets(now + 120 * 60_000L, now)
+        )
+        // 45 minutes in the future -> the 15m, 5m, and start reminders remain
+        assertEquals(
+            listOf(15, 5, 0),
+            NotificationScheduler.computeValidOffsets(now + 45 * 60_000L, now)
+        )
+        // Exactly 15 minutes in the future -> 15m trigger has passed
+        assertEquals(
+            listOf(5, 0),
+            NotificationScheduler.computeValidOffsets(now + 15 * 60_000L, now)
+        )
+        // 10 minutes in the future -> the 5m and start reminders remain
+        assertEquals(
+            listOf(5, 0),
+            NotificationScheduler.computeValidOffsets(now + 10 * 60_000L, now)
+        )
+    }
+
+    @Test
+    fun testScheduledAlarmSnapshotSerializationRoundTrip() {
+        val snapshot = AlarmSnapshot(
+            alarms = listOf(
+                PersistedContestAlarm(
+                    contestId = 987654L,
+                    title = "Codeforces Round 999",
+                    platform = "Codeforces",
+                    contestUrl = "https://codeforces.com/contest/999",
+                    startTimeMillis = 1_800_000_000_000L,
+                    offsetMinutes = listOf(60, 15)
+                )
+            ),
+            scheduledRequestCodes = setOf(
+                NotificationScheduler.alarmRequestCode(987654L, 60),
+                NotificationScheduler.alarmRequestCode(987654L, 15)
+            )
+        )
+
+        val json = ScheduledAlarmStore.serializeSnapshot(snapshot)
+        val restored = ScheduledAlarmStore.deserializeSnapshot(json)
+
+        assertEquals(snapshot, restored)
+    }
+
+    @Test
+    fun testRescheduleReceiverHandlesRequiredActions() {
+        val expected = setOf(
+            android.content.Intent.ACTION_BOOT_COMPLETED,
+            "android.intent.action.QUICKBOOT_POWERON",
+            "com.htc.intent.action.QUICKBOOT_POWERON",
+            android.content.Intent.ACTION_MY_PACKAGE_REPLACED,
+            android.content.Intent.ACTION_TIME_CHANGED,
+            android.content.Intent.ACTION_TIMEZONE_CHANGED,
+            android.app.AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED
+        )
+        assertTrue(RescheduleAlarmsReceiver.ALLOWED_ACTIONS.containsAll(expected))
     }
 
     @Test
     fun testHeroCountdownFormatting() {
-        val multiDayMillis = ((10L * 24 + 17L) * 3600L + 30L * 60L + 21L) * 1000L
-        assertEquals("10d 17h 30m", ContestAdapter.formatHeroCountdown(multiDayMillis))
+        val multiDayMillis = ((10L * 24 + 16L) * 3600L + 44L * 60L + 21L) * 1000L
+        assertEquals("10d 16h 44m left", ContestAdapter.formatHeroCountdown(multiDayMillis))
 
         val subDayMillis = (2L * 3600L + 45L * 60L + 12L) * 1000L
-        assertEquals("02h 45m 12s", ContestAdapter.formatHeroCountdown(subDayMillis))
+        assertEquals("02h 45m 12s left", ContestAdapter.formatHeroCountdown(subDayMillis))
 
-        assertEquals("00h 00m 00s", ContestAdapter.formatHeroCountdown(-5000L))
+        assertEquals("00h 00m 00s left", ContestAdapter.formatHeroCountdown(-5000L))
+    }
+
+    @Test
+    fun testHeroDurationFormatting() {
+        assertEquals("14d duration", ContestAdapter.formatHeroDuration(14L * 86_400L))
+        assertEquals("2h 15m duration", ContestAdapter.formatHeroDuration(2L * 3_600L + 15L * 60L))
+    }
+
+    @Test
+    fun testDeduplicateContests() {
+        val c1 = ContestModel(
+            id = 101L,
+            name = "HACK TO THE FUTURE 2027",
+            resourceId = 93,
+            start = "2026-12-12T03:00:00Z",
+            end = "2026-12-26T11:00:00Z",
+            durationSeconds = 1238400L,
+            url = "https://atcoder.jp/contests/future2027/"
+        )
+        val c1DuplicateUrl = ContestModel(
+            id = 102L,
+            name = "HACK TO THE FUTURE 2027 (Mirror)",
+            resourceId = 93,
+            start = "2026-12-12T03:00:00Z",
+            end = "2026-12-26T11:00:00Z",
+            durationSeconds = 1238400L,
+            url = "https://atcoder.jp/contests/future2027"
+        )
+        val c1DuplicateMeta = ContestModel(
+            id = 103L,
+            name = "  hack to the future 2027 ",
+            resourceId = 93,
+            start = "2026-12-12T03:00:00Z",
+            end = "2026-12-26T11:00:00Z",
+            durationSeconds = 1238400L,
+            url = "https://atcoder.jp/contests/future2027-alt"
+        )
+        val distinct = ContestModel(
+            id = 104L,
+            name = "Codeforces Round 1024",
+            resourceId = 1,
+            start = "2026-12-13T14:35:00Z",
+            end = "2026-12-13T16:35:00Z",
+            durationSeconds = 7200L,
+            url = "https://codeforces.com/contest/2024"
+        )
+
+        val deduped = ContestTimeUtils.deduplicateContests(listOf(c1, c1DuplicateUrl, c1DuplicateMeta, distinct))
+        assertEquals(listOf(c1, distinct), deduped)
     }
 
     private class FakeSharedPreferences : SharedPreferences {

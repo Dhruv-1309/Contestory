@@ -1,11 +1,9 @@
 package com.example.contesttracker
 
-import android.app.AlarmManager
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.provider.Settings
 import android.util.TypedValue
 import android.view.View
 import android.widget.ImageView
@@ -16,6 +14,7 @@ import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.ContextCompat
+import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -216,6 +215,18 @@ class MainActivity : AppCompatActivity() {
         if (::batteryOptBanner.isInitialized) {
             updateBatteryOptBanner()
         }
+        updateNotificationReliabilityUI()
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == NotificationReliabilityHelper.REQUEST_POST_NOTIFICATIONS) {
+            updateNotificationReliabilityUI()
+        }
     }
 
     private fun updateAlarmPermissionBanner() {
@@ -226,24 +237,14 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            val alarmManager = getSystemService(AlarmManager::class.java)
-            if (!alarmManager.canScheduleExactAlarms()) {
-                alarmPermissionBanner.isVisible = true
-                alarmPermissionBanner.setOnClickListener {
-                    startActivity(
-                        Intent(
-                            Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
-                            Uri.parse("package:$packageName")
-                        )
-                    )
-                }
-            } else {
-                alarmPermissionBanner.isVisible = false
-                alarmPermissionBanner.setOnClickListener(null)
+        if (!NotificationReliabilityHelper.isExactAlarmGranted(this)) {
+            alarmPermissionBanner.isVisible = true
+            alarmPermissionBanner.setOnClickListener {
+                NotificationReliabilityHelper.openExactAlarmSettings(this)
             }
         } else {
             alarmPermissionBanner.isVisible = false
+            alarmPermissionBanner.setOnClickListener(null)
         }
     }
 
@@ -255,18 +256,10 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
-        val pm = getSystemService(android.os.PowerManager::class.java)
-        if (pm != null && !pm.isIgnoringBatteryOptimizations(packageName)) {
+        if (!NotificationReliabilityHelper.isBatteryOptimizationIgnored(this)) {
             batteryOptBanner.isVisible = true
             batteryOptBanner.setOnClickListener {
-                runCatching {
-                    startActivity(
-                        Intent(
-                            android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
-                            Uri.parse("package:$packageName")
-                        )
-                    )
-                }
+                NotificationReliabilityHelper.openBatteryOptimizationSettings(this)
             }
         } else {
             batteryOptBanner.isVisible = false
@@ -300,18 +293,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun checkNotificationPermission() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            if (ContextCompat.checkSelfPermission(
-                    this,
-                    android.Manifest.permission.POST_NOTIFICATIONS
-                ) != android.content.pm.PackageManager.PERMISSION_GRANTED
-            ) {
-                androidx.core.app.ActivityCompat.requestPermissions(
-                    this,
-                    arrayOf(android.Manifest.permission.POST_NOTIFICATIONS),
-                    1001
-                )
-            }
+        if (!NotificationReliabilityHelper.isNotificationPermissionGranted(this)) {
+            NotificationReliabilityHelper.requestOrOpenNotificationSettings(this)
         }
     }
 
@@ -496,11 +479,13 @@ class MainActivity : AppCompatActivity() {
         val cornerRadiusPx = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 100f, resources.displayMetrics)
         val chipMinHeightPx = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 36f, resources.displayMetrics)
         val chipPadPx = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 10f, resources.displayMetrics)
+        val chipTypeface = ResourcesCompat.getFont(this, R.font.inter_medium)
 
         val allChip = Chip(this).apply {
             text = "All"
             isCheckable = true
             isCheckedIconVisible = false
+            typeface = chipTypeface
             isChecked = PlatformPreferences.areAllPlatformsSelected(selectedPlatforms)
             chipBackgroundColor = chipBg
             setTextColor(chipText)
@@ -525,6 +510,7 @@ class MainActivity : AppCompatActivity() {
                 text = platform.displayName
                 isCheckable = true
                 isCheckedIconVisible = false
+                typeface = chipTypeface
                 isChecked = selectedPlatforms.contains(platform)
                 chipBackgroundColor = chipBg
                 setTextColor(chipText)
@@ -591,25 +577,6 @@ class MainActivity : AppCompatActivity() {
         val notificationSwitch = settingsLayout.findViewById<MaterialSwitch>(R.id.switchEnableNotifications)
         notificationSwitch.isChecked = prefs.getBoolean("enable_notifications", true)
 
-        val btnFixAlarm = settingsLayout.findViewById<MaterialButton>(R.id.btnFixAlarmPermission)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            val alarmManager = getSystemService(AlarmManager::class.java)
-            if (!alarmManager.canScheduleExactAlarms()) {
-                btnFixAlarm.isVisible = true
-                btnFixAlarm.setOnClickListener {
-                    val exactAlarmIntent = Intent(
-                        Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
-                        Uri.parse("package:$packageName")
-                    )
-                    startActivity(exactAlarmIntent)
-                }
-            } else {
-                btnFixAlarm.isVisible = false
-            }
-        } else {
-            btnFixAlarm.isVisible = false
-        }
-
         notificationSwitch.setOnCheckedChangeListener { _, enableNotifications ->
             prefs.edit().putBoolean("enable_notifications", enableNotifications).apply()
 
@@ -620,14 +587,8 @@ class MainActivity : AppCompatActivity() {
                 DailyRefreshScheduler.cancel(this)
             } else {
                 DailyRefreshScheduler.schedule(this)
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                    val alarmManager = getSystemService(AlarmManager::class.java)
-                    if (!alarmManager.canScheduleExactAlarms()) {
-                        startActivity(Intent(
-                            Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
-                            Uri.parse("package:$packageName")
-                        ))
-                    }
+                if (!NotificationReliabilityHelper.isExactAlarmGranted(this)) {
+                    NotificationReliabilityHelper.promptExactAlarmIfNeeded(this)
                 }
 
                 val contestsToSchedule = viewModel.contests.value
@@ -640,6 +601,7 @@ class MainActivity : AppCompatActivity() {
 
             updateAlarmPermissionBanner()
             updateBatteryOptBanner()
+            updateNotificationReliabilityUI()
             applyFilters()
             showPreferencesSavedToast()
         }
@@ -647,6 +609,8 @@ class MainActivity : AppCompatActivity() {
         settingsLayout.findViewById<View>(R.id.rowEnableNotifications)?.setOnClickListener {
             notificationSwitch.toggle()
         }
+
+        setupNotificationReliabilityUI()
 
         // Theme Selection (instant apply + persist)
         val themeChipGroup = settingsLayout.findViewById<ChipGroup>(R.id.themeChipGroup)
@@ -672,6 +636,70 @@ class MainActivity : AppCompatActivity() {
         }
 
         setupUpdateSettingsUI()
+    }
+
+    private fun setupNotificationReliabilityUI() {
+        settingsLayout.findViewById<MaterialButton>(R.id.btnFixNotifPermission)?.setOnClickListener {
+            NotificationReliabilityHelper.requestOrOpenNotificationSettings(this)
+        }
+        settingsLayout.findViewById<MaterialButton>(R.id.btnFixExactAlarms)?.setOnClickListener {
+            NotificationReliabilityHelper.openExactAlarmSettings(this)
+        }
+        settingsLayout.findViewById<MaterialButton>(R.id.btnFixBatteryOptimization)?.setOnClickListener {
+            NotificationReliabilityHelper.openBatteryOptimizationSettings(this)
+        }
+        settingsLayout.findViewById<MaterialButton>(R.id.btnSendTestAlarm)?.setOnClickListener {
+            if (!NotificationReliabilityHelper.isNotificationPermissionGranted(this)) {
+                NotificationReliabilityHelper.requestOrOpenNotificationSettings(this)
+            }
+            val outcome = NotificationScheduler(this).scheduleTestAlarm(10_000L)
+            activeToast?.cancel()
+            activeToast = Toast.makeText(
+                this,
+                getString(R.string.test_alarm_scheduled_toast),
+                Toast.LENGTH_LONG
+            ).apply { show() }
+            if (outcome != NotificationScheduler.ScheduleOutcome.EXACT_ALARM_CLOCK) {
+                NotificationReliabilityHelper.promptExactAlarmIfNeeded(this)
+            }
+        }
+        updateNotificationReliabilityUI()
+    }
+
+    private fun updateNotificationReliabilityUI() {
+        if (!::settingsLayout.isInitialized) return
+
+        applyReliabilityStatus(
+            badgeId = R.id.badgeNotifPermission,
+            fixButtonId = R.id.btnFixNotifPermission,
+            granted = NotificationReliabilityHelper.isNotificationPermissionGranted(this)
+        )
+        applyReliabilityStatus(
+            badgeId = R.id.badgeExactAlarms,
+            fixButtonId = R.id.btnFixExactAlarms,
+            granted = NotificationReliabilityHelper.isExactAlarmGranted(this)
+        )
+        applyReliabilityStatus(
+            badgeId = R.id.badgeUnrestrictedBattery,
+            fixButtonId = R.id.btnFixBatteryOptimization,
+            granted = NotificationReliabilityHelper.isBatteryOptimizationIgnored(this)
+        )
+    }
+
+    private fun applyReliabilityStatus(badgeId: Int, fixButtonId: Int, granted: Boolean) {
+        val badge = settingsLayout.findViewById<TextView>(badgeId) ?: return
+        val fixButton = settingsLayout.findViewById<MaterialButton>(fixButtonId) ?: return
+        if (granted) {
+            badge.text = getString(R.string.status_granted)
+            badge.setBackgroundResource(R.drawable.bg_status_granted)
+            badge.setTextColor(ContextCompat.getColor(this, R.color.banner_battery_text))
+            fixButton.isVisible = false
+        } else {
+            badge.text = getString(R.string.status_action_needed)
+            badge.setBackgroundResource(R.drawable.bg_status_action_needed)
+            badge.setTextColor(ContextCompat.getColor(this, R.color.banner_warning_text))
+            fixButton.isVisible = true
+        }
     }
 
     private fun setupUpdateSettingsUI() {
@@ -752,7 +780,9 @@ class MainActivity : AppCompatActivity() {
         val sAdapter = scheduleAdapter ?: return
         val rAdapter = remindersAdapter ?: return
 
-        val filteredByPlatform = contests?.filter { it.platform?.let { p -> p in selectedPlatforms } == true } ?: emptyList()
+        val filteredByPlatform = ContestTimeUtils.deduplicateContests(
+            contests?.filter { it.platform?.let { p -> p in selectedPlatforms } == true } ?: emptyList()
+        )
         val now = System.currentTimeMillis()
 
         val dayFmt   = SimpleDateFormat("yyyyMMdd", Locale.US)
@@ -817,8 +847,6 @@ class MainActivity : AppCompatActivity() {
             .getBoolean("enable_notifications", true)
 
         remindersLayout.findViewById<View>(R.id.alarmInfoBanner).isVisible = areNotificationsEnabled
-        remindersLayout.findViewById<View>(R.id.leadTimeLabel).isVisible = areNotificationsEnabled
-        remindersLayout.findViewById<View>(R.id.leadTimeScrollView).isVisible = areNotificationsEnabled
 
         val remindersList = if (areNotificationsEnabled) {
             filteredByPlatform.filter {
@@ -879,20 +907,10 @@ class MainActivity : AppCompatActivity() {
             alarmSwitch.isChecked = ReminderPreferences.isEnabled(this, contest.id)
             alarmSwitch.setOnCheckedChangeListener { buttonView, isChecked ->
                 if (!buttonView.isPressed) return@setOnCheckedChangeListener
-                if (isChecked && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                    val alarmManager = getSystemService(AlarmManager::class.java)
-                    if (alarmManager != null && !alarmManager.canScheduleExactAlarms()) {
-                        alarmSwitch.isChecked = false
-                        startActivity(
-                            Intent(
-                                Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
-                                Uri.parse("package:$packageName")
-                            )
-                        )
-                        return@setOnCheckedChangeListener
-                    }
-                }
                 onReminderToggled(contest, isChecked)
+                if (isChecked) {
+                    NotificationReliabilityHelper.promptExactAlarmIfNeeded(this)
+                }
             }
         }
 

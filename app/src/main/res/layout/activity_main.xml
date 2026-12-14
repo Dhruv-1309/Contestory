@@ -109,28 +109,38 @@
                     android:textStyle="bold"
                     android:visibility="gone" />
 
-                <!-- Platform Selector Chips -->
-                <HorizontalScrollView
-                    android:id="@+id/platformScrollView"
+                <!-- Platform Selector Chips with Right-Edge Fade -->
+                <FrameLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:clipToPadding="false"
-                    android:fadingEdgeLength="28dp"
-                    android:overScrollMode="never"
-                    android:paddingStart="20dp"
-                    android:paddingEnd="32dp"
-                    android:requiresFadingEdge="horizontal"
-                    android:scrollbars="none">
+                    android:layout_marginTop="4dp">
 
-                    <com.google.android.material.chip.ChipGroup
-                        android:id="@+id/platformChipGroup"
-                        android:layout_width="wrap_content"
+                    <HorizontalScrollView
+                        android:id="@+id/platformScrollView"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:paddingVertical="8dp"
-                        app:chipSpacingHorizontal="8dp"
-                        app:singleLine="true" />
-                </HorizontalScrollView>
+                        android:clipToPadding="false"
+                        android:overScrollMode="never"
+                        android:paddingStart="16dp"
+                        android:paddingEnd="28dp"
+                        android:scrollbars="none">
+
+                        <com.google.android.material.chip.ChipGroup
+                            android:id="@+id/platformChipGroup"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:paddingVertical="8dp"
+                            app:chipSpacingHorizontal="8dp"
+                            app:singleLine="true" />
+                    </HorizontalScrollView>
+
+                    <View
+                        android:layout_width="24dp"
+                        android:layout_height="match_parent"
+                        android:layout_gravity="end"
+                        android:background="@drawable/bg_chip_edge_fade"
+                        android:importantForAccessibility="no" />
+                </FrameLayout>
 
                 <!-- Live Now Section -->
                 <TextView
@@ -266,6 +276,15 @@
 
     </FrameLayout>
 
+    <!-- Underlying surface scrim so scrolled cards never bleed behind the floating pill -->
+    <View
+        android:id="@+id/bottomNavScrim"
+        android:layout_width="match_parent"
+        android:layout_height="104dp"
+        android:background="@drawable/bg_bottom_nav_scrim"
+        android:importantForAccessibility="no"
+        app:layout_constraintBottom_toBottomOf="parent" />
+
     <!-- Floating Pill Bottom Navigation (Material 3) -->
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/bottomNavigationCard"
@@ -274,6 +293,7 @@
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="@dimen/token_nav_pill_margin_horizontal"
         android:layout_marginBottom="@dimen/token_nav_pill_margin_bottom"
+        app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
         app:layout_constraintBottom_toBottomOf="parent">
 
         <com.google.android.material.bottomnavigation.BottomNavigationView

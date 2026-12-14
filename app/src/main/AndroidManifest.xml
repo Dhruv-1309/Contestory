@@ -25,37 +25,34 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.CPContestTracker">
 
-        <!-- ─── Existing receivers ─── -->
+        <!-- ─── Alarm & Notification Receivers ─── -->
         <receiver android:name=".NotificationReceiver" android:exported="false"/>
         <receiver android:name=".ContestAlarmReceiver" android:exported="false" />
         <service
             android:name=".ContestAlarmService"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
-        <receiver android:name=".BootReceiver" android:exported="true">
+
+        <!-- Re-registers all upcoming alarms from persistent storage across
+             reboots, app updates, time/timezone changes, and exact-alarm
+             permission state changes. -->
+        <receiver
+            android:name=".RescheduleAlarmsReceiver"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED"/>
                 <action android:name="android.intent.action.QUICKBOOT_POWERON"/>
                 <action android:name="com.htc.intent.action.QUICKBOOT_POWERON"/>
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+                <action android:name="android.intent.action.TIME_SET"/>
+                <action android:name="android.intent.action.TIMEZONE_CHANGED"/>
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED"/>
             </intent-filter>
         </receiver>
 
         <!-- Fires once every ~24 h to keep contest alarm schedules fresh,
              even when the user has not opened the app recently. -->
         <receiver android:name=".DailyRefreshReceiver" android:exported="false"/>
-
-        <!-- Reacts to SCHEDULE_EXACT_ALARM permission grant/revoke events
-             (Android 12+). Reschedules or cancels alarms immediately so the
-             alarm schedule is always consistent with the current permission
-             state, even when the app is in the background (BUG-N5 fix). -->
-        <receiver android:name=".AlarmPermissionReceiver" android:exported="false">
-            <intent-filter>
-                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED"/>
-            </intent-filter>
-        </receiver>
-
-
 
         <!-- ─── OTA: Download completion receiver ─── -->
         <receiver

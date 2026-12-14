@@ -11,8 +11,8 @@ android {
         applicationId "com.dhruv.codecountdown"
         minSdk 23
         targetSdk 35
-        versionCode 27
-        versionName "1.2.14"
+        versionCode 28
+        versionName "1.2.15"
     }
 
     // Load keystore properties from local.properties
@@ -65,5 +65,6 @@ dependencies {
     implementation "com.squareup.retrofit2:retrofit:2.11.0"
     implementation "com.squareup.retrofit2:converter-gson:2.11.0"
     implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0"
+    implementation "androidx.datastore:datastore-preferences:1.1.1"
     testImplementation "junit:junit:4.13.2"
 }
