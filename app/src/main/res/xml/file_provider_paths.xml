@@ -1,15 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    FileProvider paths configuration.
+    FileProvider paths configuration for in-app APK installation.
 
-    "external-files-path" maps to Context.getExternalFilesDir() which is
-    app-private on external storage — no WRITE_EXTERNAL_STORAGE permission needed.
-
-    The 'path' must match the sub-directory used in ApkDownloader.getApkFile():
-      context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS)
+    "cache-path" maps to Context.getCacheDir()/updates/, where UpdateManager
+    streams and verifies downloaded APK updates.
 -->
 <paths>
-    <external-files-path
-        name="downloaded_apks"
-        path="Download/" />
+    <cache-path
+        name="cached_apks"
+        path="updates/" />
 </paths>

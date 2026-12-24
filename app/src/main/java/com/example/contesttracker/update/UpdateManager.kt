@@ -1,215 +1,706 @@
 package com.example.contesttracker.update
 
 import android.app.Activity
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
 import android.util.Log
 import android.widget.Toast
+import androidx.core.content.FileProvider
+import com.example.contesttracker.BuildConfig
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import okhttp3.Call
+import okhttp3.Request
+import java.io.File
+import java.io.FileOutputStream
+import java.io.IOException
+import java.util.Locale
 
 /**
- * Orchestrates the full OTA update flow.
+ * In-app updater modeled after BitChord's `AppUpdateChecker`:
  *
- * ## Startup check (called from MainActivity.onCreate)
- *   - Skipped automatically if the last check was less than 24 h ago.
- *   - Silent on any error so startup is never disrupted.
- *
- * ## Manual check (called from Settings → "Check for Updates" button)
- *   - Always runs regardless of the 24 h cooldown.
- *   - Reports the result string back to the UI via [onResult].
+ * - Polls GitHub Releases (`/releases/latest`) once per cold launch.
+ * - Selects the uploaded APK matching this device's ABI (or universal fallback).
+ * - Streams the APK directly into `cacheDir/updates/<file>.part` on an
+ *   app-scoped coroutine so leaving the dialog or rotating does not cancel it.
+ * - Supports HTTP `Range` resume, immediate cancel, and exponential-backoff
+ *   retries on transient network errors.
+ * - Verifies exact file size, SHA-256 (from GitHub's built-in asset `digest`,
+ *   falling back to a `.sha256` sidecar), and archive package name before
+ *   handing the APK to the system package installer via [FileProvider].
  */
 object UpdateManager {
 
     private const val TAG = "UpdateManager"
 
+    data class UpdateInfo(
+        val version: String,
+        val tagName: String,
+        val releaseUrl: String,
+        val apkUrl: String?,
+        val apkFileName: String?,
+        /** Lowercase 64-char hex SHA-256, without the `sha256:` prefix. */
+        val apkSha256: String?,
+        val apkSize: Long?,
+        val notes: String?
+    )
+
+    internal data class UpdateAsset(
+        val name: String,
+        val url: String,
+        val sha256: String?,
+        val size: Long?
+    )
+
+    sealed interface DownloadState {
+        data object Idle : DownloadState
+        data class Downloading(
+            val fraction: Float,
+            val bytesRead: Long,
+            val totalBytes: Long?
+        ) : DownloadState
+        data class Ready(val file: File) : DownloadState
+        data class Failed(val message: String) : DownloadState
+    }
+
+    /** App-scoped coroutine scope so downloads survive dialog dismissal and Activity recreation. */
+    private val updateScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private var downloadJob: Job? = null
+
+    /** In-flight HTTP request so Cancel stops a stalled transfer immediately. */
+    @Volatile
+    private var activeCall: Call? = null
+
+    /** Set from UI when the user cancels; polled between network reads. */
+    @Volatile
+    private var downloadCancelled = false
+
+    /** Ensures auto-check pops up the dialog at most once per app launch for a given tag. */
+    private val autoShownTags = mutableSetOf<String>()
+
+    @Volatile
+    private var checkedThisLaunch = false
+
+    private val _available = MutableStateFlow<UpdateInfo?>(null)
+    val available: StateFlow<UpdateInfo?> = _available.asStateFlow()
+
+    private val _download = MutableStateFlow<DownloadState>(DownloadState.Idle)
+    val download: StateFlow<DownloadState> = _download.asStateFlow()
+
     // -----------------------------------------------------------------------
-    // Public API
+    // Cache cleanup
     // -----------------------------------------------------------------------
 
     /**
-     * Checks for updates in the background.
-     * Pass [forceCheck] = true to bypass the 24 h cooldown (used for the manual button).
+     * Deletes finished leftover APKs on cold start while preserving any active
+     * download, a Ready APK for the current session, and `.part` files needed
+     * to resume interrupted downloads.
      */
-    fun checkForUpdates(activity: Activity, forceCheck: Boolean = false) {
-        val prefs = UpdatePreferences(activity)
+    fun clearStaleCacheAsync(context: Context) {
+        val appContext = context.applicationContext
+        updateScope.launch {
+            clearCache(appContext)
+        }
+    }
 
-        CoroutineScope(Dispatchers.IO).launch {
+    internal fun clearCache(context: Context) {
+        if (downloadJob?.isActive == true || _download.value is DownloadState.Ready) return
+        val dir = File(context.cacheDir, UpdateConfig.CACHE_SUBDIR)
+        dir.listFiles()?.forEach { file ->
+            if (!file.name.endsWith(UpdateConfig.PARTIAL_SUFFIX)) {
+                file.delete()
+            }
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // Update checks
+    // -----------------------------------------------------------------------
+
+    /**
+     * Checks GitHub's latest release silently once per cold launch.
+     * Shows the update dialog once per launch if a newer release is available.
+     */
+    fun checkForUpdates(activity: Activity) {
+        if (checkedThisLaunch) return
+        checkedThisLaunch = true
+
+        val appContext = activity.applicationContext
+        val prefs = UpdatePreferences(appContext)
+        val currentVersion = getCurrentVersion(appContext)
+
+        updateScope.launch {
             try {
-                val resolved = resolveUpdate(prefs.updateChannel) ?: run {
-                    prefs.markChecked()
-                    Log.d(TAG, "No release found on GitHub")
-                    return@launch
-                }
+                val info = fetchLatestUpdateInfo() ?: return@launch
                 prefs.markChecked()
 
-                val (release, apkAsset, sha256) = resolved
-                val currentVersion = getCurrentVersion(activity)
-
-                Log.d(TAG, "Current=$currentVersion  Latest=${release.tagName}")
-
-                if (!VersionComparator.isNewerVersion(currentVersion, release.tagName)) {
-                    Log.d(TAG, "App is up-to-date")
+                if (!VersionComparator.isNewerVersion(currentVersion, info.tagName)) {
+                    _available.value = null
+                    Log.d(TAG, "App is up to date ($currentVersion)")
                     return@launch
                 }
 
-                // Always show the dialog every launch if a newer version exists.
-                withContext(Dispatchers.Main) {
-                    if (!activity.isFinishing && !activity.isDestroyed) {
-                        UpdateDialog.show(
-                            activity       = activity,
-                            currentVersion = currentVersion,
-                            latestVersion  = release.tagName,
-                            releaseNotes   = release.releaseNotes,
-                            apkDownloadUrl = apkAsset.downloadUrl,
-                            apkFileName    = apkAsset.name,
-                            expectedSha256 = sha256
-                        ) { _ -> /* no dismissed tracking */ }
+                _available.value = info
+
+                val shouldAutoShow = synchronized(autoShownTags) {
+                    autoShownTags.add(info.tagName)
+                }
+                if (shouldAutoShow) {
+                    withContext(Dispatchers.Main) {
+                        if (!activity.isFinishing && !activity.isDestroyed) {
+                            UpdateDialog.show(activity, info)
+                        }
                     }
                 }
             } catch (e: Exception) {
-                // Silent fail on automatic startup check — never disrupt the user
-                Log.e(TAG, "Update check failed: ${e.message}", e)
+                // Silent fail on automatic launch check — never disrupt the user.
+                checkedThisLaunch = false
+                Log.e(TAG, "Automatic update check failed: ${e.message}")
             }
         }
     }
 
     /**
-     * Force-checks for an update (ignores the 24 h cooldown).
-     * Calls [onResult] on the main thread with a human-readable status message.
-     * Used by the "Check for Updates" button in Settings.
+     * Force-checks `/releases/latest` for the user (from Settings → App updates).
+     * Reports a short human-readable status message on the main thread.
      */
     fun checkForUpdatesManually(activity: Activity, onResult: (String) -> Unit) {
-        val prefs = UpdatePreferences(activity)
+        val appContext = activity.applicationContext
+        val prefs = UpdatePreferences(appContext)
+        val currentVersion = getCurrentVersion(appContext)
 
-        CoroutineScope(Dispatchers.IO).launch {
+        updateScope.launch {
             try {
-                val resolved = resolveUpdate(prefs.updateChannel)
+                val info = fetchLatestUpdateInfo()
                 prefs.markChecked()
 
-                if (resolved == null) {
+                if (info == null) {
                     withContext(Dispatchers.Main) {
-                        onResult("No releases found on GitHub.")
+                        onResult("No published releases found.")
                     }
                     return@launch
                 }
 
-                val (release, apkAsset, sha256) = resolved
-                val currentVersion = getCurrentVersion(activity)
-                val isNewer = VersionComparator.isNewerVersion(currentVersion, release.tagName)
-
+                val isNewer = VersionComparator.isNewerVersion(currentVersion, info.tagName)
                 withContext(Dispatchers.Main) {
                     if (isNewer) {
+                        _available.value = info
                         if (!activity.isFinishing && !activity.isDestroyed) {
-                            UpdateDialog.show(
-                                activity       = activity,
-                                currentVersion = currentVersion,
-                                latestVersion  = release.tagName,
-                                releaseNotes   = release.releaseNotes,
-                                apkDownloadUrl = apkAsset.downloadUrl,
-                                apkFileName    = apkAsset.name,
-                                expectedSha256 = sha256
-                            ) { dismissed ->
-                                if (dismissed) prefs.dismissedVersion = release.tagName
-                            }
+                            UpdateDialog.show(activity, info)
                         }
-                        onResult("Update available: ${release.tagName}")
+                        onResult("Update available: v${info.version}")
                     } else {
-                        onResult("You're on the latest version (v$currentVersion)! ✓")
+                        _available.value = null
+                        if (_download.value !is DownloadState.Downloading) {
+                            _download.value = DownloadState.Idle
+                        }
+                        onResult("You're on the latest version (v$currentVersion)")
                     }
                 }
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
-                    onResult("Check failed: ${e.message ?: "Unknown error"}")
+                    onResult("Could not check for updates: ${e.message ?: "Network error"}")
                 }
             }
         }
     }
 
-    // -----------------------------------------------------------------------
-    // Internal helpers
-    // -----------------------------------------------------------------------
-
-    /**
-     * Fetches the appropriate release from GitHub, finds the APK asset and
-     * the required SHA-256 sidecar, then returns all three.
-     *
-     * Returns null if:
-     * - No release is found.
-     * - The release has no APK asset.
-     * - The SHA-256 sidecar asset is missing from the release.
-     * - The fetched hash is not a valid 64-character hex string.
-     *
-     * A release without a verifiable hash is treated as uninstallable.
-     */
-    private suspend fun resolveUpdate(
-        channel: String
-    ): Triple<GitHubRelease, GitHubAsset, String>? {
-        val release: GitHubRelease? = when (channel) {
-            UpdatePreferences.CHANNEL_BETA -> {
-                // All releases list includes pre-releases; take the newest one.
-                // Let network/HTTP failures propagate so callers report a check failure
-                // instead of marking last-checked or saying "No releases found".
-                GitHubUpdateService.api
-                    .getAllReleases(UpdateConfig.GITHUB_OWNER, UpdateConfig.GITHUB_REPO)
-                    .firstOrNull()
-            }
-            else -> {
-                // /releases/latest skips pre-releases automatically.
-                GitHubUpdateService.api
-                    .getLatestRelease(UpdateConfig.GITHUB_OWNER, UpdateConfig.GITHUB_REPO)
-            }
+    /** Re-opens the update dialog if an update is currently known. */
+    fun showUpdateDialogIfAvailable(activity: Activity) {
+        val info = _available.value ?: return
+        if (!activity.isFinishing && !activity.isDestroyed) {
+            UpdateDialog.show(activity, info)
         }
+    }
 
-        // Explicit null check so the compiler knows release is non-null below
-        val nonNullRelease: GitHubRelease = release ?: return null
+    private suspend fun fetchLatestUpdateInfo(): UpdateInfo? {
+        val release = GitHubUpdateService.api.getLatestRelease(
+            UpdateConfig.GITHUB_OWNER,
+            UpdateConfig.GITHUB_REPO
+        )
+        if (release.isDraft || release.isPreRelease) return null
 
-        val apkAsset = nonNullRelease.assets.firstOrNull { asset ->
-            asset.name.startsWith(UpdateConfig.APK_ASSET_PREFIX, ignoreCase = true) &&
-            asset.name.endsWith(UpdateConfig.APK_ASSET_EXTENSION, ignoreCase = true)
-        } ?: return null   // Release exists but has no APK — skip silently
+        val cleanVersion = release.tagName.trimStart('v', 'V')
+        if (cleanVersion.isBlank()) return null
 
-        // SHA-256 sidecar is mandatory. A release without one is treated as
-        // uninstallable to prevent bypassing integrity verification.
-        val sha256Asset = nonNullRelease.assets.firstOrNull { asset ->
-            asset.name.endsWith(UpdateConfig.SHA256_ASSET_SUFFIX, ignoreCase = true) ||
-            asset.name.equals("sha256.txt", ignoreCase = true)
-        }
-        if (sha256Asset == null) {
-            Log.w(TAG, "Release ${nonNullRelease.tagName} has no SHA-256 sidecar. Skipping.")
-            return null
-        }
+        val abis = Build.SUPPORTED_ABIS?.toList().orEmpty()
+        val asset = selectUpdateApk(release.assets, abis, UpdateConfig.APK_ASSET_PREFIX)
 
-        val sha256 = fetchTextFromUrl(sha256Asset.downloadUrl)
-        if (!isValidSha256(sha256)) {
-            Log.w(TAG, "SHA-256 sidecar for ${nonNullRelease.tagName} is malformed: '$sha256'. Skipping.")
-            return null
-        }
+        // Prefer GitHub's built-in asset digest; fall back to legacy `.sha256` sidecar if absent.
+        val resolvedSha256 = asset?.sha256 ?: fetchFallbackSidecarHash(release.assets)
 
-        return Triple(nonNullRelease, apkAsset, sha256)
+        val fallbackUrl = "https://github.com/${UpdateConfig.GITHUB_OWNER}/${UpdateConfig.GITHUB_REPO}/releases/tag/${release.tagName}"
+        return UpdateInfo(
+            version = cleanVersion,
+            tagName = release.tagName,
+            releaseUrl = release.htmlUrl?.takeIf { it.isNotBlank() } ?: fallbackUrl,
+            apkUrl = asset?.url,
+            apkFileName = asset?.name,
+            apkSha256 = resolvedSha256,
+            apkSize = asset?.size?.takeIf { it > 0L },
+            notes = formatReleaseNotes(release.releaseNotes)
+        )
     }
 
     /**
-     * Returns true if [hash] is a valid lowercase 64-character hex string
-     * (the expected format for a SHA-256 digest).
+     * Picks the best APK asset for this device: matching ABI split first
+     * (`Contestory-v1.0.0_arm64-v8a.apk`), then the universal APK (no `_ABI` suffix).
      */
-    private fun isValidSha256(hash: String): Boolean =
+    internal fun selectUpdateApk(
+        assets: List<GitHubAsset>,
+        supportedAbis: List<String>,
+        prefix: String
+    ): UpdateAsset? {
+        val apks = assets.mapNotNull { asset ->
+            val stateOk = asset.state == null || asset.state.equals("uploaded", ignoreCase = true)
+            val isOurs = stateOk &&
+                asset.name.startsWith(prefix, ignoreCase = true) &&
+                asset.name.endsWith(UpdateConfig.APK_ASSET_EXTENSION, ignoreCase = true) &&
+                asset.downloadUrl.isNotBlank()
+            if (!isOurs) return@mapNotNull null
+
+            val digest = asset.digest
+                ?.removePrefix("sha256:")
+                ?.trim()
+                ?.lowercase(Locale.ROOT)
+                ?.takeIf(::isValidSha256)
+            UpdateAsset(
+                name = asset.name,
+                url = asset.downloadUrl,
+                sha256 = digest,
+                size = asset.size.takeIf { it > 0L }
+            )
+        }
+
+        supportedAbis.forEach { abi ->
+            apks.firstOrNull {
+                it.name.substringBeforeLast('.').endsWith("_$abi", ignoreCase = true)
+            }?.let { return it }
+        }
+
+        // Prefer universal APK without any `_ABI` suffix.
+        return apks.firstOrNull { asset ->
+            val withoutExt = asset.name.substringBeforeLast('.')
+            val tail = if (withoutExt.startsWith(prefix, ignoreCase = true)) {
+                withoutExt.substring(prefix.length)
+            } else {
+                withoutExt
+            }
+            !tail.contains('_')
+        } ?: apks.firstOrNull()
+    }
+
+    private fun fetchFallbackSidecarHash(assets: List<GitHubAsset>): String? {
+        val sidecar = assets.firstOrNull {
+            it.name.endsWith(UpdateConfig.SHA256_ASSET_SUFFIX, ignoreCase = true) ||
+                it.name.equals("sha256.txt", ignoreCase = true)
+        } ?: return null
+
+        return runCatching {
+            val req = Request.Builder().url(sidecar.downloadUrl).build()
+            GitHubUpdateService.okHttpClient.newCall(req).execute().use { response ->
+                if (!response.isSuccessful) return@use null
+                response.body?.string()
+                    ?.trim()
+                    ?.split(Regex("\\s+"))
+                    ?.firstOrNull()
+                    ?.lowercase(Locale.ROOT)
+                    ?.takeIf(::isValidSha256)
+            }
+        }.getOrNull()
+    }
+
+    internal fun isValidSha256(hash: String): Boolean =
         hash.length == 64 && hash.all { it.isDigit() || it in 'a'..'f' }
 
-    /**
-     * Reads the installed app's versionName, falling back to "1.0" on any error.
-     */
-    private fun getCurrentVersion(activity: Activity): String = try {
-        activity.packageManager
-            .getPackageInfo(activity.packageName, 0)
-            .versionName ?: "1.0"
-    } catch (e: Exception) { "1.0" }
+    // -----------------------------------------------------------------------
+    // Resumable in-app download
+    // -----------------------------------------------------------------------
+
+    /** Starts streaming the available update APK on the app-scoped coroutine scope. */
+    fun startDownload(context: Context) {
+        if (downloadJob?.isActive == true) return
+        val appContext = context.applicationContext
+        val previous = downloadJob
+        downloadJob = updateScope.launch {
+            previous?.join()
+            downloadApk(appContext)
+        }
+    }
+
+    internal suspend fun downloadApk(context: Context) = withContext(Dispatchers.IO) {
+        val info = _available.value ?: return@withContext
+        val url = info.apkUrl
+        if (url.isNullOrBlank()) {
+            _download.value = DownloadState.Failed("This release has no APK asset.")
+            return@withContext
+        }
+
+        downloadCancelled = false
+        val dir = File(context.cacheDir, UpdateConfig.CACHE_SUBDIR).apply { mkdirs() }
+        val target = File(dir, "contestory-${info.version}.apk")
+        val partial = File(dir, target.name + UpdateConfig.PARTIAL_SUFFIX)
+
+        // Drop unrelated cached APKs / partials while keeping this version's `.part` for resume.
+        dir.listFiles()?.forEach { file ->
+            if (file != partial) file.delete()
+        }
+
+        _download.value = DownloadState.Downloading(
+            fraction = if (info.apkSize != null && info.apkSize > 0L) {
+                (partial.length().toFloat() / info.apkSize).coerceIn(0f, 1f)
+            } else 0f,
+            bytesRead = partial.length(),
+            totalBytes = info.apkSize
+        )
+
+        var attempt = 0
+        while (true) {
+            try {
+                if (!transfer(url, partial, info.apkSize)) {
+                    _download.value = DownloadState.Idle
+                    return@withContext
+                }
+
+                val failure = verifyDownload(context, info.apkSize, info.apkSha256, partial)
+                if (failure != null) {
+                    partial.delete()
+                    _download.value = DownloadState.Failed(failure)
+                    return@withContext
+                }
+
+                if (target.exists()) target.delete()
+                if (!partial.renameTo(target)) {
+                    throw IOException("Couldn't save the downloaded update.")
+                }
+
+                _download.value = DownloadState.Ready(target)
+                return@withContext
+            } catch (e: CancellationException) {
+                _download.value = DownloadState.Idle
+                throw e
+            } catch (e: IOException) {
+                if (downloadCancelled) {
+                    _download.value = DownloadState.Idle
+                    return@withContext
+                }
+                if (++attempt > UpdateConfig.MAX_RETRIES) {
+                    _download.value = DownloadState.Failed(e.message ?: "Download failed.")
+                    return@withContext
+                }
+                delay(UpdateConfig.RETRY_BASE_DELAY_MS shl (attempt - 1))
+            } catch (e: Exception) {
+                _download.value = if (downloadCancelled) {
+                    DownloadState.Idle
+                } else {
+                    DownloadState.Failed(e.message ?: "Download failed.")
+                }
+                return@withContext
+            }
+        }
+    }
+
+    private fun isTransientHttpCode(code: Int): Boolean =
+        code == 408 || code == 425 || code == 429 || code >= 500
+
+    internal fun transfer(url: String, partial: File, expectedTotalSize: Long?): Boolean {
+        val have = partial.length()
+        val request = Request.Builder()
+            .url(url)
+            .header("Accept-Encoding", "identity")
+            .apply {
+                if (have > 0L) header("Range", "bytes=$have-")
+            }
+            .build()
+
+        val call = GitHubUpdateService.okHttpClient.newCall(request)
+        activeCall = call
+        try {
+            if (downloadCancelled) return false
+            call.execute().use { response ->
+                if (response.code == 416) {
+                    val serverSize = response.header("Content-Range")
+                        ?.substringAfter("/")
+                        ?.toLongOrNull()
+                    if (serverSize != null && serverSize == have) return true
+                    partial.delete()
+                    throw IOException("Download restarted.")
+                }
+
+                if (isTransientHttpCode(response.code)) {
+                    throw IOException("Download failed (HTTP ${response.code}).")
+                }
+                if (!response.isSuccessful) {
+                    throw IllegalStateException("Download failed (HTTP ${response.code}).")
+                }
+
+                val body = response.body ?: throw IOException("Empty download response.")
+                val resumed = response.code == 206 && have > 0L
+                if (resumed) {
+                    val rangeStart = response.header("Content-Range")
+                        ?.removePrefix("bytes ")
+                        ?.substringBefore("-")
+                        ?.toLongOrNull()
+                    if (rangeStart != have) {
+                        partial.delete()
+                        throw IOException("Server resumed from an unexpected offset.")
+                    }
+                }
+
+                val offset = if (resumed) have else 0L
+                val remaining = body.contentLength().takeIf { it > 0L }
+                val total = remaining?.let { it + offset } ?: expectedTotalSize
+
+                var written = offset
+                var lastEmitTime = 0L
+                body.byteStream().use { input ->
+                    FileOutputStream(partial, resumed).use { output ->
+                        val buffer = ByteArray(64 * 1024)
+                        while (true) {
+                            if (downloadCancelled) return false
+                            val read = input.read(buffer)
+                            if (read == -1) break
+                            output.write(buffer, 0, read)
+                            written += read
+
+                            val now = System.currentTimeMillis()
+                            if (now - lastEmitTime >= 80L || (total != null && written >= total)) {
+                                lastEmitTime = now
+                                val fraction = if (total != null && total > 0L) {
+                                    (written.toFloat() / total).coerceIn(0f, 1f)
+                                } else 0f
+                                _download.value = DownloadState.Downloading(
+                                    fraction = fraction,
+                                    bytesRead = written,
+                                    totalBytes = total
+                                )
+                            }
+                        }
+                    }
+                }
+
+                if (total != null && written != total) {
+                    throw IOException("Connection closed before download finished.")
+                }
+            }
+        } finally {
+            activeCall = null
+        }
+        return true
+    }
+
+    /** Stops the in-flight download immediately while leaving `.part` on disk for resume. */
+    fun cancelDownload() {
+        downloadCancelled = true
+        activeCall?.cancel()
+        downloadJob?.cancel()
+        _download.value = DownloadState.Idle
+    }
+
+    /** Resets failure state back to Idle so the user can retry cleanly. */
+    fun resetDownload() {
+        if (_download.value !is DownloadState.Downloading) {
+            _download.value = DownloadState.Idle
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // Verification & Install
+    // -----------------------------------------------------------------------
 
     /**
-     * Downloads a small text file (SHA-256 sidecar) over HTTPS.
-     * Returns the first whitespace-separated token (the hash) or an empty string on failure.
+     * Verifies exact file size, SHA-256 digest, and APK package name.
+     * Returns an error message on failure, or null when valid.
      */
-    private fun fetchTextFromUrl(url: String): String = runCatching {
-        java.net.URL(url).readText().trim().split("\\s".toRegex()).firstOrNull() ?: ""
-    }.getOrElse { "" }
+    internal fun verifyDownload(
+        context: Context,
+        expectedSize: Long?,
+        expectedSha256: String?,
+        file: File
+    ): String? {
+        if (!file.exists()) {
+            return "Downloaded update file is missing."
+        }
+        if (expectedSize != null && expectedSize > 0L && file.length() != expectedSize) {
+            return "Downloaded file size does not match the release."
+        }
+        if (expectedSha256.isNullOrBlank()) {
+            return "Release is missing a SHA-256 checksum."
+        }
+        if (!SecurityVerifier.verify(file, expectedSha256)) {
+            return "Downloaded APK failed its SHA-256 verification."
+        }
+        val archivePackage = runCatching {
+            context.packageManager.getPackageArchiveInfo(file.absolutePath, 0)?.packageName
+        }.getOrNull()
+        if (!isExpectedPackage(archivePackage, context.packageName)) {
+            return "Downloaded APK does not match ${context.packageName}."
+        }
+        return null
+    }
+
+    internal fun isExpectedPackage(archivePackage: String?, ownPackage: String): Boolean =
+        archivePackage != null && archivePackage == ownPackage
+
+    /**
+     * Hands the verified APK to the system package installer.
+     * On Android 8+, checks `canRequestPackageInstalls()` first and directs
+     * the user to the "Install unknown apps" permission screen if needed.
+     */
+    fun installApk(activity: Activity, file: File) {
+        if (!file.exists()) {
+            _download.value = DownloadState.Failed("Update file not found. Please download again.")
+            return
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+            !activity.packageManager.canRequestPackageInstalls()
+        ) {
+            showInstallPermissionDialog(activity)
+            return
+        }
+
+        val archivePackage = runCatching {
+            activity.packageManager.getPackageArchiveInfo(file.absolutePath, 0)?.packageName
+        }.getOrNull()
+        if (!isExpectedPackage(archivePackage, activity.packageName)) {
+            file.delete()
+            _download.value = DownloadState.Failed("Downloaded APK does not match ${activity.packageName}.")
+            return
+        }
+
+        try {
+            val uri: Uri = FileProvider.getUriForFile(
+                activity,
+                "${activity.packageName}.fileprovider",
+                file
+            )
+            val installIntent = Intent(Intent.ACTION_INSTALL_PACKAGE).apply {
+                setDataAndType(uri, "application/vnd.android.package-archive")
+                putExtra(Intent.EXTRA_NOT_UNKNOWN_SOURCE, true)
+                putExtra(Intent.EXTRA_RETURN_RESULT, true)
+                addFlags(
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION or
+                        Intent.FLAG_ACTIVITY_NEW_TASK
+                )
+            }
+            val started = runCatching { activity.startActivity(installIntent) }.isSuccess
+            if (!started) {
+                val viewIntent = Intent(Intent.ACTION_VIEW).apply {
+                    setDataAndType(uri, "application/vnd.android.package-archive")
+                    addFlags(
+                        Intent.FLAG_GRANT_READ_URI_PERMISSION or
+                            Intent.FLAG_ACTIVITY_NEW_TASK
+                    )
+                }
+                activity.startActivity(viewIntent)
+            }
+        } catch (e: Exception) {
+            Toast.makeText(
+                activity,
+                "Could not open installer: ${e.localizedMessage ?: "Unknown error"}",
+                Toast.LENGTH_LONG
+            ).show()
+        }
+    }
+
+    private fun showInstallPermissionDialog(activity: Activity) {
+        MaterialAlertDialogBuilder(activity)
+            .setTitle("Allow app installs")
+            .setMessage(
+                "To install updates inside Contestory, enable \"Allow from this source\" " +
+                    "for Contestory, then return and tap Install Now."
+            )
+            .setPositiveButton("Open settings") { _, _ ->
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    runCatching {
+                        activity.startActivity(
+                            Intent(
+                                Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                                Uri.parse("package:${activity.packageName}")
+                            )
+                        )
+                    }.onFailure {
+                        Toast.makeText(activity, "Could not open install settings.", Toast.LENGTH_SHORT).show()
+                    }
+                }
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
+    fun openReleasePage(activity: Activity, url: String) {
+        runCatching {
+            activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+        }.onFailure {
+            Toast.makeText(activity, "Could not open browser.", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // Helpers
+    // -----------------------------------------------------------------------
+
+    private fun getCurrentVersion(context: Context): String = try {
+        context.packageManager
+            .getPackageInfo(context.packageName, 0)
+            .versionName ?: BuildConfig.VERSION_NAME
+    } catch (_: Exception) {
+        BuildConfig.VERSION_NAME
+    }
+
+    /** Formats bytes nicely (e.g. `7.0 MB`). */
+    fun formatBytes(bytes: Long): String {
+        if (bytes < 1024L) return "$bytes B"
+        val kb = bytes / 1024.0
+        if (kb < 1024.0) return String.format(Locale.US, "%.0f KB", kb)
+        val mb = kb / 1024.0
+        return String.format(Locale.US, "%.1f MB", mb)
+    }
+
+    /**
+     * Converts GitHub release Markdown into clean mobile-friendly text, stripping
+     * embedded HTML tables/images (like README screenshot grids) and redundant
+     * boilerplate so the dialog stays concise and readable.
+     */
+    internal fun formatReleaseNotes(raw: String?): String? {
+        if (raw.isNullOrBlank()) return null
+        val cleaned = raw
+            // Drop HTML table blocks (e.g., embedded screenshot grids)
+            .replace(Regex("<table[\\s\\S]*?</table>", RegexOption.IGNORE_CASE), "")
+            // Drop remaining HTML tags (<img>, <div>, etc.)
+            .replace(Regex("<[^>]+>"), "")
+            // Drop markdown image syntax ![alt](url)
+            .replace(Regex("!\\[[^]]*]\\([^)]*\\)"), "")
+            // Drop markdown headings that only introduce removed screenshot sections
+            .replace(Regex("(?im)^#{1,6}\\s*(?:\\p{So}|\\s)*screenshots\\s*$"), "")
+            // Clean markdown links [text](url) -> text
+            .replace(Regex("\\[([^]]+)]\\([^)]+\\)"), "$1")
+            // Clean headings
+            .replace(Regex("(?m)^#{1,6}\\s+"), "")
+            // Clean bold / italic / inline code markers
+            .replace(Regex("\\*\\*(.+?)\\*\\*"), "$1")
+            .replace(Regex("`([^`]+)`"), "$1")
+            // Normalize bullet prefixes
+            .replace(Regex("(?m)^\\s*[-*]\\s+"), "• ")
+            // Collapse pipe-only leftover markdown table dividers
+            .replace(Regex("(?m)^[|\\s:-]+$"), "")
+            // Collapse excess blank lines
+            .replace(Regex("\\n{3,}"), "\n\n")
+            .trim()
+        return cleaned.takeIf { it.isNotBlank() }
+    }
 }

@@ -59,15 +59,6 @@
              even when the user has not opened the app recently. -->
         <receiver android:name=".DailyRefreshReceiver" android:exported="false"/>
 
-        <!-- ─── OTA: Download completion receiver ─── -->
-        <receiver
-            android:name=".update.DownloadCompleteReceiver"
-            android:exported="false">
-            <intent-filter>
-                <action android:name="android.intent.action.DOWNLOAD_COMPLETE"/>
-            </intent-filter>
-        </receiver>
-
         <!-- ─── Activities ─── -->
         <activity
             android:name=".AlarmRingingActivity"

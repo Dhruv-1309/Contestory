@@ -53,7 +53,7 @@
                         android:fontFeatureSettings="tnum"
                         android:textAppearance="@style/TextAppearance.Contestory.MetaTabular"
                         android:textColor="?attr/colorOnSurfaceVariant"
-                        tools:text="v1.2.16" />
+                        tools:text="v1.0.0" />
                 </LinearLayout>
 
                 <com.google.android.material.divider.MaterialDivider
@@ -113,6 +113,21 @@
                         android:textAppearance="?attr/textAppearanceLabelLarge"
                         app:cornerRadius="@dimen/token_control_corner_radius" />
 
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnViewAvailableUpdate"
+                        style="@style/Widget.Material3.Button.TonalButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/token_min_touch_target"
+                        android:layout_marginTop="@dimen/token_space_8"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:text="@string/update_action_download"
+                        android:textAllCaps="false"
+                        android:textAppearance="?attr/textAppearanceLabelLarge"
+                        android:visibility="gone"
+                        app:cornerRadius="@dimen/token_control_corner_radius"
+                        tools:visibility="visible" />
+
                     <TextView
                         android:id="@+id/tvUpdateStatus"
                         android:layout_width="match_parent"
@@ -124,92 +139,6 @@
                         android:visibility="gone"
                         tools:text="You're up to date"
                         tools:visibility="visible" />
-                </LinearLayout>
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- Advanced options (collapsed by default): Stable / Beta channel -->
-        <com.google.android.material.card.MaterialCardView
-            style="@style/Widget.Contestory.Card.Elevated"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/token_space_12">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:animateLayoutChanges="true"
-                android:orientation="vertical">
-
-                <LinearLayout
-                    android:id="@+id/rowAdvancedUpdatesHeader"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="?attr/selectableItemBackground"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:gravity="center_vertical"
-                    android:minHeight="56dp"
-                    android:orientation="horizontal"
-                    android:paddingHorizontal="@dimen/token_card_padding"
-                    android:paddingVertical="@dimen/token_space_12">
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="@string/updates_advanced_label"
-                        android:textAppearance="?attr/textAppearanceBodyMedium"
-                        android:textColor="?attr/colorOnSurface" />
-
-                    <ImageView
-                        android:id="@+id/ivAdvancedUpdatesChevron"
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
-                        android:importantForAccessibility="no"
-                        android:src="@drawable/ic_chevron_down"
-                        app:tint="?attr/colorOnSurfaceVariant" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:id="@+id/advancedUpdatesBody"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:paddingHorizontal="@dimen/token_card_padding"
-                    android:paddingBottom="@dimen/token_card_padding"
-                    android:visibility="gone"
-                    tools:visibility="visible">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/update_channel_label"
-                        android:textAppearance="?attr/textAppearanceBodySmall"
-                        android:textColor="?attr/colorOnSurfaceVariant" />
-
-                    <com.google.android.material.button.MaterialButtonToggleGroup
-                        android:id="@+id/updateChannelToggleGroup"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/token_space_8"
-                        app:selectionRequired="true"
-                        app:singleSelection="true">
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnChannelStable"
-                            style="@style/Widget.Contestory.SegmentedButton"
-                            android:layout_width="0dp"
-                            android:layout_weight="1"
-                            android:text="@string/channel_stable" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnChannelBeta"
-                            style="@style/Widget.Contestory.SegmentedButton"
-                            android:layout_width="0dp"
-                            android:layout_weight="1"
-                            android:text="@string/channel_beta" />
-                    </com.google.android.material.button.MaterialButtonToggleGroup>
                 </LinearLayout>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>

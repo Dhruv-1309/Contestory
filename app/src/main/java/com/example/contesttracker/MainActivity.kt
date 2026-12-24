@@ -37,10 +37,9 @@ import androidx.recyclerview.widget.RecyclerView
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import com.example.contesttracker.update.ApkDownloader
-import com.example.contesttracker.update.ApkInstaller
 import com.example.contesttracker.update.UpdateManager
 import com.example.contesttracker.update.UpdatePreferences
 import com.google.android.material.appbar.MaterialToolbar
@@ -95,6 +94,8 @@ class MainActivity : AppCompatActivity() {
     private var tvQuickTestStatus: TextView? = null
     private var tvDiagnosticsTestStatus: TextView? = null
     private var tvUpdateStatus: TextView? = null
+    private var tvNavUpdatesSubtitle: TextView? = null
+    private var btnViewAvailableUpdate: MaterialButton? = null
     
     private lateinit var contestsFeedRecyclerView: RecyclerView
     private lateinit var homeSwipeRefresh: SwipeRefreshLayout
@@ -332,8 +333,9 @@ class MainActivity : AppCompatActivity() {
             // Daily background alarm
             DailyRefreshScheduler.schedule(this)
 
-            // OTA Update System
-            handleInstallIntent(intent)
+            // OTA Update System (BitChord-style in-app updater)
+            UpdateManager.clearStaleCacheAsync(this)
+            observeUpdateState()
             UpdateManager.checkForUpdates(this)
 
             // Re-query real OS permission statuses on every ON_RESUME (zero cached state)
@@ -459,7 +461,11 @@ class MainActivity : AppCompatActivity() {
         if (subScreen == settingsDiagnosticsLayout) {
             updateNextAlarmDiagnostic()
             updateTestNotificationStatus()
+        } else if (subScreen == settingsUpdatesLayout) {
+            settingsUpdatesLayout.findViewById<TextView>(R.id.tvLastChecked)?.text =
+                UpdatePreferences(this).getFormattedLastCheckTime()
         }
+        updateTopBarUpdateIcon()
         updateLoadingSkeletons()
     }
 
@@ -481,6 +487,7 @@ class MainActivity : AppCompatActivity() {
             )
             topAppBar.title = getString(R.string.nav_settings)
             contestsAdapter?.stopCountdown()
+            updateTopBarUpdateIcon()
             updateLoadingSkeletons()
         } else {
             switchScreen(settingsLayout)
@@ -530,17 +537,6 @@ class MainActivity : AppCompatActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        handleInstallIntent(intent)
-    }
-
-    private fun handleInstallIntent(intent: Intent?) {
-        val apkPath = intent?.getStringExtra(ApkDownloader.EXTRA_INSTALL_APK_PATH)
-            ?: return
-        intent.removeExtra(ApkDownloader.EXTRA_INSTALL_APK_PATH)
-        val apkFile = File(apkPath)
-        if (apkFile.exists()) {
-            ApkInstaller.install(this, apkFile)
-        }
     }
 
     private fun applyAppTheme(theme: String) {
@@ -713,6 +709,19 @@ class MainActivity : AppCompatActivity() {
         tvMasterOffNote = settingsLayout.findViewById(R.id.tvMasterOffNote)
         tvQuickTestStatus = settingsLayout.findViewById(R.id.tvQuickTestStatus)
         tvUpdateStatus = settingsUpdatesLayout.findViewById(R.id.tvUpdateStatus)
+        tvNavUpdatesSubtitle = settingsLayout.findViewById(R.id.tvNavUpdatesSubtitle)
+        btnViewAvailableUpdate = settingsUpdatesLayout.findViewById(R.id.btnViewAvailableUpdate)
+
+        topAppBar.menu.clear()
+        topAppBar.inflateMenu(R.menu.menu_top_updates)
+        topAppBar.setOnMenuItemClickListener { item ->
+            if (item.itemId == R.id.action_update_available) {
+                UpdateManager.showUpdateDialogIfAvailable(this)
+                true
+            } else {
+                false
+            }
+        }
 
         staleBanner = homeLayout.findViewById(R.id.staleBanner)
         tvLastSync = homeLayout.findViewById(R.id.tvLastSync)
@@ -1427,6 +1436,7 @@ class MainActivity : AppCompatActivity() {
         } else {
             contestsAdapter?.stopCountdown()
         }
+        updateTopBarUpdateIcon()
         updateLoadingSkeletons()
         
         return true
@@ -2077,43 +2087,12 @@ class MainActivity : AppCompatActivity() {
         val tvCurrentVersion = settingsUpdatesLayout.findViewById<TextView>(R.id.tvCurrentVersion)
         val tvLastChecked = settingsUpdatesLayout.findViewById<TextView>(R.id.tvLastChecked)
         val btnCheckUpdates = settingsUpdatesLayout.findViewById<MaterialButton>(R.id.btnCheckForUpdates)
-        val channelToggleGroup = settingsUpdatesLayout.findViewById<MaterialButtonToggleGroup>(R.id.updateChannelToggleGroup)
-        val advancedHeader = settingsUpdatesLayout.findViewById<View>(R.id.rowAdvancedUpdatesHeader)
-        val advancedBody = settingsUpdatesLayout.findViewById<View>(R.id.advancedUpdatesBody)
-        val advancedChevron = settingsUpdatesLayout.findViewById<View>(R.id.ivAdvancedUpdatesChevron)
 
         tvCurrentVersion.text = "v${BuildConfig.VERSION_NAME}"
         tvLastChecked.text = updatePrefs.getFormattedLastCheckTime()
 
-        if (updatePrefs.updateChannel == UpdatePreferences.CHANNEL_BETA) {
-            channelToggleGroup.check(R.id.btnChannelBeta)
-        } else {
-            channelToggleGroup.check(R.id.btnChannelStable)
-        }
-
-        channelToggleGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
-            if (!isChecked) return@addOnButtonCheckedListener
-            val newChannel = if (checkedId == R.id.btnChannelBeta) {
-                UpdatePreferences.CHANNEL_BETA
-            } else {
-                UpdatePreferences.CHANNEL_STABLE
-            }
-            if (updatePrefs.updateChannel != newChannel) {
-                updatePrefs.updateChannel = newChannel
-                showPreferencesSavedToast()
-            }
-        }
-
-        advancedHeader?.setOnClickListener {
-            val nextVisible = advancedBody?.isVisible != true
-            advancedBody?.isVisible = nextVisible
-            val advancedRotation = if (nextVisible) 180f else 0f
-            if (isReducedMotionEnabled()) {
-                advancedChevron?.animate()?.cancel()
-                advancedChevron?.rotation = advancedRotation
-            } else {
-                advancedChevron?.animate()?.rotation(advancedRotation)?.setDuration(150L)?.start()
-            }
+        btnViewAvailableUpdate?.setOnClickListener {
+            UpdateManager.showUpdateDialogIfAvailable(this)
         }
 
         btnCheckUpdates.setOnClickListener {
@@ -2130,6 +2109,53 @@ class MainActivity : AppCompatActivity() {
                 Toast.makeText(this, result, Toast.LENGTH_LONG).show()
             }
         }
+    }
+
+    private fun observeUpdateState() {
+        lifecycleScope.launch {
+            combine(UpdateManager.available, UpdateManager.download) { info, state -> info to state }
+                .collect { (info, state) ->
+                    updateTopBarUpdateIcon()
+                    if (info == null) {
+                        tvNavUpdatesSubtitle?.text = getString(R.string.settings_row_updates_desc)
+                        btnViewAvailableUpdate?.isVisible = false
+                        return@collect
+                    }
+
+                    btnViewAvailableUpdate?.isVisible = true
+                    when (state) {
+                        is UpdateManager.DownloadState.Downloading -> {
+                            val total = state.totalBytes
+                            if (total != null && total > 0L) {
+                                val pct = (state.fraction * 100f).toInt().coerceIn(0, 100)
+                                tvNavUpdatesSubtitle?.text = getString(R.string.update_subtitle_downloading, info.version, pct)
+                                btnViewAvailableUpdate?.text = getString(R.string.update_button_view_download, pct)
+                            } else {
+                                tvNavUpdatesSubtitle?.text = getString(R.string.update_subtitle_downloading_indeterminate, info.version)
+                                btnViewAvailableUpdate?.text = getString(R.string.update_button_view_download_indeterminate)
+                            }
+                        }
+                        is UpdateManager.DownloadState.Ready -> {
+                            tvNavUpdatesSubtitle?.text = getString(R.string.update_subtitle_ready, info.version)
+                            btnViewAvailableUpdate?.text = getString(R.string.update_button_install_version, info.version)
+                        }
+                        is UpdateManager.DownloadState.Failed -> {
+                            tvNavUpdatesSubtitle?.text = getString(R.string.update_subtitle_available, info.version)
+                            btnViewAvailableUpdate?.text = getString(R.string.update_button_download_version, info.version)
+                        }
+                        is UpdateManager.DownloadState.Idle -> {
+                            tvNavUpdatesSubtitle?.text = getString(R.string.update_subtitle_available, info.version)
+                            btnViewAvailableUpdate?.text = getString(R.string.update_button_download_version, info.version)
+                        }
+                    }
+                }
+        }
+    }
+
+    private fun updateTopBarUpdateIcon() {
+        val item = topAppBar.menu.findItem(R.id.action_update_available) ?: return
+        val onHome = currentScreenView == homeLayout && activeSettingsSubScreen == null
+        item.isVisible = onHome && UpdateManager.available.value != null
     }
 
     private fun bindViewModel() {
