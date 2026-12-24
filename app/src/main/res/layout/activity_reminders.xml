@@ -1,118 +1,251 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="?attr/colorSurface"
+    android:orientation="vertical"
     android:visibility="gone"
     tools:visibility="visible">
 
-    <!-- Concise Info Banner -->
-    <LinearLayout
-        android:id="@+id/alarmInfoBanner"
-        android:layout_width="0dp"
+    <!-- Compact Missing-Permission Warning Banner (taps to Reminder reliability) -->
+    <TextView
+        android:id="@+id/remindersReliabilityBanner"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="16dp"
-        android:layout_marginTop="8dp"
-        android:background="@drawable/bg_banner_stale"
+        android:layout_marginHorizontal="@dimen/token_screen_gutter"
+        android:layout_marginTop="@dimen/token_space_8"
+        android:background="@drawable/bg_banner_warning"
+        android:drawablePadding="@dimen/token_space_8"
+        android:ellipsize="end"
         android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingHorizontal="14dp"
-        android:paddingVertical="10dp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
-
-        <ImageView
-            android:layout_width="16dp"
-            android:layout_height="16dp"
-            android:layout_marginEnd="10dp"
-            android:importantForAccessibility="no"
-            android:src="@drawable/ic_timer"
-            app:tint="?attr/colorOnSecondaryContainer" />
-
-        <TextView
-            android:id="@+id/alarmInfoText"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="@string/reminders_info_concise"
-            android:textAppearance="?attr/textAppearanceLabelMedium"
-            android:textColor="?attr/colorOnSecondaryContainer" />
-    </LinearLayout>
-
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/remindersRecyclerView"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:layout_marginTop="8dp"
-        android:clipToPadding="false"
-        android:paddingBottom="@dimen/token_scroll_bottom_clearance"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/alarmInfoBanner" />
-
-    <LinearLayout
-        android:id="@+id/remindersEmptyState"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:gravity="center"
-        android:orientation="vertical"
-        android:paddingHorizontal="36dp"
-        android:paddingBottom="@dimen/token_scroll_bottom_clearance"
+        android:maxLines="2"
+        android:minHeight="@dimen/token_min_touch_target"
+        android:paddingHorizontal="@dimen/token_space_12"
+        android:paddingVertical="@dimen/token_space_8"
+        android:textAppearance="?attr/textAppearanceLabelMedium"
+        android:textColor="@color/banner_warning_text"
         android:visibility="gone"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/alarmInfoBanner"
-        tools:visibility="visible">
+        app:drawableEndCompat="@drawable/ic_chevron_right"
+        app:drawableStartCompat="@drawable/ic_warning_outline"
+        app:drawableTint="@color/banner_warning_text"
+        tools:text="Missing: Exact alarms, Battery · Fix in Settings"
+        tools:visibility="visible" />
 
-        <ImageView
-            android:layout_width="64dp"
-            android:layout_height="64dp"
-            android:alpha="0.4"
-            android:importantForAccessibility="no"
-            android:src="@drawable/ic_nav_reminders"
-            app:tint="?attr/colorPrimary" />
+    <!-- Top Summary Card: strictly next actually scheduled reminder (no delivery guarantee claim) -->
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/cardNextReminderSummary"
+        style="@style/Widget.Contestory.Card.Elevated"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/token_screen_gutter"
+        android:layout_marginTop="@dimen/token_space_12">
 
-        <TextView
-            android:id="@+id/remindersEmptyTitle"
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:gravity="center"
-            android:text="@string/reminders_empty_title"
-            android:textAppearance="?attr/textAppearanceTitleMedium"
-            android:textColor="?attr/colorOnSurface"
-            android:textStyle="bold" />
+            android:orientation="vertical"
+            android:paddingHorizontal="@dimen/token_card_padding"
+            android:paddingVertical="@dimen/token_space_12">
 
-        <TextView
-            android:id="@+id/remindersEmptySubtitle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:gravity="center"
-            android:lineSpacingMultiplier="1.3"
-            android:text="@string/reminders_empty_subtitle"
-            android:textAppearance="?attr/textAppearanceBodyMedium"
-            android:textColor="?attr/colorOnSurfaceVariant" />
+            <!-- (1) Small Next reminder label -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:id="@+id/ivNextReminderIcon"
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_bell_on"
+                    app:tint="?attr/colorPrimary" />
+
+                <TextView
+                    android:id="@+id/tvNextReminderEyebrow"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:text="@string/reminders_next_label"
+                    android:textAppearance="?attr/textAppearanceLabelMedium"
+                    android:textColor="?attr/colorPrimary" />
+
+                <TextView
+                    android:id="@+id/tvNextReminderOffset"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFeatureSettings="tnum"
+                    android:textAppearance="?attr/textAppearanceLabelMedium"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:visibility="gone"
+                    tools:text="1h before" />
+            </LinearLayout>
+
+            <!-- (2) Large semibold reminder time -->
+            <TextView
+                android:id="@+id/tvNextReminderTime"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/token_space_4"
+                android:fontFeatureSettings="tnum"
+                android:textAppearance="@style/TextAppearance.Contestory.PrimaryMetric"
+                android:textColor="?attr/colorOnSurface"
+                tools:text="7:00 PM" />
+
+            <!-- (3) Contest name -->
+            <TextView
+                android:id="@+id/tvNextReminderContest"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:ellipsize="end"
+                android:maxLines="2"
+                android:textAppearance="@style/TextAppearance.Contestory.ContestTitle"
+                android:textColor="?attr/colorOnSurface"
+                tools:text="Codeforces Round 1024 (Div. 2)" />
+
+            <!-- (4) Date + offset as secondary metadata -->
+            <TextView
+                android:id="@+id/tvNextReminderMeta"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:fontFeatureSettings="tnum"
+                android:textAppearance="?attr/textAppearanceBodySmall"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                tools:text="Tomorrow · Mon, Dec 21 · 1 hour before" />
+
+            <TextView
+                android:id="@+id/btnNextReminderAction"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/token_space_4"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:minHeight="@dimen/token_min_touch_target"
+                android:textAppearance="?attr/textAppearanceLabelLarge"
+                android:textColor="?attr/colorPrimary"
+                android:visibility="gone"
+                tools:text="Fix permission"
+                tools:visibility="visible" />
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+    <!-- Quiet 1-line default offset caption -->
+    <TextView
+        android:id="@+id/alarmInfoBanner"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/token_screen_gutter"
+        android:layout_marginTop="@dimen/token_space_8"
+        android:ellipsize="end"
+        android:fontFeatureSettings="tnum"
+        android:maxLines="1"
+        android:text="@string/reminders_info_concise"
+        android:textAppearance="?attr/textAppearanceLabelMedium"
+        android:textColor="?attr/colorOnSurfaceVariant" />
+
+    <!-- Local presentation-only view filter (never mutates preferences or scheduler) -->
+    <com.google.android.material.button.MaterialButtonToggleGroup
+        android:id="@+id/remindersViewFilterGroup"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/token_screen_gutter"
+        android:layout_marginTop="@dimen/token_space_12"
+        android:layout_marginBottom="@dimen/token_space_4"
+        app:selectionRequired="true"
+        app:singleSelection="true">
 
         <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnBrowseSchedule"
-            style="@style/Widget.Material3.Button.TonalButton"
-            android:layout_width="wrap_content"
-            android:layout_height="48dp"
-            android:layout_marginTop="16dp"
-            android:insetTop="2dp"
-            android:insetBottom="2dp"
-            android:paddingHorizontal="20dp"
-            android:text="@string/reminders_browse_schedule"
-            android:textAllCaps="false"
-            android:textAppearance="?attr/textAppearanceLabelLarge"
-            android:textStyle="bold"
-            app:cornerRadius="12dp" />
-    </LinearLayout>
+            android:id="@+id/btnRemindersFilterActive"
+            style="@style/Widget.Contestory.SegmentedButton"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:text="@string/reminders_filter_active" />
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnRemindersFilterAll"
+            style="@style/Widget.Contestory.SegmentedButton"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:text="@string/reminders_filter_all" />
+    </com.google.android.material.button.MaterialButtonToggleGroup>
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="@dimen/token_space_4"
+        android:layout_weight="1">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/remindersRecyclerView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:overScrollMode="never"
+            android:paddingBottom="@dimen/token_scroll_bottom_clearance"
+            tools:listitem="@layout/item_reminder" />
+
+        <!-- Helpful Empty State -->
+        <LinearLayout
+            android:id="@+id/remindersEmptyState"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:paddingHorizontal="@dimen/token_space_32"
+            android:paddingBottom="@dimen/token_space_48"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+            <ImageView
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:alpha="0.55"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_nav_reminders_outlined"
+                app:tint="?attr/colorOnSurfaceVariant" />
+
+            <TextView
+                android:id="@+id/remindersEmptyTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/token_space_16"
+                android:gravity="center"
+                android:text="@string/reminders_empty_title"
+                android:textAppearance="@style/TextAppearance.Contestory.SectionHeading"
+                android:textColor="?attr/colorOnSurface" />
+
+            <TextView
+                android:id="@+id/remindersEmptySubtitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/token_space_8"
+                android:gravity="center"
+                android:lineSpacingMultiplier="1.35"
+                android:text="@string/reminders_empty_subtitle"
+                android:textAppearance="?attr/textAppearanceBodyMedium"
+                android:textColor="?attr/colorOnSurfaceVariant" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnBrowseSchedule"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="wrap_content"
+                android:layout_height="@dimen/token_min_touch_target"
+                android:layout_marginTop="@dimen/token_space_16"
+                android:paddingHorizontal="@dimen/token_space_24"
+                android:text="@string/reminders_browse_schedule"
+                android:textAllCaps="false"
+                android:textAppearance="?attr/textAppearanceLabelLarge"
+                app:cornerRadius="@dimen/token_control_corner_radius" />
+        </LinearLayout>
+    </FrameLayout>
+
+</LinearLayout>

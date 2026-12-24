@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/alarmRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/colorSurface"
+    android:paddingHorizontal="16dp"
+    android:paddingVertical="24dp">
+
+    <LinearLayout
+        android:id="@+id/alarmHeaderGroup"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        app:layout_constraintBottom_toTopOf="@id/alarmActionsGroup"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_bias="0.42">
+
+        <ImageView
+            android:id="@+id/ivAlarmIcon"
+            android:layout_width="64dp"
+            android:layout_height="64dp"
+            android:background="@drawable/bg_dot_circle"
+            android:backgroundTint="@color/alarm_banner_bg"
+            android:contentDescription="@string/alarm_ringing_badge"
+            android:padding="16dp"
+            android:src="@drawable/ic_bell_on"
+            app:tint="@color/alarm_stop_bg" />
+
+        <TextView
+            android:id="@+id/tvAlarmBadge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:letterSpacing="0.10"
+            android:text="@string/alarm_ringing_badge"
+            android:textAppearance="?attr/textAppearanceLabelLarge"
+            android:textColor="@color/alarm_banner_text" />
+
+        <TextView
+            android:id="@+id/tvAlarmPlatform"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_status_pill"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="5dp"
+            android:textAppearance="?attr/textAppearanceLabelMedium"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            tools:text="Codeforces" />
+
+        <TextView
+            android:id="@+id/tvAlarmContestTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:gravity="center"
+            android:lineSpacingExtra="2dp"
+            android:maxLines="4"
+            android:textAppearance="?attr/textAppearanceHeadlineMedium"
+            android:textColor="?attr/colorOnSurface"
+            tools:text="Codeforces Round 1024 (Div. 2)" />
+
+        <TextView
+            android:id="@+id/tvAlarmCountdown"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:fontFeatureSettings="tnum"
+            android:textAppearance="@style/TextAppearance.Contestory.TabularNumeric"
+            android:textColor="?attr/colorPrimary"
+            android:textSize="28sp"
+            tools:text="Starts in 04:52" />
+
+        <TextView
+            android:id="@+id/tvAlarmStartTime"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:fontFeatureSettings="tnum"
+            android:textAppearance="?attr/textAppearanceBodyMedium"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            tools:text="Starts 20:05" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/alarmActionsGroup"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnAlarmOpenContest"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginBottom="12dp"
+            android:text="@string/detail_open_contest"
+            android:textAllCaps="false"
+            android:textAppearance="?attr/textAppearanceLabelLarge"
+            android:visibility="gone"
+            app:cornerRadius="14dp"
+            tools:visibility="visible" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnAlarmStop"
+            style="@style/Widget.Material3.Button"
+            android:layout_width="match_parent"
+            android:layout_height="64dp"
+            android:letterSpacing="0.06"
+            android:text="@string/stop_alarm"
+            android:textAllCaps="true"
+            android:textAppearance="?attr/textAppearanceTitleMedium"
+            android:textColor="@color/alarm_stop_text"
+            app:backgroundTint="@color/alarm_stop_bg"
+            app:cornerRadius="14dp" />
+    </LinearLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

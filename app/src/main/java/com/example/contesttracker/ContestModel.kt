@@ -35,26 +35,26 @@ data class ContestModel(
     val platform: Platform?
         get() = Platform.fromResourceId(resourceId)
 
+    @Volatile
     @Transient
     private var _cachedStartMillis: Long? = null
 
     val startMillis: Long
         get() {
-            if (_cachedStartMillis == null) {
-                _cachedStartMillis = ContestTimeUtils.startTimeMillis(start) ?: 0L
-            }
-            return _cachedStartMillis!!
+            val cached = _cachedStartMillis
+            if (cached != null) return cached
+            return (ContestTimeUtils.startTimeMillis(start) ?: 0L).also { _cachedStartMillis = it }
         }
 
+    @Volatile
     @Transient
     private var _cachedEndMillis: Long? = null
 
     val endMillis: Long
         get() {
-            if (_cachedEndMillis == null) {
-                _cachedEndMillis = startMillis + (durationSeconds * 1000L)
-            }
-            return _cachedEndMillis!!
+            val cached = _cachedEndMillis
+            if (cached != null) return cached
+            return (startMillis + (durationSeconds * 1000L)).also { _cachedEndMillis = it }
         }
 }
 
@@ -64,10 +64,10 @@ enum class Platform(
     val logoResId: Int,
     val colorResId: Int
 ) {
-    CODEFORCES(1, "Codeforces", R.drawable.ic_codeforces, R.color.accent_purple),
-    LEETCODE(102, "LeetCode", R.drawable.ic_leetcode, R.color.live_green),
-    CODECHEF(2, "CodeChef", R.drawable.ic_codechef, R.color.accent_purple),
-    ATCODER(93, "AtCoder", R.drawable.ic_atcoder, R.color.accent_purple);
+    CODEFORCES(1, "Codeforces", R.drawable.ic_codeforces, R.color.platform_codeforces_text),
+    LEETCODE(102, "LeetCode", R.drawable.ic_leetcode, R.color.platform_leetcode_text),
+    CODECHEF(2, "CodeChef", R.drawable.ic_codechef, R.color.platform_codechef_text),
+    ATCODER(93, "AtCoder", R.drawable.ic_atcoder, R.color.platform_atcoder_text);
 
     companion object {
         /**

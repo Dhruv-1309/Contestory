@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <!-- Sleek Agenda Timeline Row (visually distinct from Contests cards) -->
+    <LinearLayout
+        android:id="@+id/agendaRowRoot"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?attr/selectableItemBackground"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center_vertical"
+        android:minHeight="62dp"
+        android:orientation="horizontal"
+        android:paddingStart="16dp"
+        android:paddingTop="10dp"
+        android:paddingEnd="4dp"
+        android:paddingBottom="10dp">
+
+        <!-- Left Time Rail (tnum) -->
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minWidth="60dp"
+            android:gravity="end"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/agendaStartTime"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFeatureSettings="tnum"
+                android:maxLines="1"
+                android:textAppearance="?attr/textAppearanceLabelMedium"
+                android:textColor="?attr/colorOnSurface"
+                tools:text="8:00 PM" />
+
+            <TextView
+                android:id="@+id/agendaDuration"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:fontFeatureSettings="tnum"
+                android:maxLines="1"
+                android:textAppearance="?attr/textAppearanceBodySmall"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                tools:text="1h 30m" />
+        </LinearLayout>
+
+        <!-- Vertical Hairline Accent Rail -->
+        <View
+            android:id="@+id/agendaAccentBar"
+            android:layout_width="2dp"
+            android:layout_height="34dp"
+            android:layout_marginStart="10dp"
+            android:layout_marginEnd="10dp"
+            android:background="?attr/colorOutlineVariant"
+            android:importantForAccessibility="no" />
+
+        <!-- Content Column -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/agendaTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:breakStrategy="balanced"
+                android:ellipsize="end"
+                android:hyphenationFrequency="none"
+                android:maxLines="2"
+                android:textAppearance="@style/TextAppearance.Contestory.ContestTitle"
+                android:textColor="?attr/colorOnSurface"
+                tools:text="Weekly Contest 533" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:id="@+id/agendaPlatformLogo"
+                    android:layout_width="13dp"
+                    android:layout_height="13dp"
+                    android:importantForAccessibility="no"
+                    android:scaleType="fitCenter"
+                    tools:src="@drawable/ic_leetcode" />
+
+                <TextView
+                    android:id="@+id/agendaMeta"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:fontFeatureSettings="tnum"
+                    android:maxLines="2"
+                    android:textAppearance="?attr/textAppearanceLabelSmall"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    tools:text="LeetCode · in 8h 17m" />
+            </LinearLayout>
+
+            <!-- Dedicated non-truncating reminder state line (shown only for non-active/blocked states) -->
+            <TextView
+                android:id="@+id/agendaReminderMeta"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:fontFeatureSettings="tnum"
+                android:maxLines="2"
+                android:textAppearance="?attr/textAppearanceLabelSmall"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:visibility="gone"
+                tools:text="Platform reminders off"
+                tools:visibility="visible" />
+        </LinearLayout>
+
+        <!-- Quiet Borderless 48×48dp Bell Toggle -->
+        <ImageButton
+            android:id="@+id/agendaBellButton"
+            android:layout_width="@dimen/token_min_touch_target"
+            android:layout_height="@dimen/token_min_touch_target"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/desc_toggle_reminder"
+            android:padding="@dimen/token_space_12"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_bell_off"
+            android:visibility="gone"
+            tools:visibility="visible" />
+    </LinearLayout>
+
+    <com.google.android.material.divider.MaterialDivider
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/token_border_hairline_width"
+        app:dividerColor="?attr/colorOutlineVariant"
+        app:dividerInsetStart="98dp" />
+</LinearLayout>

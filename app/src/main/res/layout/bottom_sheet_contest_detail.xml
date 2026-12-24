@@ -4,20 +4,21 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="?attr/colorSurface">
+    android:background="@drawable/bg_bottom_sheet">
 
     <LinearLayout
+        android:id="@+id/sheetContentRoot"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingHorizontal="20dp"
-        android:paddingBottom="24dp">
+        android:paddingHorizontal="@dimen/token_screen_gutter"
+        android:paddingBottom="@dimen/token_space_24">
 
         <com.google.android.material.bottomsheet.BottomSheetDragHandleView
             android:layout_width="match_parent"
             android:layout_height="wrap_content" />
 
-        <!-- Platform Attribution -->
+        <!-- Identity: Platform logo + platform name -->
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -26,8 +27,8 @@
 
             <ImageView
                 android:id="@+id/sheetPlatformLogo"
-                android:layout_width="18dp"
-                android:layout_height="18dp"
+                android:layout_width="22dp"
+                android:layout_height="22dp"
                 android:importantForAccessibility="no"
                 tools:src="@drawable/ic_codeforces" />
 
@@ -35,172 +36,386 @@
                 android:id="@+id/sheetPlatformName"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
+                android:layout_marginStart="@dimen/token_space_8"
                 android:textAppearance="?attr/textAppearanceLabelLarge"
-                android:textStyle="bold"
                 tools:text="Codeforces" />
         </LinearLayout>
 
-        <!-- Full Contest Title -->
+        <!-- Full Contest Title (zero truncation, scales cleanly) -->
         <TextView
             android:id="@+id/sheetContestTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
+            android:layout_marginTop="@dimen/token_space_8"
             android:lineSpacingExtra="2dp"
-            android:textAppearance="?attr/textAppearanceTitleLarge"
+            android:textAppearance="@style/TextAppearance.Contestory.SectionHeading"
             android:textColor="?attr/colorOnSurface"
-            android:textStyle="bold"
             tools:text="2026-2027 ICPC, NERC, Southern and Volga Russian Regional Contest" />
 
-        <!-- Timing Details Card -->
+        <!-- (3) Status line (semantic green dot for Live now) -->
+        <LinearLayout
+            android:id="@+id/sheetStatusRow"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/token_space_12"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <View
+                android:id="@+id/sheetLiveDot"
+                android:layout_width="8dp"
+                android:layout_height="8dp"
+                android:layout_marginEnd="@dimen/token_space_8"
+                android:background="@drawable/bg_dot_circle"
+                android:backgroundTint="@color/live_green"
+                android:importantForAccessibility="no"
+                android:visibility="gone"
+                tools:visibility="visible" />
+
+            <TextView
+                android:id="@+id/sheetStatusText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFeatureSettings="tnum"
+                android:textAppearance="@style/TextAppearance.Contestory.ContestTitle"
+                android:textColor="?attr/colorPrimary"
+                tools:text="Live now" />
+        </LinearLayout>
+
+        <!-- (4) Primary timing block (remaining time + exact end date/time for live, hidden for upcoming/ended) -->
+        <TextView
+            android:id="@+id/sheetLiveRemaining"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/token_space_8"
+            android:fontFeatureSettings="tnum"
+            android:textAppearance="@style/TextAppearance.Contestory.PrimaryMetric"
+            android:textColor="?attr/colorOnSurface"
+            android:visibility="gone"
+            tools:text="4h 48m left"
+            tools:visibility="visible" />
+
+        <TextView
+            android:id="@+id/sheetLiveEndsAt"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:fontFeatureSettings="tnum"
+            android:textAppearance="?attr/textAppearanceBodySmall"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            android:visibility="gone"
+            tools:text="Ends 7:35 PM"
+            tools:visibility="visible" />
+
+        <!-- Timing Details Card (flat surface, internal hairlines only) -->
         <com.google.android.material.card.MaterialCardView
             style="@style/Widget.Contestory.Card.Elevated"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            app:cardCornerRadius="@dimen/token_card_compact_corner_radius">
+            android:layout_marginTop="@dimen/token_space_16">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:paddingHorizontal="16dp"
-                android:paddingVertical="12dp">
+                android:paddingHorizontal="@dimen/token_card_padding"
+                android:paddingVertical="@dimen/token_space_12">
 
+                <!-- Local Date -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:gravity="center_vertical"
-                    android:minHeight="36dp"
+                    android:minHeight="40dp"
                     android:orientation="horizontal">
 
                     <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="@dimen/token_space_12"
+                        android:text="@string/detail_date"
+                        android:textAppearance="?attr/textAppearanceBodyMedium"
+                        android:textColor="?attr/colorOnSurfaceVariant" />
+
+                    <TextView
+                        android:id="@+id/sheetDate"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="@string/detail_starts"
+                        android:fontFeatureSettings="tnum"
+                        android:gravity="end"
+                        android:textAppearance="?attr/textAppearanceBodyMedium"
+                        android:textColor="?attr/colorOnSurface"
+                        tools:text="Sun, Dec 20, 2026" />
+                </LinearLayout>
+
+                <com.google.android.material.divider.MaterialDivider
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/token_border_hairline_width"
+                    android:layout_marginVertical="@dimen/token_space_4"
+                    app:dividerColor="?attr/colorOutlineVariant" />
+
+                <!-- Start – End Time -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:minHeight="40dp"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="@dimen/token_space_12"
+                        android:text="@string/detail_time"
                         android:textAppearance="?attr/textAppearanceBodyMedium"
                         android:textColor="?attr/colorOnSurfaceVariant" />
 
                     <TextView
                         android:id="@+id/sheetStartTime"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:textAppearance="@style/TextAppearance.Contestory.MetaTabular"
-                        android:textColor="?attr/colorOnSurface"
-                        android:textSize="14sp"
-                        android:textStyle="bold"
-                        tools:text="Sat, Dec 12, 08:00" />
-                </LinearLayout>
-
-                <com.google.android.material.divider.MaterialDivider
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginVertical="6dp"
-                    app:dividerColor="?attr/colorOutlineVariant" />
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:minHeight="36dp"
-                    android:orientation="horizontal">
-
-                    <TextView
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="@string/detail_ends"
+                        android:fontFeatureSettings="tnum"
+                        android:gravity="end"
                         android:textAppearance="?attr/textAppearanceBodyMedium"
-                        android:textColor="?attr/colorOnSurfaceVariant" />
-
-                    <TextView
-                        android:id="@+id/sheetEndTime"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:textAppearance="@style/TextAppearance.Contestory.MetaTabular"
                         android:textColor="?attr/colorOnSurface"
-                        android:textSize="14sp"
-                        android:textStyle="bold"
-                        tools:text="Sat, Dec 12, 13:00" />
+                        tools:text="8:00 PM – 10:00 PM" />
                 </LinearLayout>
 
                 <com.google.android.material.divider.MaterialDivider
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginVertical="6dp"
+                    android:layout_height="@dimen/token_border_hairline_width"
+                    android:layout_marginVertical="@dimen/token_space_4"
                     app:dividerColor="?attr/colorOutlineVariant" />
 
+                <!-- Duration -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:gravity="center_vertical"
-                    android:minHeight="36dp"
+                    android:minHeight="40dp"
                     android:orientation="horizontal">
 
                     <TextView
-                        android:layout_width="0dp"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
+                        android:layout_marginEnd="@dimen/token_space_12"
                         android:text="@string/detail_duration"
                         android:textAppearance="?attr/textAppearanceBodyMedium"
                         android:textColor="?attr/colorOnSurfaceVariant" />
 
                     <TextView
                         android:id="@+id/sheetDuration"
-                        android:layout_width="wrap_content"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:textAppearance="@style/TextAppearance.Contestory.MetaTabular"
+                        android:layout_weight="1"
+                        android:fontFeatureSettings="tnum"
+                        android:gravity="end"
+                        android:textAppearance="?attr/textAppearanceBodyMedium"
                         android:textColor="?attr/colorOnSurface"
-                        android:textSize="14sp"
-                        android:textStyle="bold"
-                        tools:text="5h 0m" />
+                        tools:text="2h" />
                 </LinearLayout>
 
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Alarm Toggle Row -->
+        <!-- Reminder Control & Effective Reminder State Card (upcoming contests only) -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/sheetAlarmCard"
             style="@style/Widget.Contestory.Card.Elevated"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            app:cardCornerRadius="@dimen/token_card_compact_corner_radius">
+            android:layout_marginTop="@dimen/token_space_12">
 
-            <com.google.android.material.materialswitch.MaterialSwitch
-                android:id="@+id/sheetAlarmSwitch"
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:minHeight="52dp"
-                android:paddingHorizontal="16dp"
-                android:text="@string/detail_alarm_toggle"
-                android:textAppearance="?attr/textAppearanceBodyLarge"
-                android:textColor="?attr/colorOnSurface"
-                app:thumbTint="@color/selector_switch_thumb"
-                app:trackDecorationTint="@color/selector_switch_track_decoration"
-                app:trackTint="@color/selector_switch_track" />
+                android:orientation="vertical"
+                android:paddingVertical="@dimen/token_space_12">
+
+                <!-- Header row: Contest reminder + effective toggle (hidden when blocked) -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:minHeight="40dp"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="@dimen/token_card_padding">
+
+                    <TextView
+                        android:id="@+id/sheetReminderHeading"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/detail_reminder_heading"
+                        android:textAppearance="?attr/textAppearanceBodyLarge"
+                        android:textColor="?attr/colorOnSurface" />
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/sheetAlarmSwitch"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:contentDescription="@string/detail_reminder_heading"
+                        android:minHeight="@dimen/token_min_touch_target"
+                        android:visibility="gone"
+                        app:thumbTint="@color/selector_switch_thumb"
+                        app:trackDecorationTint="@color/selector_switch_track_decoration"
+                        app:trackTint="@color/selector_switch_track"
+                        tools:visibility="visible" />
+                </LinearLayout>
+
+                <!-- Effective status row (icon + state copy + optional route action) -->
+                <LinearLayout
+                    android:id="@+id/sheetReminderStateRow"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:minHeight="36dp"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="@dimen/token_card_padding">
+
+                    <ImageView
+                        android:id="@+id/sheetReminderStateIcon"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_bell_on" />
+
+                    <TextView
+                        android:id="@+id/sheetReminderStateText"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/token_space_8"
+                        android:layout_weight="1"
+                        android:fontFeatureSettings="tnum"
+                        android:textAppearance="?attr/textAppearanceBodySmall"
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        tools:text="Reminder on · 7:00 PM" />
+                </LinearLayout>
+
+                <!-- Saved individual preference note (shown only when blocked and saved pref is ON) -->
+                <TextView
+                    android:id="@+id/sheetSavedPrefNote"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:paddingStart="42dp"
+                    android:paddingEnd="@dimen/token_card_padding"
+                    android:text="@string/detail_saved_pref_note"
+                    android:textAppearance="?attr/textAppearanceBodySmall"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:visibility="gone"
+                    tools:visibility="visible" />
+
+                <!-- Scheduled future offsets (shown only when Scheduled) -->
+                <TextView
+                    android:id="@+id/sheetActiveOffsetsText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/token_space_4"
+                    android:fontFeatureSettings="tnum"
+                    android:paddingStart="42dp"
+                    android:paddingEnd="@dimen/token_card_padding"
+                    android:textAppearance="?attr/textAppearanceBodySmall"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:visibility="gone"
+                    tools:text="Alerts: 1h, 15m, 5m before start"
+                    tools:visibility="visible" />
+
+                <!-- Actionable link (Manage platform reminders / Open notification settings / Fix permission / Retry) -->
+                <TextView
+                    android:id="@+id/sheetReminderStateAction"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="34dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:minHeight="@dimen/token_min_touch_target"
+                    android:paddingHorizontal="@dimen/token_space_8"
+                    android:textAppearance="?attr/textAppearanceLabelLarge"
+                    android:textColor="?attr/colorPrimary"
+                    android:visibility="gone"
+                    tools:text="Manage platform reminders"
+                    tools:visibility="visible" />
+
+                <!-- Separated muted saved-preference toggle (shown only when higher-level setting/permission blocks delivery) -->
+                <com.google.android.material.divider.MaterialDivider
+                    android:id="@+id/sheetSavedPrefDivider"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/token_border_hairline_width"
+                    android:layout_marginTop="@dimen/token_space_4"
+                    android:visibility="gone"
+                    app:dividerColor="?attr/colorOutlineVariant"
+                    app:dividerInsetEnd="@dimen/token_card_padding"
+                    app:dividerInsetStart="@dimen/token_card_padding" />
+
+                <LinearLayout
+                    android:id="@+id/sheetSavedPrefRow"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/token_space_4"
+                    android:gravity="center_vertical"
+                    android:minHeight="@dimen/token_min_touch_target"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="@dimen/token_card_padding"
+                    android:visibility="gone"
+                    tools:visibility="visible">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="@dimen/token_space_12"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/detail_individual_pref_label"
+                            android:textAppearance="?attr/textAppearanceBodyMedium"
+                            android:textColor="?attr/colorOnSurfaceVariant" />
+
+                        <TextView
+                            android:id="@+id/sheetSavedPrefHelper"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/detail_individual_pref_helper"
+                            android:textAppearance="?attr/textAppearanceBodySmall"
+                            android:textColor="?attr/colorOnSurfaceVariant" />
+                    </LinearLayout>
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/sheetSavedPrefSwitch"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:contentDescription="@string/detail_individual_pref_label"
+                        android:minHeight="@dimen/token_min_touch_target"
+                        app:thumbTint="@color/selector_switch_thumb_muted"
+                        app:trackDecorationTint="@color/selector_switch_track_decoration"
+                        app:trackTint="@color/selector_switch_track_muted" />
+                </LinearLayout>
+            </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Open Contest CTA -->
+        <!-- Primary Action: Open on <platform> -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/sheetOpenContestButton"
             style="@style/Widget.Material3.Button"
             android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:layout_marginTop="16dp"
-            android:insetTop="2dp"
-            android:insetBottom="2dp"
+            android:layout_height="@dimen/token_min_touch_target"
+            android:layout_marginTop="@dimen/token_space_16"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
             android:text="@string/detail_open_contest"
             android:textAllCaps="false"
             android:textAppearance="?attr/textAppearanceLabelLarge"
-            android:textStyle="bold"
-            app:cornerRadius="12dp"
+            app:cornerRadius="@dimen/token_control_corner_radius"
             app:icon="@drawable/ic_open_in_browser"
             app:iconGravity="textStart"
-            app:iconSize="16dp" />
+            app:iconSize="18dp" />
 
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

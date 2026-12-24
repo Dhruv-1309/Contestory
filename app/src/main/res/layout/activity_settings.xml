@@ -7,6 +7,7 @@
     android:background="?attr/colorSurface"
     android:clipToPadding="false"
     android:fillViewport="true"
+    android:overScrollMode="never"
     android:visibility="gone"
     tools:visibility="visible">
 
@@ -14,188 +15,429 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingHorizontal="20dp"
-        android:paddingTop="4dp"
-        android:paddingBottom="@dimen/token_scroll_bottom_clearance">
+        android:paddingHorizontal="@dimen/token_screen_gutter"
+        android:paddingTop="@dimen/token_space_12"
+        android:paddingBottom="@dimen/token_space_16">
 
-        <!-- Card 1: Platforms Subscription -->
+        <!-- ================================================================
+             1. RELIABILITY SUMMARY (opens dedicated Reminder reliability screen)
+             ================================================================ -->
         <com.google.android.material.card.MaterialCardView
-            style="@style/Widget.App.Card.Filled"
+            android:id="@+id/cardReliabilitySummary"
+            style="@style/Widget.Contestory.Card.Elevated"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp">
+            android:clickable="true"
+            android:focusable="true">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:paddingHorizontal="16dp"
-                android:paddingVertical="14dp">
+                android:background="?attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:minHeight="68dp"
+                android:orientation="horizontal"
+                android:padding="@dimen/token_card_padding">
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:letterSpacing="0.08"
-                    android:text="@string/platforms_section"
-                    android:textAppearance="?attr/textAppearanceLabelLarge"
-                    android:textColor="?attr/colorPrimary" />
+                <ImageView
+                    android:id="@+id/ivReliabilitySummaryIcon"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_warning_outline"
+                    app:tint="@color/banner_warning_text" />
 
-                <!-- Codeforces Row -->
                 <LinearLayout
-                    android:id="@+id/rowCodeforces"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/token_space_16"
+                    android:layout_marginEnd="@dimen/token_space_12"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tvReliabilitySummaryTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/settings_reliability_ok_title"
+                        android:textAppearance="@style/TextAppearance.Contestory.ContestTitle"
+                        android:textColor="?attr/colorOnSurface" />
+
+                    <TextView
+                        android:id="@+id/tvReliabilitySummaryDesc"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="@string/settings_reliability_ok_desc"
+                        android:textAppearance="?attr/textAppearanceBodySmall"
+                        android:textColor="?attr/colorOnSurfaceVariant" />
+                </LinearLayout>
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_chevron_right"
+                    app:tint="?attr/colorOnSurfaceVariant" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- ================================================================
+             2. NOTIFICATIONS
+             ================================================================ -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/token_space_4"
+            android:layout_marginTop="@dimen/token_section_gap"
+            android:layout_marginBottom="@dimen/token_space_8"
+            android:text="@string/reminder_prefs_section_title"
+            android:textAppearance="@style/TextAppearance.Contestory.SectionHeading"
+            android:textColor="?attr/colorOnSurface" />
+
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.Contestory.Card.Elevated"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <!-- Master Switch: Receive contest reminders -->
+                <LinearLayout
+                    android:id="@+id/rowEnableNotifications"
                     android:layout_width="match_parent"
-                    android:layout_height="48dp"
-                    android:layout_marginTop="8dp"
+                    android:layout_height="wrap_content"
                     android:background="?attr/selectableItemBackground"
                     android:clickable="true"
                     android:focusable="true"
                     android:gravity="center_vertical"
-                    android:orientation="horizontal">
+                    android:minHeight="60dp"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="@dimen/token_card_padding"
+                    android:paddingVertical="@dimen/token_space_12">
+
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_nav_reminders_outlined"
+                        app:tint="?attr/colorOnSurfaceVariant" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/token_space_16"
+                        android:layout_marginEnd="@dimen/token_space_12"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/enable_notifications_title"
+                            android:textAppearance="?attr/textAppearanceBodyLarge"
+                            android:textColor="?attr/colorOnSurface" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="@string/enable_notifications_desc"
+                            android:textAppearance="?attr/textAppearanceBodySmall"
+                            android:textColor="?attr/colorOnSurfaceVariant" />
+                    </LinearLayout>
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/switchEnableNotifications"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:contentDescription="@string/enable_notifications_title"
+                        app:thumbTint="@color/selector_switch_thumb"
+                        app:trackDecorationTint="@color/selector_switch_track_decoration"
+                        app:trackTint="@color/selector_switch_track" />
+                </LinearLayout>
+
+                <!-- Shown when master switch is off (preferences remain preserved) -->
+                <TextView
+                    android:id="@+id/tvMasterOffNote"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="@dimen/token_card_padding"
+                    android:layout_marginBottom="@dimen/token_space_12"
+                    android:background="@drawable/bg_banner_stale"
+                    android:paddingHorizontal="@dimen/token_space_12"
+                    android:paddingVertical="@dimen/token_space_8"
+                    android:text="@string/settings_master_off_note"
+                    android:textAppearance="?attr/textAppearanceLabelMedium"
+                    android:textColor="?attr/colorOnSecondaryContainer"
+                    android:visibility="gone"
+                    tools:visibility="visible" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- ================================================================
+             2b. CODING PLATFORMS
+             ================================================================ -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/token_space_4"
+            android:layout_marginTop="@dimen/token_section_gap"
+            android:layout_marginBottom="@dimen/token_space_8"
+            android:text="@string/coding_platforms_section_title"
+            android:textAppearance="@style/TextAppearance.Contestory.SectionHeading"
+            android:textColor="?attr/colorOnSurface" />
+
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.Contestory.Card.Elevated"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <!-- Codeforces -->
+                <LinearLayout
+                    android:id="@+id/rowCodeforces"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:minHeight="56dp"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="@dimen/token_card_padding"
+                    android:paddingVertical="@dimen/token_space_8">
 
                     <ImageView
                         android:layout_width="20dp"
                         android:layout_height="20dp"
-                        android:layout_marginEnd="12dp"
                         android:importantForAccessibility="no"
                         android:src="@drawable/ic_codeforces" />
 
-                    <TextView
+                    <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/token_space_16"
+                        android:layout_marginEnd="@dimen/token_space_12"
                         android:layout_weight="1"
-                        android:text="Codeforces"
-                        android:textAppearance="?attr/textAppearanceBodyLarge"
-                        android:textColor="?attr/colorOnSurface" />
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Codeforces"
+                            android:textAppearance="?attr/textAppearanceBodyMedium"
+                            android:textColor="?attr/colorOnSurface" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:ellipsize="end"
+                            android:maxLines="2"
+                            android:text="@string/platform_cf_desc"
+                            android:textAppearance="?attr/textAppearanceBodySmall"
+                            android:textColor="?attr/colorOnSurfaceVariant" />
+                    </LinearLayout>
 
                     <com.google.android.material.materialswitch.MaterialSwitch
                         android:id="@+id/switchCodeforces"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:contentDescription="Codeforces"
-                        android:minHeight="0dp"
-                        android:minWidth="0dp"
-                        android:scaleX="0.88"
-                        android:scaleY="0.88"
                         app:thumbTint="@color/selector_switch_thumb"
                         app:trackDecorationTint="@color/selector_switch_track_decoration"
                         app:trackTint="@color/selector_switch_track" />
                 </LinearLayout>
 
-                <!-- LeetCode Row -->
+                <com.google.android.material.divider.MaterialDivider
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/token_border_hairline_width"
+                    app:dividerColor="?attr/colorOutlineVariant"
+                    app:dividerInsetStart="54dp" />
+
+                <!-- LeetCode -->
                 <LinearLayout
                     android:id="@+id/rowLeetCode"
                     android:layout_width="match_parent"
-                    android:layout_height="48dp"
+                    android:layout_height="wrap_content"
                     android:background="?attr/selectableItemBackground"
                     android:clickable="true"
                     android:focusable="true"
                     android:gravity="center_vertical"
-                    android:orientation="horizontal">
+                    android:minHeight="56dp"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="@dimen/token_card_padding"
+                    android:paddingVertical="@dimen/token_space_8">
 
                     <ImageView
                         android:layout_width="20dp"
                         android:layout_height="20dp"
-                        android:layout_marginEnd="12dp"
                         android:importantForAccessibility="no"
                         android:src="@drawable/ic_leetcode" />
 
-                    <TextView
+                    <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/token_space_16"
+                        android:layout_marginEnd="@dimen/token_space_12"
                         android:layout_weight="1"
-                        android:text="LeetCode"
-                        android:textAppearance="?attr/textAppearanceBodyLarge"
-                        android:textColor="?attr/colorOnSurface" />
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="LeetCode"
+                            android:textAppearance="?attr/textAppearanceBodyMedium"
+                            android:textColor="?attr/colorOnSurface" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:ellipsize="end"
+                            android:maxLines="2"
+                            android:text="@string/platform_lc_desc"
+                            android:textAppearance="?attr/textAppearanceBodySmall"
+                            android:textColor="?attr/colorOnSurfaceVariant" />
+                    </LinearLayout>
 
                     <com.google.android.material.materialswitch.MaterialSwitch
                         android:id="@+id/switchLeetCode"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:contentDescription="LeetCode"
-                        android:minHeight="0dp"
-                        android:minWidth="0dp"
-                        android:scaleX="0.88"
-                        android:scaleY="0.88"
                         app:thumbTint="@color/selector_switch_thumb"
                         app:trackDecorationTint="@color/selector_switch_track_decoration"
                         app:trackTint="@color/selector_switch_track" />
                 </LinearLayout>
 
-                <!-- CodeChef Row -->
+                <com.google.android.material.divider.MaterialDivider
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/token_border_hairline_width"
+                    app:dividerColor="?attr/colorOutlineVariant"
+                    app:dividerInsetStart="54dp" />
+
+                <!-- CodeChef -->
                 <LinearLayout
                     android:id="@+id/rowCodeChef"
                     android:layout_width="match_parent"
-                    android:layout_height="48dp"
+                    android:layout_height="wrap_content"
                     android:background="?attr/selectableItemBackground"
                     android:clickable="true"
                     android:focusable="true"
                     android:gravity="center_vertical"
-                    android:orientation="horizontal">
+                    android:minHeight="56dp"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="@dimen/token_card_padding"
+                    android:paddingVertical="@dimen/token_space_8">
 
                     <ImageView
                         android:layout_width="20dp"
                         android:layout_height="20dp"
-                        android:layout_marginEnd="12dp"
                         android:importantForAccessibility="no"
                         android:src="@drawable/ic_codechef" />
 
-                    <TextView
+                    <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/token_space_16"
+                        android:layout_marginEnd="@dimen/token_space_12"
                         android:layout_weight="1"
-                        android:text="CodeChef"
-                        android:textAppearance="?attr/textAppearanceBodyLarge"
-                        android:textColor="?attr/colorOnSurface" />
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="CodeChef"
+                            android:textAppearance="?attr/textAppearanceBodyMedium"
+                            android:textColor="?attr/colorOnSurface" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:ellipsize="end"
+                            android:maxLines="2"
+                            android:text="@string/platform_cc_desc"
+                            android:textAppearance="?attr/textAppearanceBodySmall"
+                            android:textColor="?attr/colorOnSurfaceVariant" />
+                    </LinearLayout>
 
                     <com.google.android.material.materialswitch.MaterialSwitch
                         android:id="@+id/switchCodeChef"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:contentDescription="CodeChef"
-                        android:minHeight="0dp"
-                        android:minWidth="0dp"
-                        android:scaleX="0.88"
-                        android:scaleY="0.88"
                         app:thumbTint="@color/selector_switch_thumb"
                         app:trackDecorationTint="@color/selector_switch_track_decoration"
                         app:trackTint="@color/selector_switch_track" />
                 </LinearLayout>
 
-                <!-- AtCoder Row -->
+                <com.google.android.material.divider.MaterialDivider
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/token_border_hairline_width"
+                    app:dividerColor="?attr/colorOutlineVariant"
+                    app:dividerInsetStart="54dp" />
+
+                <!-- AtCoder -->
                 <LinearLayout
                     android:id="@+id/rowAtCoder"
                     android:layout_width="match_parent"
-                    android:layout_height="48dp"
+                    android:layout_height="wrap_content"
                     android:background="?attr/selectableItemBackground"
                     android:clickable="true"
                     android:focusable="true"
                     android:gravity="center_vertical"
-                    android:orientation="horizontal">
+                    android:minHeight="56dp"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="@dimen/token_card_padding"
+                    android:paddingVertical="@dimen/token_space_8">
 
                     <ImageView
                         android:layout_width="20dp"
                         android:layout_height="20dp"
-                        android:layout_marginEnd="12dp"
                         android:importantForAccessibility="no"
                         android:src="@drawable/ic_atcoder" />
 
-                    <TextView
+                    <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/token_space_16"
+                        android:layout_marginEnd="@dimen/token_space_12"
                         android:layout_weight="1"
-                        android:text="AtCoder"
-                        android:textAppearance="?attr/textAppearanceBodyLarge"
-                        android:textColor="?attr/colorOnSurface" />
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="AtCoder"
+                            android:textAppearance="?attr/textAppearanceBodyMedium"
+                            android:textColor="?attr/colorOnSurface" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:ellipsize="end"
+                            android:maxLines="2"
+                            android:text="@string/platform_ac_desc"
+                            android:textAppearance="?attr/textAppearanceBodySmall"
+                            android:textColor="?attr/colorOnSurfaceVariant" />
+                    </LinearLayout>
 
                     <com.google.android.material.materialswitch.MaterialSwitch
                         android:id="@+id/switchAtCoder"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:contentDescription="AtCoder"
-                        android:minHeight="0dp"
-                        android:minWidth="0dp"
-                        android:scaleX="0.88"
-                        android:scaleY="0.88"
                         app:thumbTint="@color/selector_switch_thumb"
                         app:trackDecorationTint="@color/selector_switch_track_decoration"
                         app:trackTint="@color/selector_switch_track" />
@@ -204,552 +446,427 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Card 2: Notifications -->
-        <com.google.android.material.card.MaterialCardView
-            style="@style/Widget.App.Card.Filled"
-            android:layout_width="match_parent"
+        <!-- ================================================================
+             2c. TESTING
+             ================================================================ -->
+        <TextView
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp">
+            android:layout_marginStart="@dimen/token_space_4"
+            android:layout_marginTop="@dimen/token_section_gap"
+            android:layout_marginBottom="@dimen/token_space_8"
+            android:text="@string/testing_section_title"
+            android:textAppearance="@style/TextAppearance.Contestory.SectionHeading"
+            android:textColor="?attr/colorOnSurface" />
+
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.Contestory.Card.Elevated"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:paddingHorizontal="16dp"
-                android:paddingVertical="14dp">
+                android:orientation="vertical">
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:letterSpacing="0.08"
-                    android:text="@string/notifications_section"
-                    android:textAppearance="?attr/textAppearanceLabelLarge"
-                    android:textColor="?attr/colorPrimary" />
-
+                <!-- Send a test notification -->
                 <LinearLayout
-                    android:id="@+id/rowEnableNotifications"
+                    android:id="@+id/rowSendTestAlarmQuick"
                     android:layout_width="match_parent"
-                    android:layout_height="48dp"
-                    android:layout_marginTop="8dp"
+                    android:layout_height="wrap_content"
                     android:background="?attr/selectableItemBackground"
                     android:clickable="true"
                     android:focusable="true"
                     android:gravity="center_vertical"
-                    android:orientation="horizontal">
+                    android:minHeight="60dp"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="@dimen/token_card_padding"
+                    android:paddingVertical="@dimen/token_space_8">
 
-                    <TextView
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_bell_on"
+                        app:tint="?attr/colorOnSurfaceVariant" />
+
+                    <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/token_space_16"
+                        android:layout_marginEnd="@dimen/token_space_12"
                         android:layout_weight="1"
-                        android:text="Enable Notifications"
-                        android:textAppearance="?attr/textAppearanceBodyLarge"
-                        android:textColor="?attr/colorOnSurface" />
+                        android:orientation="vertical">
 
-                    <com.google.android.material.materialswitch.MaterialSwitch
-                        android:id="@+id/switchEnableNotifications"
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/send_test_alarm_15s"
+                            android:textAppearance="?attr/textAppearanceBodyMedium"
+                            android:textColor="?attr/colorOnSurface" />
+
+                        <TextView
+                            android:id="@+id/tvQuickTestStatus"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:ellipsize="end"
+                            android:maxLines="2"
+                            android:text="@string/send_test_alarm_desc"
+                            android:textAppearance="?attr/textAppearanceBodySmall"
+                            android:textColor="?attr/colorOnSurfaceVariant" />
+                    </LinearLayout>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnSendTestAlarmQuick"
+                        style="@style/Widget.Material3.Button.TonalButton"
                         android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:contentDescription="Enable Notifications"
-                        android:minHeight="0dp"
+                        android:layout_height="@dimen/token_min_touch_target"
+                        android:insetTop="@dimen/token_space_4"
+                        android:insetBottom="@dimen/token_space_4"
                         android:minWidth="0dp"
-                        android:scaleX="0.88"
-                        android:scaleY="0.88"
-                        app:thumbTint="@color/selector_switch_thumb"
-                        app:trackDecorationTint="@color/selector_switch_track_decoration"
-                        app:trackTint="@color/selector_switch_track" />
+                        android:paddingHorizontal="@dimen/token_space_16"
+                        android:text="@string/action_run_test"
+                        android:textAllCaps="false"
+                        android:textAppearance="?attr/textAppearanceLabelMedium"
+                        app:cornerRadius="@dimen/token_control_corner_radius" />
                 </LinearLayout>
-
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Card 2B: Notification Reliability Health Check & Test Trigger -->
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/cardNotificationReliability"
-            style="@style/Widget.App.Card.Filled"
-            android:layout_width="match_parent"
+        <!-- ================================================================
+             3. PREFERENCES
+             ================================================================ -->
+        <TextView
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp">
+            android:layout_marginStart="@dimen/token_space_4"
+            android:layout_marginTop="@dimen/token_section_gap"
+            android:layout_marginBottom="@dimen/token_space_8"
+            android:text="@string/appearance_section_title"
+            android:textAppearance="@style/TextAppearance.Contestory.SectionHeading"
+            android:textColor="?attr/colorOnSurface" />
+
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.Contestory.Card.Elevated"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:paddingHorizontal="16dp"
-                android:paddingVertical="14dp">
+                android:padding="@dimen/token_card_padding">
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:letterSpacing="0.08"
-                    android:text="@string/reliability_section_title"
-                    android:textAppearance="?attr/textAppearanceLabelLarge"
-                    android:textColor="?attr/colorPrimary" />
-
-                <!-- a) Notifications Permission -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:gravity="center_vertical"
-                    android:minHeight="44dp"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:layout_marginEnd="8dp"
-                        android:text="@string/reliability_notif_permission"
-                        android:textAppearance="?attr/textAppearanceBodyMedium"
-                        android:textColor="?attr/colorOnSurface" />
-
-                    <TextView
-                        android:id="@+id/badgeNotifPermission"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:background="@drawable/bg_status_granted"
-                        android:paddingHorizontal="10dp"
-                        android:paddingVertical="4dp"
-                        android:text="@string/status_granted"
-                        android:textAppearance="?attr/textAppearanceLabelSmall"
-                        android:textColor="@color/banner_battery_text"
-                        android:textStyle="bold" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnFixNotifPermission"
-                        style="@style/Widget.Material3.Button.TonalButton"
-                        android:layout_width="wrap_content"
-                        android:layout_height="34dp"
-                        android:layout_marginStart="8dp"
-                        android:insetTop="0dp"
-                        android:insetBottom="0dp"
-                        android:minWidth="0dp"
-                        android:paddingHorizontal="12dp"
-                        android:text="@string/action_fix"
-                        android:textAllCaps="false"
-                        android:textAppearance="?attr/textAppearanceLabelMedium"
-                        android:visibility="gone"
-                        app:cornerRadius="10dp" />
-                </LinearLayout>
-
-                <com.google.android.material.divider.MaterialDivider
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginVertical="4dp"
-                    app:dividerColor="?attr/colorOutlineVariant" />
-
-                <!-- b) Exact Alarms -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:gravity="center_vertical"
-                    android:minHeight="44dp"
                     android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_theme_toggle"
+                        app:tint="?attr/colorOnSurfaceVariant" />
 
                     <TextView
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/token_space_16"
                         android:layout_weight="1"
-                        android:layout_marginEnd="8dp"
-                        android:text="@string/reliability_exact_alarms"
+                        android:text="@string/theme_row_title"
                         android:textAppearance="?attr/textAppearanceBodyMedium"
                         android:textColor="?attr/colorOnSurface" />
-
-                    <TextView
-                        android:id="@+id/badgeExactAlarms"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:background="@drawable/bg_status_granted"
-                        android:paddingHorizontal="10dp"
-                        android:paddingVertical="4dp"
-                        android:text="@string/status_granted"
-                        android:textAppearance="?attr/textAppearanceLabelSmall"
-                        android:textColor="@color/banner_battery_text"
-                        android:textStyle="bold" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnFixExactAlarms"
-                        style="@style/Widget.Material3.Button.TonalButton"
-                        android:layout_width="wrap_content"
-                        android:layout_height="34dp"
-                        android:layout_marginStart="8dp"
-                        android:insetTop="0dp"
-                        android:insetBottom="0dp"
-                        android:minWidth="0dp"
-                        android:paddingHorizontal="12dp"
-                        android:text="@string/action_fix"
-                        android:textAllCaps="false"
-                        android:textAppearance="?attr/textAppearanceLabelMedium"
-                        android:visibility="gone"
-                        app:cornerRadius="10dp" />
                 </LinearLayout>
 
-                <com.google.android.material.divider.MaterialDivider
+                <com.google.android.material.button.MaterialButtonToggleGroup
+                    android:id="@+id/themeToggleGroup"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginVertical="4dp"
-                    app:dividerColor="?attr/colorOutlineVariant" />
-
-                <!-- c) Unrestricted Battery -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:minHeight="44dp"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:layout_marginEnd="8dp"
-                        android:text="@string/reliability_unrestricted_battery"
-                        android:textAppearance="?attr/textAppearanceBodyMedium"
-                        android:textColor="?attr/colorOnSurface" />
-
-                    <TextView
-                        android:id="@+id/badgeUnrestrictedBattery"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:background="@drawable/bg_status_granted"
-                        android:paddingHorizontal="10dp"
-                        android:paddingVertical="4dp"
-                        android:text="@string/status_granted"
-                        android:textAppearance="?attr/textAppearanceLabelSmall"
-                        android:textColor="@color/banner_battery_text"
-                        android:textStyle="bold" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnFixBatteryOptimization"
-                        style="@style/Widget.Material3.Button.TonalButton"
-                        android:layout_width="wrap_content"
-                        android:layout_height="34dp"
-                        android:layout_marginStart="8dp"
-                        android:insetTop="0dp"
-                        android:insetBottom="0dp"
-                        android:minWidth="0dp"
-                        android:paddingHorizontal="12dp"
-                        android:text="@string/action_fix"
-                        android:textAllCaps="false"
-                        android:textAppearance="?attr/textAppearanceLabelMedium"
-                        android:visibility="gone"
-                        app:cornerRadius="10dp" />
-                </LinearLayout>
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnSendTestAlarm"
-                    style="@style/Widget.Material3.Button.TonalButton"
-                    android:layout_width="match_parent"
-                    android:layout_height="48dp"
-                    android:layout_marginTop="12dp"
-                    android:text="@string/send_test_alarm_10s"
-                    android:textAllCaps="false"
-                    android:textAppearance="?attr/textAppearanceLabelLarge"
-                    android:textStyle="bold"
-                    app:cornerRadius="12dp"
-                    app:icon="@drawable/ic_bell"
-                    app:iconGravity="textStart"
-                    app:iconSize="16dp" />
-
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- Card 3: Appearance -->
-        <com.google.android.material.card.MaterialCardView
-            style="@style/Widget.App.Card.Filled"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:paddingHorizontal="16dp"
-                android:paddingVertical="14dp">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:letterSpacing="0.08"
-                    android:text="@string/appearance_section"
-                    android:textAppearance="?attr/textAppearanceLabelLarge"
-                    android:textColor="?attr/colorPrimary" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="Choose your preferred app theme"
-                    android:textAppearance="?attr/textAppearanceBodySmall"
-                    android:textColor="?attr/colorOnSurfaceVariant" />
-
-                <com.google.android.material.chip.ChipGroup
-                    android:id="@+id/themeChipGroup"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    app:chipSpacingHorizontal="8dp"
+                    android:layout_marginTop="@dimen/token_space_12"
                     app:selectionRequired="true"
                     app:singleSelection="true">
 
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/chipThemeSystem"
-                        style="@style/Widget.Material3.Chip.Filter"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="System"
-                        android:textColor="@color/selector_chip_text"
-                        app:checkedIconVisible="false"
-                        app:chipBackgroundColor="@color/selector_chip_bg"
-                        app:chipCornerRadius="100dp"
-                        app:chipMinHeight="34dp"
-                        app:chipStrokeColor="@color/selector_chip_stroke"
-                        app:chipStrokeWidth="1dp" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnThemeSystem"
+                        style="@style/Widget.Contestory.SegmentedButton"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:text="System" />
 
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/chipThemeLight"
-                        style="@style/Widget.Material3.Chip.Filter"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Light"
-                        android:textColor="@color/selector_chip_text"
-                        app:checkedIconVisible="false"
-                        app:chipBackgroundColor="@color/selector_chip_bg"
-                        app:chipCornerRadius="100dp"
-                        app:chipMinHeight="34dp"
-                        app:chipStrokeColor="@color/selector_chip_stroke"
-                        app:chipStrokeWidth="1dp" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnThemeLight"
+                        style="@style/Widget.Contestory.SegmentedButton"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:text="Light" />
 
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/chipThemeDark"
-                        style="@style/Widget.Material3.Chip.Filter"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Dark"
-                        android:textColor="@color/selector_chip_text"
-                        app:checkedIconVisible="false"
-                        app:chipBackgroundColor="@color/selector_chip_bg"
-                        app:chipCornerRadius="100dp"
-                        app:chipMinHeight="34dp"
-                        app:chipStrokeColor="@color/selector_chip_stroke"
-                        app:chipStrokeWidth="1dp" />
-
-                </com.google.android.material.chip.ChipGroup>
-
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnThemeDark"
+                        style="@style/Widget.Contestory.SegmentedButton"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:text="Dark" />
+                </com.google.android.material.button.MaterialButtonToggleGroup>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Card 4: App Updates -->
-        <com.google.android.material.card.MaterialCardView
-            style="@style/Widget.App.Card.Filled"
-            android:layout_width="match_parent"
+        <!-- ================================================================
+             4. APPLICATION (progressive disclosure to dedicated sub-screens)
+             ================================================================ -->
+        <TextView
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp">
+            android:layout_marginStart="@dimen/token_space_4"
+            android:layout_marginTop="@dimen/token_section_gap"
+            android:layout_marginBottom="@dimen/token_space_8"
+            android:text="@string/application_section_title"
+            android:textAppearance="@style/TextAppearance.Contestory.SectionHeading"
+            android:textColor="?attr/colorOnSurface" />
+
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.Contestory.Card.Elevated"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:paddingHorizontal="16dp"
-                android:paddingVertical="14dp">
+                android:orientation="vertical">
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:letterSpacing="0.08"
-                    android:text="@string/update_section_title"
-                    android:textAppearance="?attr/textAppearanceLabelLarge"
-                    android:textColor="?attr/colorPrimary" />
-
-                <!-- Current version row -->
+                <!-- Reminder reliability -->
                 <LinearLayout
+                    android:id="@+id/rowNavReliability"
                     android:layout_width="match_parent"
-                    android:layout_height="44dp"
-                    android:layout_marginTop="8dp"
+                    android:layout_height="wrap_content"
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true"
                     android:gravity="center_vertical"
-                    android:orientation="horizontal">
+                    android:minHeight="60dp"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="@dimen/token_card_padding"
+                    android:paddingVertical="@dimen/token_space_12">
 
-                    <TextView
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_shield_check"
+                        app:tint="?attr/colorOnSurfaceVariant" />
+
+                    <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/token_space_16"
+                        android:layout_marginEnd="@dimen/token_space_12"
                         android:layout_weight="1"
-                        android:text="@string/current_version_label"
-                        android:textAppearance="?attr/textAppearanceBodyLarge"
-                        android:textColor="?attr/colorOnSurface" />
+                        android:orientation="vertical">
 
-                    <TextView
-                        android:id="@+id/tvCurrentVersion"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:textAppearance="@style/TextAppearance.Contestory.MetaTabular"
-                        android:textColor="?attr/colorOnSurfaceVariant" />
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/reliability_section_title"
+                            android:textAppearance="?attr/textAppearanceBodyMedium"
+                            android:textColor="?attr/colorOnSurface" />
 
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="@string/settings_row_reliability_desc"
+                            android:textAppearance="?attr/textAppearanceBodySmall"
+                            android:textColor="?attr/colorOnSurfaceVariant" />
+                    </LinearLayout>
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_chevron_right"
+                        app:tint="?attr/colorOnSurfaceVariant" />
                 </LinearLayout>
 
                 <com.google.android.material.divider.MaterialDivider
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    app:dividerColor="?attr/colorOutlineVariant" />
+                    android:layout_height="@dimen/token_border_hairline_width"
+                    app:dividerColor="?attr/colorOutlineVariant"
+                    app:dividerInsetStart="52dp" />
 
-                <!-- Last checked row -->
+                <!-- App updates -->
                 <LinearLayout
+                    android:id="@+id/rowNavUpdates"
                     android:layout_width="match_parent"
-                    android:layout_height="44dp"
+                    android:layout_height="wrap_content"
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true"
                     android:gravity="center_vertical"
-                    android:orientation="horizontal">
+                    android:minHeight="60dp"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="@dimen/token_card_padding"
+                    android:paddingVertical="@dimen/token_space_12">
 
-                    <TextView
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_system_update"
+                        app:tint="?attr/colorOnSurfaceVariant" />
+
+                    <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/token_space_16"
+                        android:layout_marginEnd="@dimen/token_space_12"
                         android:layout_weight="1"
-                        android:text="@string/last_checked_label"
-                        android:textAppearance="?attr/textAppearanceBodyLarge"
-                        android:textColor="?attr/colorOnSurface" />
+                        android:orientation="vertical">
 
-                    <TextView
-                        android:id="@+id/tvLastChecked"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:textAppearance="@style/TextAppearance.Contestory.MetaTabular"
-                        android:textColor="?attr/colorOnSurfaceVariant" />
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/updates_section_title"
+                            android:textAppearance="?attr/textAppearanceBodyMedium"
+                            android:textColor="?attr/colorOnSurface" />
 
+                        <TextView
+                            android:id="@+id/tvNavUpdatesSubtitle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="@string/settings_row_updates_desc"
+                            android:textAppearance="?attr/textAppearanceBodySmall"
+                            android:textColor="?attr/colorOnSurfaceVariant" />
+                    </LinearLayout>
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_chevron_right"
+                        app:tint="?attr/colorOnSurfaceVariant" />
                 </LinearLayout>
 
                 <com.google.android.material.divider.MaterialDivider
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    app:dividerColor="?attr/colorOutlineVariant" />
+                    android:layout_height="@dimen/token_border_hairline_width"
+                    app:dividerColor="?attr/colorOutlineVariant"
+                    app:dividerInsetStart="52dp" />
 
-                <!-- Update channel label + chips -->
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:text="@string/update_channel_label"
-                    android:textAppearance="?attr/textAppearanceBodyLarge"
-                    android:textColor="?attr/colorOnSurface" />
-
-                <com.google.android.material.chip.ChipGroup
-                    android:id="@+id/chipGroupUpdateChannel"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    app:chipSpacingHorizontal="8dp"
-                    app:selectionRequired="true"
-                    app:singleSelection="true">
-
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/chipStable"
-                        style="@style/Widget.Material3.Chip.Filter"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/channel_stable"
-                        android:textColor="@color/selector_chip_text"
-                        app:checkedIconVisible="false"
-                        app:chipBackgroundColor="@color/selector_chip_bg"
-                        app:chipCornerRadius="100dp"
-                        app:chipMinHeight="34dp"
-                        app:chipStrokeColor="@color/selector_chip_stroke"
-                        app:chipStrokeWidth="1dp" />
-
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/chipBeta"
-                        style="@style/Widget.Material3.Chip.Filter"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/channel_beta"
-                        android:textColor="@color/selector_chip_text"
-                        app:checkedIconVisible="false"
-                        app:chipBackgroundColor="@color/selector_chip_bg"
-                        app:chipCornerRadius="100dp"
-                        app:chipMinHeight="34dp"
-                        app:chipStrokeColor="@color/selector_chip_stroke"
-                        app:chipStrokeWidth="1dp" />
-
-                </com.google.android.material.chip.ChipGroup>
-
-                <!-- Check for Updates button -->
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnCheckForUpdates"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
+                <!-- Diagnostics -->
+                <LinearLayout
+                    android:id="@+id/rowNavDiagnostics"
                     android:layout_width="match_parent"
-                    android:layout_height="48dp"
-                    android:layout_marginTop="12dp"
-                    android:text="@string/check_for_updates"
-                    android:textAllCaps="false"
-                    android:textSize="15sp"
-                    app:cornerRadius="12dp" />
-
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- Card 5: About -->
-        <com.google.android.material.card.MaterialCardView
-            style="@style/Widget.App.Card.Filled"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_horizontal"
-                android:orientation="vertical"
-                android:paddingHorizontal="16dp"
-                android:paddingVertical="16dp">
-
-                <TextView
-                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:letterSpacing="0.08"
-                    android:text="@string/about_title"
-                    android:textAppearance="?attr/textAppearanceLabelLarge"
-                    android:textColor="?attr/colorPrimary" />
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:minHeight="60dp"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="@dimen/token_card_padding"
+                    android:paddingVertical="@dimen/token_space_12">
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:text="@string/app_name"
-                    android:textAppearance="?attr/textAppearanceTitleLarge"
-                    android:textColor="?attr/colorOnSurface"
-                    android:textStyle="bold" />
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_diagnostics"
+                        app:tint="?attr/colorOnSurfaceVariant" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/token_space_16"
+                        android:layout_marginEnd="@dimen/token_space_12"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/diagnostics_section_title"
+                            android:textAppearance="?attr/textAppearanceBodyMedium"
+                            android:textColor="?attr/colorOnSurface" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="@string/settings_row_diagnostics_desc"
+                            android:textAppearance="?attr/textAppearanceBodySmall"
+                            android:textColor="?attr/colorOnSurfaceVariant" />
+                    </LinearLayout>
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_chevron_right"
+                        app:tint="?attr/colorOnSurfaceVariant" />
+                </LinearLayout>
 
                 <com.google.android.material.divider.MaterialDivider
-                    android:layout_width="100dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:layout_marginBottom="12dp"
-                    app:dividerColor="?attr/colorOutlineVariant" />
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/token_border_hairline_width"
+                    app:dividerColor="?attr/colorOutlineVariant"
+                    app:dividerInsetStart="52dp" />
 
-                <TextView
-                    android:layout_width="wrap_content"
+                <!-- About Contestory -->
+                <LinearLayout
+                    android:id="@+id/rowNavAbout"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/dev_by"
-                    android:textAppearance="?attr/textAppearanceBodySmall"
-                    android:textColor="?attr/colorOnSurfaceVariant" />
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:minHeight="60dp"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="@dimen/token_card_padding"
+                    android:paddingVertical="@dimen/token_space_12">
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="@string/dev_name_dhruv"
-                    android:textAppearance="?attr/textAppearanceTitleSmall"
-                    android:textColor="?attr/colorPrimary"
-                    android:textStyle="bold" />
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_info_outline"
+                        app:tint="?attr/colorOnSurfaceVariant" />
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="14dp"
-                    android:gravity="center"
-                    android:text="@string/copyright"
-                    android:textAppearance="?attr/textAppearanceLabelSmall"
-                    android:textColor="?attr/colorOnSurfaceVariant" />
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/token_space_16"
+                        android:layout_marginEnd="@dimen/token_space_12"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
 
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/about_section_title"
+                            android:textAppearance="?attr/textAppearanceBodyMedium"
+                            android:textColor="?attr/colorOnSurface" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="@string/settings_row_about_desc"
+                            android:textAppearance="?attr/textAppearanceBodySmall"
+                            android:textColor="?attr/colorOnSurfaceVariant" />
+                    </LinearLayout>
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_chevron_right"
+                        app:tint="?attr/colorOnSurfaceVariant" />
+                </LinearLayout>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
-
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

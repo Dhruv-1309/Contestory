@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Material 3 Light Tonal Palette backed by tokens.xml -->
+    <!-- Material 3 Light Color Scheme backed by tokens.xml (Graphite Blue Light) -->
     <color name="md_theme_light_primary">@color/token_light_accent</color>
     <color name="md_theme_light_onPrimary">@color/token_light_on_accent</color>
     <color name="md_theme_light_primaryContainer">@color/token_light_accent_container</color>
@@ -11,21 +11,21 @@
     <color name="md_theme_light_secondaryContainer">@color/token_light_accent_secondary_container</color>
     <color name="md_theme_light_onSecondaryContainer">@color/token_light_on_accent_secondary_container</color>
 
-    <color name="md_theme_light_tertiary">#7B5266</color>
+    <color name="md_theme_light_tertiary">#475569</color>
     <color name="md_theme_light_onTertiary">#FFFFFF</color>
-    <color name="md_theme_light_tertiaryContainer">#FFD8E8</color>
-    <color name="md_theme_light_onTertiaryContainer">#2F1122</color>
+    <color name="md_theme_light_tertiaryContainer">#E0E4E9</color>
+    <color name="md_theme_light_onTertiaryContainer">#171A21</color>
 
-    <color name="md_theme_light_error">#BA1A1A</color>
-    <color name="md_theme_light_onError">#FFFFFF</color>
-    <color name="md_theme_light_errorContainer">#FFDAD6</color>
-    <color name="md_theme_light_onErrorContainer">#410002</color>
+    <color name="md_theme_light_error">@color/token_light_error</color>
+    <color name="md_theme_light_onError">@color/token_light_on_error</color>
+    <color name="md_theme_light_errorContainer">@color/token_light_error_container</color>
+    <color name="md_theme_light_onErrorContainer">@color/token_light_on_error_container</color>
 
     <color name="md_theme_light_background">@color/token_light_surface</color>
     <color name="md_theme_light_onBackground">@color/token_light_text_primary</color>
     <color name="md_theme_light_surface">@color/token_light_surface</color>
     <color name="md_theme_light_onSurface">@color/token_light_text_primary</color>
-    <color name="md_theme_light_surfaceVariant">#E5E1EC</color>
+    <color name="md_theme_light_surfaceVariant">@color/token_light_surface_subtle</color>
     <color name="md_theme_light_onSurfaceVariant">@color/token_light_text_secondary</color>
 
     <color name="md_theme_light_surfaceContainerLowest">@color/token_light_card_lowest</color>
@@ -49,45 +49,49 @@
 
     <color name="text_primary">@color/md_theme_light_onSurface</color>
     <color name="text_secondary">@color/md_theme_light_onSurfaceVariant</color>
-    <color name="text_muted">@color/md_theme_light_outline</color>
-    <color name="text_hint">@color/md_theme_light_outline</color>
+    <color name="text_muted">@color/token_light_text_muted</color>
+    <color name="text_hint">@color/token_light_text_muted</color>
+    <color name="content_disabled">@color/token_light_disabled</color>
 
     <color name="border">@color/md_theme_light_outlineVariant</color>
-    <color name="live_green">#065F46</color>
-    <color name="live_green_bg">#D1FAE5</color>
+    <color name="live_green">@color/token_light_live_fg</color>
+    <color name="live_green_bg">@color/token_light_live_bg</color>
 
-    <!-- About Card Specifics -->
-    <color name="about_label">@color/md_theme_light_primary</color>
-    <color name="dev_label">@color/md_theme_light_onSurfaceVariant</color>
-    <color name="dev_name">@color/md_theme_light_onPrimaryContainer</color>
-    <color name="copyright_text">@color/md_theme_light_outline</color>
+    <!-- Platform identification colors (Light, contrast ≥ 5.0:1 on #FFFFFF) -->
+    <color name="platform_codeforces_bg">#E6EEFC</color>
+    <color name="platform_leetcode_bg">#FDF3E0</color>
+    <color name="platform_atcoder_bg">#EDEFF3</color>
+    <color name="platform_codechef_bg">#F5ECE7</color>
 
-    <!-- Platform colors for badges - Light Mode Soft Backgrounds -->
-    <color name="platform_codeforces_bg">#E8EAF6</color>
-    <color name="platform_leetcode_bg">#FFF8E1</color>
-    <color name="platform_atcoder_bg">#E0F2FE</color>
-    <color name="platform_codechef_bg">#FBE9E7</color>
+    <color name="platform_codeforces_text">#245DC1</color>
+    <color name="platform_leetcode_text">#9A6300</color>
+    <color name="platform_atcoder_text">#475569</color>
+    <color name="platform_codechef_text">#7A4F37</color>
 
-    <!-- Platform specific text colors for Light Mode (WCAG >= 4.5:1 on card_elevated) -->
-    <color name="platform_codeforces_text">#3F51B5</color>
-    <color name="platform_leetcode_text">#92400E</color>
-    <color name="platform_atcoder_text">#0369A1</color>
-    <color name="platform_codechef_text">#C2410C</color>
-
-    <!-- Banner Alert Colors (Light) -->
+    <!-- Semantic Banner & Status Colors (Light) -->
     <color name="banner_stale_bg">@color/md_theme_light_secondaryContainer</color>
     <color name="banner_stale_text">@color/md_theme_light_onSecondaryContainer</color>
     <color name="banner_stale_stroke">@color/md_theme_light_outlineVariant</color>
 
-    <color name="banner_warning_bg">#FFF8E1</color>
-    <color name="banner_warning_text">#B45309</color>
-    <color name="banner_warning_stroke">#FDE68A</color>
+    <color name="banner_warning_bg">@color/token_light_warning_bg</color>
+    <color name="banner_warning_text">@color/token_light_warning_fg</color>
+    <color name="banner_warning_stroke">@color/token_light_warning_stroke</color>
 
-    <color name="banner_battery_bg">#D1FAE5</color>
-    <color name="banner_battery_text">#047857</color>
-    <color name="banner_battery_stroke">#A7F3D0</color>
+    <color name="banner_battery_bg">@color/token_light_live_bg</color>
+    <color name="banner_battery_text">@color/token_light_live_fg</color>
+    <color name="banner_battery_stroke">@color/token_light_live_stroke</color>
 
-    <!-- Aliases for system -->
+    <color name="nav_active_indicator">@color/token_light_nav_indicator</color>
+
     <color name="primary">@color/md_theme_light_primary</color>
-    <color name="accent">@color/accent_purple_light</color>
+    <color name="accent">@color/token_light_accent</color>
+
+    <!-- Active Alarm Ringing & Stop Controls (Light) -->
+    <color name="alarm_stop_bg">@color/token_light_error</color>
+    <color name="alarm_stop_text">@color/token_light_on_error</color>
+    <color name="alarm_banner_bg">@color/token_light_error_container</color>
+    <color name="alarm_banner_text">@color/token_light_on_error_container</color>
+    <color name="alarm_banner_stroke">@color/token_light_error_stroke</color>
+    <color name="alarm_notif_title">@color/token_light_text_primary</color>
+    <color name="alarm_notif_subtitle">@color/token_light_text_secondary</color>
 </resources>

@@ -3,21 +3,42 @@
     android:height="40dp"
     android:viewportWidth="40"
     android:viewportHeight="40">
+    <!-- Subtle outline on white hat preserves brand colors and legibility on light surfaces -->
     <path
         android:fillColor="#7B4F36"
         android:pathData="M10,18H30V30H10Z" />
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M11,15H29V22H11Z" />
+        android:pathData="M11,15H29V22H11Z"
+        android:strokeWidth="1.2"
+        android:strokeColor="#6E5343" />
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M9,12H17V18H9Z" />
+        android:pathData="M9,12H17V18H9Z"
+        android:strokeWidth="1.2"
+        android:strokeColor="#6E5343" />
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M16,9H24V18H16Z" />
+        android:pathData="M16,9H24V18H16Z"
+        android:strokeWidth="1.2"
+        android:strokeColor="#6E5343" />
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M23,12H31V18H23Z" />
+        android:pathData="M23,12H31V18H23Z"
+        android:strokeWidth="1.2"
+        android:strokeColor="#6E5343" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M11.6,15.6H28.4V21.4H11.6Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M9.6,12.6H16.4V17.4H9.6Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M16.6,9.6H23.4V17.4H16.6Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M23.6,12.6H30.4V17.4H23.6Z" />
     <path
         android:fillColor="#7B4F36"
         android:pathData="M14,24H26V27H14Z" />

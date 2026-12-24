@@ -147,19 +147,17 @@ object UpdateManager {
     ): Triple<GitHubRelease, GitHubAsset, String>? {
         val release: GitHubRelease? = when (channel) {
             UpdatePreferences.CHANNEL_BETA -> {
-                // All releases list includes pre-releases; take the newest one
-                runCatching {
-                    GitHubUpdateService.api
-                        .getAllReleases(UpdateConfig.GITHUB_OWNER, UpdateConfig.GITHUB_REPO)
-                        .firstOrNull()
-                }.getOrNull()
+                // All releases list includes pre-releases; take the newest one.
+                // Let network/HTTP failures propagate so callers report a check failure
+                // instead of marking last-checked or saying "No releases found".
+                GitHubUpdateService.api
+                    .getAllReleases(UpdateConfig.GITHUB_OWNER, UpdateConfig.GITHUB_REPO)
+                    .firstOrNull()
             }
             else -> {
-                // /releases/latest skips pre-releases automatically
-                runCatching {
-                    GitHubUpdateService.api
-                        .getLatestRelease(UpdateConfig.GITHUB_OWNER, UpdateConfig.GITHUB_REPO)
-                }.getOrNull()
+                // /releases/latest skips pre-releases automatically.
+                GitHubUpdateService.api
+                    .getLatestRelease(UpdateConfig.GITHUB_OWNER, UpdateConfig.GITHUB_REPO)
             }
         }
 

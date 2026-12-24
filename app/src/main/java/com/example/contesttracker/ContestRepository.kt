@@ -23,7 +23,11 @@ class ContestRepository(
                 )
             }
 
-            known.sortedBy { ContestTimeUtils.startTimeMillis(it.start) ?: Long.MAX_VALUE }
+            known.forEach {
+                it.startMillis
+                it.endMillis
+            }
+            known.sortedBy { it.startMillis }
         }
     }
 

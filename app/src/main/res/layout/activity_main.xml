@@ -2,259 +2,328 @@
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/mainRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="?attr/colorSurface">
 
-    <!-- Header Section -->
-    <LinearLayout
-        android:id="@+id/headerContainer"
-        android:layout_width="match_parent"
+    <!-- Compact Flat Title Bar (60dp, no heavy divider or empty header space) -->
+    <com.google.android.material.appbar.AppBarLayout
+        android:id="@+id/topAppBarContainer"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:paddingHorizontal="@dimen/token_header_padding_horizontal"
-        android:paddingTop="@dimen/token_header_padding_top"
-        android:paddingBottom="@dimen/token_header_padding_bottom"
-        app:layout_constraintTop_toTopOf="parent">
+        android:background="?attr/colorSurface"
+        android:elevation="0dp"
+        app:elevation="0dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:liftOnScroll="false">
 
-        <TextView
-            android:id="@+id/currentDateText"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:textAppearance="@style/TextAppearance.Contestory.HeaderDate"
-            tools:text="Saturday, May 16" />
-
-        <TextView
-            android:id="@+id/appLogo"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="@string/app_name"
-            android:textAppearance="@style/TextAppearance.Contestory.HeaderTitle" />
-    </LinearLayout>
-
-    <!-- Main Content Container -->
-    <FrameLayout
-        android:id="@+id/contentContainer"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/headerContainer">
-
-        <!-- Screen 1: Home Screen -->
-        <androidx.core.widget.NestedScrollView
-            android:id="@+id/homeLayout"
+        <com.google.android.material.appbar.MaterialToolbar
+            android:id="@+id/topAppBar"
+            style="@style/Widget.Contestory.TopAppBar"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:clipToPadding="false"
-            android:overScrollMode="never"
-            android:visibility="visible">
+            android:layout_height="@dimen/token_app_bar_height"
+            app:navigationIconTint="?attr/colorOnSurface"
+            app:title="@string/app_name" />
+    </com.google.android.material.appbar.AppBarLayout>
+
+    <!-- Dedicated Active-Alarm Slot directly below TopAppBar (never obscures header) -->
+    <FrameLayout
+        android:id="@+id/activeAlarmBanner"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:paddingHorizontal="@dimen/token_screen_gutter"
+        android:paddingTop="@dimen/token_space_8"
+        android:paddingBottom="@dimen/token_space_8"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/topAppBarContainer"
+        tools:visibility="visible">
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:cardBackgroundColor="@color/alarm_banner_bg"
+            app:cardCornerRadius="@dimen/token_card_corner_radius"
+            app:cardElevation="0dp"
+            app:strokeWidth="0dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:paddingBottom="@dimen/token_scroll_bottom_clearance">
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="@dimen/token_space_16"
+                android:paddingVertical="@dimen/token_space_12">
 
-                <!-- Stale data banner — shown when displaying cached data after network failure -->
                 <TextView
-                    android:id="@+id/staleBanner"
-                    android:layout_width="match_parent"
+                    android:id="@+id/tvActiveAlarmBanner"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="16dp"
-                    android:layout_marginTop="8dp"
-                    android:background="@drawable/bg_banner_stale"
-                    android:gravity="center"
-                    android:minHeight="48dp"
-                    android:paddingVertical="10dp"
-                    android:paddingHorizontal="16dp"
-                    android:text="@string/stale_data_banner"
+                    android:layout_marginEnd="@dimen/token_space_12"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:maxLines="2"
+                    android:textAppearance="?attr/textAppearanceLabelLarge"
+                    android:textColor="@color/alarm_banner_text"
+                    tools:text="Codeforces alarm ringing: Round 1024" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnStopActiveAlarm"
+                    style="@style/Widget.Material3.Button"
+                    android:layout_width="wrap_content"
+                    android:layout_height="@dimen/token_min_touch_target"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:minWidth="0dp"
+                    android:paddingHorizontal="@dimen/token_space_16"
+                    android:text="@string/stop_alarm"
+                    android:textAllCaps="false"
                     android:textAppearance="?attr/textAppearanceLabelMedium"
-                    android:textColor="?attr/colorOnSecondaryContainer"
-                    android:visibility="gone" />
+                    android:textColor="@color/alarm_stop_text"
+                    app:backgroundTint="@color/alarm_stop_bg"
+                    app:cornerRadius="@dimen/token_control_corner_radius" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+    </FrameLayout>
 
-                <!-- Exact alarm permission banner -->
-                <TextView
-                    android:id="@+id/alarmPermissionBanner"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="16dp"
-                    android:layout_marginTop="8dp"
-                    android:background="@drawable/bg_banner_warning"
-                    android:gravity="center"
-                    android:minHeight="48dp"
-                    android:paddingVertical="10dp"
-                    android:paddingHorizontal="16dp"
-                    android:text="⚠️ Exact alarm permission missing — notifications may be delayed. Tap to fix."
-                    android:textColor="@color/banner_warning_text"
-                    android:textSize="12.5sp"
-                    android:textStyle="bold"
-                    android:visibility="gone" />
+    <!-- Main Content Container (extends to bottom so content scrolls beneath floating pill nav) -->
+    <FrameLayout
+        android:id="@+id/contentContainer"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/activeAlarmBanner">
 
-                <!-- Battery optimization banner -->
-                <TextView
-                    android:id="@+id/batteryOptBanner"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="16dp"
-                    android:layout_marginTop="8dp"
-                    android:background="@drawable/bg_banner_battery"
-                    android:gravity="center"
-                    android:minHeight="48dp"
-                    android:paddingVertical="10dp"
-                    android:paddingHorizontal="16dp"
-                    android:text="🔋 Battery optimization may block notifications. Tap to fix."
-                    android:textColor="@color/banner_battery_text"
-                    android:textSize="12.5sp"
-                    android:textStyle="bold"
-                    android:visibility="gone" />
+        <!-- Screen 1: Contests Screen -->
+        <LinearLayout
+            android:id="@+id/homeLayout"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:visibility="visible">
 
-                <!-- Platform Selector Chips with Right-Edge Fade -->
-                <FrameLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp">
+            <!-- Shared Single-Select Browsing Platform Filter Row (never alters notification subscriptions) -->
+            <HorizontalScrollView
+                android:id="@+id/platformScrollView"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:clipToPadding="false"
+                android:overScrollMode="never"
+                android:paddingHorizontal="@dimen/token_screen_gutter"
+                android:paddingTop="@dimen/token_space_4"
+                android:paddingBottom="@dimen/token_space_4"
+                android:scrollbars="none">
 
-                    <HorizontalScrollView
-                        android:id="@+id/platformScrollView"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:clipToPadding="false"
-                        android:overScrollMode="never"
-                        android:paddingStart="16dp"
-                        android:paddingEnd="28dp"
-                        android:scrollbars="none">
-
-                        <com.google.android.material.chip.ChipGroup
-                            android:id="@+id/platformChipGroup"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:paddingVertical="8dp"
-                            app:chipSpacingHorizontal="8dp"
-                            app:singleLine="true" />
-                    </HorizontalScrollView>
-
-                    <View
-                        android:layout_width="24dp"
-                        android:layout_height="match_parent"
-                        android:layout_gravity="end"
-                        android:background="@drawable/bg_chip_edge_fade"
-                        android:importantForAccessibility="no" />
-                </FrameLayout>
-
-                <!-- Live Now Section -->
-                <TextView
-                    android:id="@+id/liveNowLabel"
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/platformChipGroup"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="20dp"
-                    android:layout_marginTop="20dp"
-                    android:letterSpacing="0.08"
-                    android:text="@string/live_now_section"
-                    android:textAppearance="?attr/textAppearanceLabelLarge"
-                    android:textColor="?attr/colorPrimary" />
+                    app:chipSpacingHorizontal="@dimen/token_space_8"
+                    app:selectionRequired="true"
+                    app:singleLine="true"
+                    app:singleSelection="true" />
+            </HorizontalScrollView>
 
-                <androidx.recyclerview.widget.RecyclerView
-                    android:id="@+id/liveRecyclerView"
+            <!-- Unobtrusive last successful sync label -->
+            <TextView
+                android:id="@+id/tvLastSync"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/token_screen_gutter"
+                android:layout_marginBottom="@dimen/token_space_8"
+                android:ellipsize="end"
+                android:fontFeatureSettings="tnum"
+                android:maxLines="1"
+                android:textAppearance="?attr/textAppearanceLabelMedium"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:visibility="gone"
+                tools:text="Updated 8:15 PM"
+                tools:visibility="visible" />
+
+            <!-- Stale cached data banner -->
+            <TextView
+                android:id="@+id/staleBanner"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/token_screen_gutter"
+                android:layout_marginBottom="@dimen/token_space_8"
+                android:background="@drawable/bg_banner_stale"
+                android:gravity="center"
+                android:minHeight="@dimen/token_min_touch_target"
+                android:paddingHorizontal="@dimen/token_space_16"
+                android:paddingVertical="@dimen/token_space_8"
+                android:text="@string/stale_data_retry_banner"
+                android:textAppearance="?attr/textAppearanceLabelMedium"
+                android:textColor="?attr/colorOnSecondaryContainer"
+                android:visibility="gone" />
+
+            <!-- Compact missing-permission warning banner (taps to Settings → Notification Reliability) -->
+            <TextView
+                android:id="@+id/alarmPermissionBanner"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/token_screen_gutter"
+                android:layout_marginBottom="@dimen/token_space_8"
+                android:background="@drawable/bg_banner_warning"
+                android:drawablePadding="@dimen/token_space_8"
+                android:ellipsize="end"
+                android:gravity="center_vertical"
+                android:maxLines="2"
+                android:minHeight="@dimen/token_min_touch_target"
+                android:paddingHorizontal="@dimen/token_space_12"
+                android:paddingVertical="@dimen/token_space_8"
+                android:textAppearance="?attr/textAppearanceLabelMedium"
+                android:textColor="@color/banner_warning_text"
+                android:visibility="gone"
+                app:drawableEndCompat="@drawable/ic_chevron_right"
+                app:drawableStartCompat="@drawable/ic_warning_outline"
+                app:drawableTint="@color/banner_warning_text"
+                tools:text="Missing: Exact Alarms, Battery · Fix in Settings"
+                tools:visibility="visible" />
+
+            <!-- Pull-to-refresh wrapper for Contests Feed, Skeleton & Empty/Error States -->
+            <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+                android:id="@+id/homeSwipeRefresh"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1">
+
+                <FrameLayout
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:nestedScrollingEnabled="false"
-                    android:paddingHorizontal="4dp"
-                    tools:listitem="@layout/item_contest" />
+                    android:layout_height="match_parent">
 
-                <!-- Starting Soon / Upcoming Section -->
-                <LinearLayout
-                    android:id="@+id/upcomingHeaderRow"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="20dp"
-                    android:layout_marginTop="16dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
+                    <!-- Grouped Contests RecyclerView -->
+                    <androidx.recyclerview.widget.RecyclerView
+                        android:id="@+id/contestsFeedRecyclerView"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:clipToPadding="false"
+                        android:overScrollMode="never"
+                        android:paddingBottom="@dimen/token_scroll_bottom_clearance"
+                        tools:listitem="@layout/item_contest" />
 
-                    <TextView
-                        android:id="@+id/upcomingLabel"
-                        android:layout_width="0dp"
+                    <!-- Subtle Neutral Skeleton Placeholders while loading -->
+                    <LinearLayout
+                        android:id="@+id/homeSkeletonContainer"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="@string/upcoming_today_section"
-                        android:textAppearance="?attr/textAppearanceLabelLarge"
-                        android:textColor="?attr/colorOnSurfaceVariant" />
+                        android:orientation="vertical"
+                        android:paddingTop="@dimen/token_space_12"
+                        android:visibility="gone">
 
-                    <TextView
-                        android:id="@+id/viewFullScheduleLink"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:background="?attr/selectableItemBackgroundBorderless"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:gravity="center_vertical"
-                        android:minHeight="48dp"
-                        android:paddingHorizontal="4dp"
-                        android:text="@string/view_full_schedule"
-                        android:textAppearance="?attr/textAppearanceLabelLarge"
-                        android:textColor="?attr/colorPrimary" />
-                </LinearLayout>
+                        <include layout="@layout/item_skeleton_contest" />
+                        <include layout="@layout/item_skeleton_contest" />
+                        <include layout="@layout/item_skeleton_contest" />
+                        <include layout="@layout/item_skeleton_contest" />
+                    </LinearLayout>
 
-                <androidx.recyclerview.widget.RecyclerView
-                    android:id="@+id/upcomingRecyclerView"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:nestedScrollingEnabled="false"
-                    android:paddingHorizontal="4dp"
-                    tools:listitem="@layout/item_upcoming_compact" />
+                    <!-- Compact upper-viewport Empty / Error State (+ optional next upcoming contest preview) -->
+                    <androidx.core.widget.NestedScrollView
+                        android:id="@+id/homeEmptyState"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:clipToPadding="false"
+                        android:overScrollMode="never"
+                        android:paddingBottom="@dimen/token_scroll_bottom_clearance"
+                        android:visibility="gone"
+                        tools:visibility="visible">
 
-                <!-- Home Empty State — shown when no contests are visible for the selected day -->
-                <LinearLayout
-                    android:id="@+id/homeEmptyState"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="48dp"
-                    android:layout_marginBottom="24dp"
-                    android:gravity="center_horizontal"
-                    android:orientation="vertical"
-                    android:paddingHorizontal="32dp"
-                    android:visibility="gone">
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="top"
+                            android:orientation="vertical"
+                            android:paddingTop="@dimen/token_space_16"
+                            android:paddingBottom="@dimen/token_space_24">
 
-                    <!-- Icon -->
-                    <ImageView
-                        android:layout_width="72dp"
-                        android:layout_height="72dp"
-                        android:alpha="0.4"
-                        android:src="@drawable/ic_timer"
-                        android:contentDescription="No contests"
-                        app:tint="?attr/colorPrimary" />
+                            <!-- Compact inline empty message (no oversized centered hero) -->
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginHorizontal="@dimen/token_screen_gutter"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
 
-                    <!-- Primary message -->
-                    <TextView
-                        android:id="@+id/homeEmptyTitle"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="20dp"
-                        android:gravity="center"
-                        android:text="@string/home_empty_no_contests_title"
-                        android:textAppearance="?attr/textAppearanceTitleMedium"
-                        android:textColor="?attr/colorOnSurface"
-                        android:textStyle="bold" />
+                                <ImageView
+                                    android:id="@+id/homeEmptyIcon"
+                                    android:layout_width="20dp"
+                                    android:layout_height="20dp"
+                                    android:contentDescription="@null"
+                                    android:src="@drawable/ic_timer"
+                                    app:tint="?attr/colorOnSurfaceVariant" />
 
-                    <!-- Secondary message -->
-                    <TextView
-                        android:id="@+id/homeEmptySubtitle"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:gravity="center"
-                        android:lineSpacingMultiplier="1.4"
-                        android:text="@string/home_empty_no_contests_subtitle"
-                        android:textAppearance="?attr/textAppearanceBodyMedium"
-                        android:textColor="?attr/colorOnSurfaceVariant" />
+                                <TextView
+                                    android:id="@+id/homeEmptyTitle"
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="@dimen/token_space_8"
+                                    android:layout_weight="1"
+                                    android:text="@string/contests_empty_today_title"
+                                    android:textAppearance="@style/TextAppearance.Contestory.ContestTitle"
+                                    android:textColor="?attr/colorOnSurface" />
+                            </LinearLayout>
 
-                </LinearLayout>
+                            <TextView
+                                android:id="@+id/homeEmptySubtitle"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="44dp"
+                                android:layout_marginTop="2dp"
+                                android:layout_marginEnd="@dimen/token_screen_gutter"
+                                android:lineSpacingMultiplier="1.25"
+                                android:text="@string/contests_empty_today_subtitle"
+                                android:textAppearance="?attr/textAppearanceBodySmall"
+                                android:textColor="?attr/colorOnSurfaceVariant" />
 
-            </LinearLayout>
-        </androidx.core.widget.NestedScrollView>
+                            <!-- Optional next upcoming eligible contest preview (omitted if none exists) -->
+                            <LinearLayout
+                                android:id="@+id/homeNextUpcomingContainer"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/token_space_24"
+                                android:orientation="vertical"
+                                android:visibility="gone"
+                                tools:visibility="visible">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginHorizontal="@dimen/token_screen_gutter"
+                                    android:layout_marginBottom="@dimen/token_space_8"
+                                    android:text="@string/contests_empty_next_upcoming_label"
+                                    android:textAppearance="@style/TextAppearance.Contestory.SectionHeading"
+                                    android:textColor="?attr/colorOnSurface" />
+
+                                <include
+                                    android:id="@+id/homeNextUpcomingCard"
+                                    layout="@layout/item_contest" />
+                            </LinearLayout>
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/homeEmptyActionButton"
+                                style="@style/Widget.Material3.Button.TonalButton"
+                                android:layout_width="wrap_content"
+                                android:layout_height="@dimen/token_min_touch_target"
+                                android:layout_gravity="start"
+                                android:layout_marginHorizontal="@dimen/token_screen_gutter"
+                                android:layout_marginTop="@dimen/token_space_12"
+                                android:paddingHorizontal="@dimen/token_space_24"
+                                android:text="@string/action_view_schedule"
+                                android:textAllCaps="false"
+                                android:textAppearance="?attr/textAppearanceLabelLarge"
+                                app:cornerRadius="@dimen/token_control_corner_radius" />
+                        </LinearLayout>
+                    </androidx.core.widget.NestedScrollView>
+
+                </FrameLayout>
+            </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+        </LinearLayout>
 
         <!-- Screen 2: Schedule Screen -->
         <include
@@ -274,46 +343,59 @@
             layout="@layout/activity_settings"
             android:visibility="gone" />
 
+        <!-- Settings Sub-Screens (progressive disclosure, Back returns to Settings) -->
+        <include
+            android:id="@+id/settingsReliabilityLayout"
+            layout="@layout/settings_sub_reliability"
+            android:visibility="gone" />
+
+        <include
+            android:id="@+id/settingsDiagnosticsLayout"
+            layout="@layout/settings_sub_diagnostics"
+            android:visibility="gone" />
+
+        <include
+            android:id="@+id/settingsUpdatesLayout"
+            layout="@layout/settings_sub_updates"
+            android:visibility="gone" />
+
+        <include
+            android:id="@+id/settingsAboutLayout"
+            layout="@layout/settings_sub_about"
+            android:visibility="gone" />
+
     </FrameLayout>
 
-    <!-- Underlying surface scrim so scrolled cards never bleed behind the floating pill -->
-    <View
-        android:id="@+id/bottomNavScrim"
-        android:layout_width="match_parent"
-        android:layout_height="104dp"
-        android:background="@drawable/bg_bottom_nav_scrim"
-        android:importantForAccessibility="no"
-        app:layout_constraintBottom_toBottomOf="parent" />
-
-    <!-- Floating Pill Bottom Navigation (Material 3) -->
+    <!-- Floating Pill Material 3 Bottom Navigation Bar (4 labeled destinations) -->
     <com.google.android.material.card.MaterialCardView
-        android:id="@+id/bottomNavigationCard"
-        style="@style/Widget.Contestory.FloatingNavCard"
-        android:layout_width="match_parent"
+        android:id="@+id/bottomNavContainer"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="@dimen/token_nav_pill_margin_horizontal"
+        android:layout_marginStart="@dimen/token_nav_pill_margin_horizontal"
+        android:layout_marginEnd="@dimen/token_nav_pill_margin_horizontal"
         android:layout_marginBottom="@dimen/token_nav_pill_margin_bottom"
         app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
-        app:layout_constraintBottom_toBottomOf="parent">
-
-        <com.google.android.material.bottomnavigation.BottomNavigationView
-            android:id="@+id/bottomNavigation"
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/token_nav_pill_height"
-            app:menu="@menu/bottom_nav_menu"
-            style="@style/Widget.App.BottomNavigationView"
-            app:paddingBottomSystemWindowInsets="false" />
-    </com.google.android.material.card.MaterialCardView>
-
-    <ProgressBar
-        android:id="@+id/progressBar"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:visibility="gone"
-        android:indeterminateTint="?attr/colorPrimary"
+        app:cardCornerRadius="@dimen/token_nav_pill_corner_radius"
+        app:cardElevation="@dimen/token_nav_pill_elevation"
+        app:cardPreventCornerOverlap="false"
+        app:cardUseCompatPadding="false"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintWidth_max="480dp"
+        app:strokeColor="?attr/colorOutlineVariant"
+        app:strokeWidth="@dimen/token_border_hairline_width">
+
+        <com.google.android.material.bottomnavigation.BottomNavigationView
+            android:id="@+id/bottomNavigation"
+            style="@style/Widget.App.BottomNavigationView"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:clipToPadding="false"
+            android:minHeight="@dimen/token_nav_bar_height"
+            android:paddingHorizontal="6dp"
+            app:menu="@menu/bottom_nav_menu"
+            app:paddingBottomSystemWindowInsets="false" />
+    </com.google.android.material.card.MaterialCardView>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

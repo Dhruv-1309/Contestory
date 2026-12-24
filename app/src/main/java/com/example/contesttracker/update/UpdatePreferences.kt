@@ -2,9 +2,7 @@ package com.example.contesttracker.update
 
 import android.content.Context
 import android.content.SharedPreferences
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
+import com.example.contesttracker.ContestTimeUtils
 
 /**
  * Thin wrapper around SharedPreferences that stores OTA update state.
@@ -21,8 +19,10 @@ class UpdatePreferences(context: Context) {
         const val CHANNEL_BETA   = "beta"
     }
 
+    private val appContext: Context = context.applicationContext
+
     private val prefs: SharedPreferences =
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
     /** Epoch-ms timestamp of the last successful update check. 0 = never checked. */
     var lastCheckMs: Long
@@ -51,10 +51,9 @@ class UpdatePreferences(context: Context) {
         lastCheckMs = System.currentTimeMillis()
     }
 
-    /** Human-readable "MMM dd, HH:mm" string of the last check time, or "Never". */
+    /** Human-readable date/time string respecting system 12h/24h format, or "Never". */
     fun getFormattedLastCheckTime(): String {
         if (lastCheckMs == 0L) return "Never"
-        val sdf = SimpleDateFormat("MMM dd, HH:mm", Locale.getDefault())
-        return sdf.format(Date(lastCheckMs))
+        return ContestTimeUtils.formatShortDateClock(appContext, lastCheckMs)
     }
 }

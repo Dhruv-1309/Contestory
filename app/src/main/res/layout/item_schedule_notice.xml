@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <TextView
+        android:id="@+id/scheduleNoticeText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingHorizontal="@dimen/token_screen_gutter"
+        android:paddingTop="@dimen/token_space_12"
+        android:paddingBottom="@dimen/token_space_12"
+        android:textAppearance="?attr/textAppearanceBodyMedium"
+        android:textColor="?attr/colorOnSurfaceVariant"
+        tools:text="No contests today" />
+
+    <com.google.android.material.divider.MaterialDivider
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/token_border_hairline_width"
+        app:dividerColor="?attr/colorOutlineVariant"
+        app:dividerInsetEnd="@dimen/token_screen_gutter"
+        app:dividerInsetStart="@dimen/token_screen_gutter" />
+</LinearLayout>

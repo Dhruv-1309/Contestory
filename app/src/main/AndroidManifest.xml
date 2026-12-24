@@ -12,6 +12,7 @@
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
 
     <!-- ─── OTA Update permissions ─── -->
     <!-- Required to trigger the system package installer on API 26+ -->
@@ -28,25 +29,29 @@
         <!-- ─── Alarm & Notification Receivers ─── -->
         <receiver android:name=".NotificationReceiver" android:exported="false"/>
         <receiver android:name=".ContestAlarmReceiver" android:exported="false" />
+        <receiver android:name=".StopAlarmReceiver" android:exported="false" />
         <service
-            android:name=".ContestAlarmService"
+            android:name=".AlarmRingingService"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
 
         <!-- Re-registers all upcoming alarms from persistent storage across
-             reboots, app updates, time/timezone changes, and exact-alarm
-             permission state changes. -->
+             reboots, locked boots, app updates, time/timezone changes, and
+             exact-alarm permission state changes. -->
         <receiver
-            android:name=".RescheduleAlarmsReceiver"
+            android:name=".BootAndUpdateReceiver"
+            android:directBootAware="true"
+            android:enabled="true"
             android:exported="true">
             <intent-filter>
-                <action android:name="android.intent.action.BOOT_COMPLETED"/>
-                <action android:name="android.intent.action.QUICKBOOT_POWERON"/>
-                <action android:name="com.htc.intent.action.QUICKBOOT_POWERON"/>
-                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
-                <action android:name="android.intent.action.TIME_SET"/>
-                <action android:name="android.intent.action.TIMEZONE_CHANGED"/>
-                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED"/>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+                <action android:name="com.htc.intent.action.QUICKBOOT_POWERON" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
             </intent-filter>
         </receiver>
 
@@ -64,6 +69,14 @@
         </receiver>
 
         <!-- ─── Activities ─── -->
+        <activity
+            android:name=".AlarmRingingActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:showOnLockScreen="true"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true" />
         <activity
             android:name=".SettingsActivity"
             android:exported="false" />

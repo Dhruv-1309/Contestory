@@ -58,7 +58,10 @@ class DailyRefreshReceiver : BroadcastReceiver() {
                     if (cached.isNotEmpty()) scheduler.scheduleAll(cached)
                 }
             } finally {
-                DailyRefreshScheduler.schedule(context)
+                val prefs = context.getSharedPreferences(SettingsActivity.PREFS_NAME, Context.MODE_PRIVATE)
+                if (prefs.getBoolean("enable_notifications", true)) {
+                    DailyRefreshScheduler.schedule(context)
+                }
                 pendingResult.finish()
             }
         }

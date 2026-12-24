@@ -1,6 +1,5 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <style name="Theme.CPContestTracker" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Material 3 Color Roles (Dark) -->
         <item name="colorPrimary">@color/md_theme_dark_primary</item>
         <item name="colorOnPrimary">@color/md_theme_dark_onPrimary</item>
         <item name="colorPrimaryContainer">@color/md_theme_dark_primaryContainer</item>
@@ -37,14 +36,19 @@
         <item name="colorOutline">@color/md_theme_dark_outline</item>
         <item name="colorOutlineVariant">@color/md_theme_dark_outlineVariant</item>
 
-        <item name="android:windowBackground">?attr/colorSurface</item>
-        <item name="android:statusBarColor">?attr/colorSurface</item>
-        <item name="android:navigationBarColor">?attr/colorSurface</item>
-        <item name="android:windowLightStatusBar">false</item>
+        <item name="colorSurfaceInverse">@color/token_dark_snackbar_surface</item>
+        <item name="colorOnSurfaceInverse">@color/token_dark_snackbar_text</item>
+        <item name="colorPrimaryInverse">@color/token_dark_snackbar_action</item>
 
-        <!-- Explicit UI Sans-Serif Typography (Inter) -->
-        <item name="android:fontFamily">@font/inter</item>
-        <item name="fontFamily">@font/inter</item>
+        <item name="android:windowBackground">?attr/colorSurface</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">false</item>
+
+        <!-- Explicit Bundled Inter Font (prevents OEM handwritten system fonts from leaking) -->
+        <item name="android:fontFamily">@font/inter_regular</item>
+        <item name="fontFamily">@font/inter_regular</item>
         <item name="textAppearanceHeadlineMedium">@style/TextAppearance.Contestory.HeadlineMedium</item>
         <item name="textAppearanceTitleLarge">@style/TextAppearance.Contestory.TitleLarge</item>
         <item name="textAppearanceTitleMedium">@style/TextAppearance.Contestory.TitleMedium</item>
@@ -57,5 +61,8 @@
         <item name="textAppearanceLabelSmall">@style/TextAppearance.Contestory.LabelSmall</item>
 
         <item name="bottomNavigationStyle">@style/Widget.App.BottomNavigationView</item>
+        <item name="snackbarStyle">@style/Widget.Contestory.Snackbar</item>
+        <item name="snackbarTextViewStyle">@style/Widget.Contestory.Snackbar.TextView</item>
+        <item name="snackbarButtonStyle">@style/Widget.Contestory.Snackbar.Button</item>
     </style>
 </resources>

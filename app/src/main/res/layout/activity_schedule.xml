@@ -1,79 +1,199 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.swiperefreshlayout.widget.SwipeRefreshLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/scheduleSwipeRefresh"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="?attr/colorSurface"
     android:visibility="gone"
     tools:visibility="visible">
 
-    <HorizontalScrollView
-        android:id="@+id/schedulePlatformScrollView"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:clipToPadding="false"
-        android:fadingEdgeLength="28dp"
-        android:overScrollMode="never"
-        android:paddingStart="20dp"
-        android:paddingEnd="32dp"
-        android:requiresFadingEdge="horizontal"
-        android:scrollbars="none"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
-
-        <com.google.android.material.chip.ChipGroup
-            android:id="@+id/schedulePlatformChipGroup"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:paddingVertical="8dp"
-            app:chipSpacingHorizontal="8dp"
-            app:singleLine="true" />
-    </HorizontalScrollView>
-
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/scheduleRecyclerView"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:clipToPadding="false"
-        android:paddingBottom="@dimen/token_scroll_bottom_clearance"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/schedulePlatformScrollView" />
-
     <LinearLayout
-        android:id="@+id/scheduleEmptyState"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:gravity="center"
-        android:orientation="vertical"
-        android:paddingBottom="@dimen/token_scroll_bottom_clearance"
-        android:visibility="gone"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/schedulePlatformScrollView"
-        tools:visibility="visible">
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
 
-        <ImageView
-            android:layout_width="72dp"
-            android:layout_height="72dp"
-            android:alpha="0.4"
-            android:importantForAccessibility="no"
-            android:src="@drawable/ic_nav_schedule"
-            app:tint="?attr/colorPrimary" />
-
-        <TextView
-            android:layout_width="wrap_content"
+        <!-- Compact Weekly Date Selector + single timezone context -->
+        <LinearLayout
+            android:id="@+id/scheduleWeekHeader"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/no_contests_scheduled"
-            android:textAppearance="?attr/textAppearanceTitleMedium"
-            android:textColor="?attr/colorOnSurfaceVariant"
-            android:textStyle="bold" />
-    </LinearLayout>
+            android:background="?attr/colorSurface"
+            android:orientation="vertical"
+            android:paddingHorizontal="@dimen/token_screen_gutter"
+            android:paddingTop="@dimen/token_space_4"
+            android:paddingBottom="@dimen/token_space_8">
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:minHeight="@dimen/token_min_touch_target"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tvScheduleMonthLabel"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:maxLines="1"
+                        android:textAppearance="@style/TextAppearance.Contestory.ContestTitle"
+                        android:textColor="?attr/colorOnSurface"
+                        tools:text="December 2026" />
+
+                    <TextView
+                        android:id="@+id/tvScheduleTimezone"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFeatureSettings="tnum"
+                        android:maxLines="1"
+                        android:textAppearance="?attr/textAppearanceLabelMedium"
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        tools:text="IST, UTC+5:30" />
+                </LinearLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnScheduleToday"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="@dimen/token_min_touch_target"
+                    android:minWidth="0dp"
+                    android:paddingHorizontal="@dimen/token_space_12"
+                    android:text="@string/schedule_jump_today"
+                    android:textAllCaps="false"
+                    android:textAppearance="?attr/textAppearanceLabelMedium"
+                    android:textColor="?attr/colorPrimary"
+                    android:visibility="gone"
+                    tools:visibility="visible" />
+
+                <ImageButton
+                    android:id="@+id/btnSchedulePrevWeek"
+                    android:layout_width="@dimen/token_min_touch_target"
+                    android:layout_height="@dimen/token_min_touch_target"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/schedule_prev_week"
+                    android:padding="@dimen/token_space_12"
+                    android:rotation="180"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/ic_chevron_right"
+                    app:tint="?attr/colorOnSurfaceVariant" />
+
+                <ImageButton
+                    android:id="@+id/btnScheduleNextWeek"
+                    android:layout_width="@dimen/token_min_touch_target"
+                    android:layout_height="@dimen/token_min_touch_target"
+                    android:layout_marginEnd="-12dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/schedule_next_week"
+                    android:padding="@dimen/token_space_12"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/ic_chevron_right"
+                    app:tint="?attr/colorOnSurfaceVariant" />
+            </LinearLayout>
+
+            <!-- 7-day interactive strip (populated dynamically) -->
+            <LinearLayout
+                android:id="@+id/scheduleWeekDaysContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/token_space_4"
+                android:orientation="horizontal" />
+        </LinearLayout>
+
+        <com.google.android.material.divider.MaterialDivider
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/token_border_hairline_width"
+            app:dividerColor="?attr/colorOutlineVariant" />
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/scheduleRecyclerView"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipToPadding="false"
+                android:overScrollMode="never"
+                android:paddingTop="@dimen/token_space_4"
+                android:paddingBottom="@dimen/token_scroll_bottom_clearance"
+                tools:listitem="@layout/item_schedule_agenda" />
+
+            <LinearLayout
+                android:id="@+id/scheduleSkeletonContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingTop="@dimen/token_space_12"
+                android:visibility="gone">
+
+                <include layout="@layout/item_skeleton_contest" />
+                <include layout="@layout/item_skeleton_contest" />
+                <include layout="@layout/item_skeleton_contest" />
+                <include layout="@layout/item_skeleton_contest" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/scheduleEmptyState"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:paddingHorizontal="@dimen/token_space_32"
+                android:paddingBottom="@dimen/token_space_48"
+                android:visibility="gone"
+                tools:visibility="visible">
+
+                <ImageView
+                    android:id="@+id/scheduleEmptyIcon"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:alpha="0.55"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_nav_schedule_outlined"
+                    app:tint="?attr/colorOnSurfaceVariant" />
+
+                <TextView
+                    android:id="@+id/scheduleEmptyTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/token_space_16"
+                    android:gravity="center"
+                    android:text="@string/no_contests_scheduled"
+                    android:textAppearance="@style/TextAppearance.Contestory.SectionHeading"
+                    android:textColor="?attr/colorOnSurface" />
+
+                <TextView
+                    android:id="@+id/scheduleEmptySubtitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/token_space_8"
+                    android:gravity="center"
+                    android:text="@string/empty_no_contests_subtitle"
+                    android:textAppearance="?attr/textAppearanceBodyMedium"
+                    android:textColor="?attr/colorOnSurfaceVariant" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/scheduleEmptyActionButton"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="@dimen/token_min_touch_target"
+                    android:layout_marginTop="@dimen/token_space_16"
+                    android:paddingHorizontal="@dimen/token_space_24"
+                    android:text="@string/action_clear_filters"
+                    android:textAllCaps="false"
+                    android:textAppearance="?attr/textAppearanceLabelLarge"
+                    app:cornerRadius="@dimen/token_control_corner_radius" />
+            </LinearLayout>
+
+        </FrameLayout>
+    </LinearLayout>
+</androidx.swiperefreshlayout.widget.SwipeRefreshLayout>

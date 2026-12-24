@@ -14,8 +14,9 @@ object NotificationChannelManager {
 
     fun createNotificationChannel(context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val notificationManager: NotificationManager =
-                context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            val notificationManager =
+                context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+                    ?: return
 
             val soundUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
             val audioAttributes = AudioAttributes.Builder()
@@ -32,7 +33,10 @@ object NotificationChannelManager {
                 enableVibration(true)
                 vibrationPattern = longArrayOf(0L, 300L, 200L, 300L)
                 enableLights(true)
-                setSound(soundUri, audioAttributes)
+                setShowBadge(true)
+                if (soundUri != null) {
+                    setSound(soundUri, audioAttributes)
+                }
                 lockscreenVisibility = Notification.VISIBILITY_PUBLIC
             }
             notificationManager.createNotificationChannel(channel)
@@ -43,8 +47,10 @@ object NotificationChannelManager {
                 NotificationManager.IMPORTANCE_HIGH
             ).apply {
                 description = "Audible alarms for enabled contests"
+                enableLights(true)
                 setSound(null, null)
                 enableVibration(false)
+                lockscreenVisibility = Notification.VISIBILITY_PUBLIC
             }
             notificationManager.createNotificationChannel(alarmChannel)
         }

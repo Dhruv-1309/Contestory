@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <!-- Material 3 Dark Tonal Palette backed by tokens.xml -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingDefaultResource">
+    <!-- Material 3 Dark Color Scheme backed by tokens.xml (Graphite Blue Dark) -->
     <color name="md_theme_dark_primary">@color/token_dark_accent</color>
     <color name="md_theme_dark_onPrimary">@color/token_dark_on_accent</color>
     <color name="md_theme_dark_primaryContainer">@color/token_dark_accent_container</color>
@@ -11,21 +11,21 @@
     <color name="md_theme_dark_secondaryContainer">@color/token_dark_accent_secondary_container</color>
     <color name="md_theme_dark_onSecondaryContainer">@color/token_dark_on_accent_secondary_container</color>
 
-    <color name="md_theme_dark_tertiary">#EBB8CE</color>
-    <color name="md_theme_dark_onTertiary">#472536</color>
-    <color name="md_theme_dark_tertiaryContainer">#603B4D</color>
-    <color name="md_theme_dark_onTertiaryContainer">#FFD8E8</color>
+    <color name="md_theme_dark_tertiary">#A0A8B5</color>
+    <color name="md_theme_dark_onTertiary">#101114</color>
+    <color name="md_theme_dark_tertiaryContainer">#23272F</color>
+    <color name="md_theme_dark_onTertiaryContainer">#F1F3F5</color>
 
-    <color name="md_theme_dark_error">#FFB4AB</color>
-    <color name="md_theme_dark_onError">#690005</color>
-    <color name="md_theme_dark_errorContainer">#93000A</color>
-    <color name="md_theme_dark_onErrorContainer">#FFDAD6</color>
+    <color name="md_theme_dark_error">@color/token_dark_error</color>
+    <color name="md_theme_dark_onError">@color/token_dark_on_error</color>
+    <color name="md_theme_dark_errorContainer">@color/token_dark_error_container</color>
+    <color name="md_theme_dark_onErrorContainer">@color/token_dark_on_error_container</color>
 
     <color name="md_theme_dark_background">@color/token_dark_surface</color>
     <color name="md_theme_dark_onBackground">@color/token_dark_text_primary</color>
     <color name="md_theme_dark_surface">@color/token_dark_surface</color>
     <color name="md_theme_dark_onSurface">@color/token_dark_text_primary</color>
-    <color name="md_theme_dark_surfaceVariant">#47464F</color>
+    <color name="md_theme_dark_surfaceVariant">@color/token_dark_surface_container</color>
     <color name="md_theme_dark_onSurfaceVariant">@color/token_dark_text_secondary</color>
 
     <color name="md_theme_dark_surfaceContainerLowest">@color/token_dark_card_lowest</color>
@@ -49,45 +49,49 @@
 
     <color name="text_primary">@color/md_theme_dark_onSurface</color>
     <color name="text_secondary">@color/md_theme_dark_onSurfaceVariant</color>
-    <color name="text_muted">@color/md_theme_dark_outline</color>
-    <color name="text_hint">@color/md_theme_dark_outline</color>
+    <color name="text_muted">@color/token_dark_text_muted</color>
+    <color name="text_hint">@color/token_dark_text_muted</color>
+    <color name="content_disabled">@color/token_dark_disabled</color>
 
     <color name="border">@color/md_theme_dark_outlineVariant</color>
-    <color name="live_green">#34D399</color>
-    <color name="live_green_bg">#132D26</color>
+    <color name="live_green">@color/token_dark_live_fg</color>
+    <color name="live_green_bg">@color/token_dark_live_bg</color>
 
-    <!-- About Card Specifics -->
-    <color name="about_label">@color/md_theme_dark_primary</color>
-    <color name="dev_label">@color/md_theme_dark_onSurfaceVariant</color>
-    <color name="dev_name">@color/md_theme_dark_onPrimaryContainer</color>
-    <color name="copyright_text">@color/md_theme_dark_outline</color>
+    <!-- Platform identification colors (Dark, contrast ≥ 7.1:1 on #191C21) -->
+    <color name="platform_codeforces_bg">@color/token_dark_accent_container</color>
+    <color name="platform_leetcode_bg">#2E2412</color>
+    <color name="platform_atcoder_bg">#23272F</color>
+    <color name="platform_codechef_bg">#2C211B</color>
 
-    <!-- Platform colors for badges - Dark Mode Deep Backgrounds -->
-    <color name="platform_codeforces_bg">#232338</color>
-    <color name="platform_leetcode_bg">#2D2D1A</color>
-    <color name="platform_atcoder_bg">#1A2638</color>
-    <color name="platform_codechef_bg">#2D1F1A</color>
+    <color name="platform_codeforces_text">#7BA7FF</color>
+    <color name="platform_leetcode_text">#F0B45A</color>
+    <color name="platform_atcoder_text">#A0A8B5</color>
+    <color name="platform_codechef_text">#D2A184</color>
 
-    <!-- Platform specific text colors for Dark Mode -->
-    <color name="platform_codeforces_text">#A5A0F7</color>
-    <color name="platform_leetcode_text">#FBBF24</color>
-    <color name="platform_atcoder_text">#38BDF8</color>
-    <color name="platform_codechef_text">#FB923C</color>
-
-    <!-- Banner Alert Colors (Dark) -->
+    <!-- Semantic Banner & Status Colors (Dark) -->
     <color name="banner_stale_bg">@color/md_theme_dark_secondaryContainer</color>
     <color name="banner_stale_text">@color/md_theme_dark_onSecondaryContainer</color>
     <color name="banner_stale_stroke">@color/md_theme_dark_outlineVariant</color>
 
-    <color name="banner_warning_bg">#2A2000</color>
-    <color name="banner_warning_text">#FBBF24</color>
-    <color name="banner_warning_stroke">#554000</color>
+    <color name="banner_warning_bg">@color/token_dark_warning_bg</color>
+    <color name="banner_warning_text">@color/token_dark_warning_fg</color>
+    <color name="banner_warning_stroke">@color/token_dark_warning_stroke</color>
 
-    <color name="banner_battery_bg">#132D26</color>
-    <color name="banner_battery_text">#34D399</color>
-    <color name="banner_battery_stroke">#1B473C</color>
+    <color name="banner_battery_bg">@color/token_dark_live_bg</color>
+    <color name="banner_battery_text">@color/token_dark_live_fg</color>
+    <color name="banner_battery_stroke">@color/token_dark_live_stroke</color>
 
-    <!-- Aliases for system -->
+    <color name="nav_active_indicator">@color/token_dark_nav_indicator</color>
+
     <color name="primary">@color/md_theme_dark_primary</color>
-    <color name="accent">@color/accent_purple_light</color>
+    <color name="accent">@color/token_dark_accent</color>
+
+    <!-- Active Alarm Ringing & Stop Controls (Dark — dark text on #FF7878 = 7.17:1) -->
+    <color name="alarm_stop_bg">@color/token_dark_error</color>
+    <color name="alarm_stop_text">@color/token_dark_on_error</color>
+    <color name="alarm_banner_bg">@color/token_dark_error_container</color>
+    <color name="alarm_banner_text">@color/token_dark_on_error_container</color>
+    <color name="alarm_banner_stroke">@color/token_dark_error_stroke</color>
+    <color name="alarm_notif_title">@color/token_dark_text_primary</color>
+    <color name="alarm_notif_subtitle">@color/token_dark_text_secondary</color>
 </resources>

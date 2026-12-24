@@ -1,164 +1,286 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!--
-        Contestory Shared Design Tokens
-        Single source of truth for Light & Dark theme color primitives,
-        surface/card/border/text/accent roles, shell spacing, and typography.
+        Contestory Design Tokens — Graphite Blue (Light & Dark)
+        Flat functional minimalism: background vs surface separation, whitespace,
+        subtle dividers only where helpful, explicit bundled Inter typography.
+
+        WCAG 2.1 contrast verified against both Light and Dark surfaces:
+          Dark:  #F1F3F5 on #101114 = 16.97:1 | on #191C21 = 15.36:1
+                 #A0A8B5 on #191C21 =  7.13:1 | on #23272F =  6.25:1
+                 #7BA7FF on #191C21 =  7.17:1 | on #293B56 =  4.75:1
+                 #101B31 on #7BA7FF =  7.21:1 | #666E7B disabled = 3.32:1 on #191C21
+                 #46D990 on #122B20 =  8.32:1 | #F0B45A on #2E2412 = 8.26:1
+                 #FF7878 on #341818 =  6.36:1 | #2B0909 on #FF7878 = 7.17:1
+          Light: #171A21 on #F6F7F9 = 16.24:1 | on #FFFFFF = 17.41:1
+                 #5F6876 on #FFFFFF =  5.63:1 | on #EDEFF3 =  4.89:1
+                 #245DC1 on #FFFFFF =  6.16:1 | #FFFFFF on #245DC1 = 6.16:1
+                 #16794A on #E7F5EE =  4.83:1 | #9A6300 on #FDF3E0 = 4.59:1
+                 #B42318 on #FCEBE9 =  5.70:1 | #FFFFFF on #B42318 = 6.57:1
     -->
 
     <!-- ================================================================
-         LIGHT THEME TOKENS
+         LIGHT THEME TOKENS (Graphite Blue Light)
          ================================================================ -->
-    <!-- Surfaces -->
-    <color name="token_light_surface">#FCF8FF</color>
-    <color name="token_light_surface_subtle">#F6F2FA</color>
-    <color name="token_light_surface_container">#F0ECF4</color>
+    <color name="token_light_surface">#F6F7F9</color>
+    <color name="token_light_surface_subtle">#EDEFF3</color>
+    <color name="token_light_surface_container">#EDEFF3</color>
 
-    <!-- Elevated Cards & Floating Containers -->
     <color name="token_light_card_lowest">#FFFFFF</color>
-    <color name="token_light_card_elevated">#F6F2FA</color>
-    <color name="token_light_card_floating">#EAE7EF</color>
-    <color name="token_light_card_highest">#E4E1E9</color>
+    <color name="token_light_card_elevated">#FFFFFF</color>
+    <color name="token_light_card_floating">#EDEFF3</color>
+    <color name="token_light_card_highest">#E0E4E9</color>
 
-    <!-- Hairline Borders & Outlines -->
-    <color name="token_light_border_hairline">#C8C5D0</color>
-    <color name="token_light_border_strong">#787680</color>
+    <color name="token_light_border_hairline">#E0E4E9</color>
+    <color name="token_light_border_strong">#8B93A1</color>
 
-    <!-- Text Hierarchy -->
-    <color name="token_light_text_primary">#1B1B21</color>
-    <color name="token_light_text_secondary">#47464F</color>
-    <color name="token_light_text_muted">#787680</color>
+    <color name="token_light_text_primary">#171A21</color>
+    <color name="token_light_text_secondary">#5F6876</color>
+    <color name="token_light_text_muted">#66707E</color>
+    <color name="token_light_disabled">#8B93A1</color>
 
-    <!-- Accent & Interactive Roles -->
-    <color name="token_light_accent">#5C51DC</color>
+    <color name="token_light_accent">#245DC1</color>
     <color name="token_light_on_accent">#FFFFFF</color>
-    <color name="token_light_accent_light">#7A70EC</color>
-    <color name="token_light_accent_container">#E3DFFF</color>
-    <color name="token_light_on_accent_container">#180964</color>
-    <color name="token_light_accent_secondary">#5E5C71</color>
+    <color name="token_light_accent_light">#3B74D9</color>
+    <color name="token_light_accent_container">#E6EEFC</color>
+    <color name="token_light_on_accent_container">#245DC1</color>
+
+    <color name="token_light_accent_secondary">#5F6876</color>
     <color name="token_light_on_accent_secondary">#FFFFFF</color>
-    <color name="token_light_accent_secondary_container">#E4E0F9</color>
-    <color name="token_light_on_accent_secondary_container">#1B192C</color>
+    <color name="token_light_accent_secondary_container">#EDEFF3</color>
+    <color name="token_light_on_accent_secondary_container">#171A21</color>
+
+    <color name="token_light_live_fg">#16794A</color>
+    <color name="token_light_live_bg">#E7F5EE</color>
+    <color name="token_light_live_stroke">#B7DFCA</color>
+
+    <color name="token_light_warning_fg">#9A6300</color>
+    <color name="token_light_warning_bg">#FDF3E0</color>
+    <color name="token_light_warning_stroke">#EED39E</color>
+
+    <color name="token_light_error">#B42318</color>
+    <color name="token_light_on_error">#FFFFFF</color>
+    <color name="token_light_error_container">#FCEBE9</color>
+    <color name="token_light_on_error_container">#B42318</color>
+    <color name="token_light_error_stroke">#F2C1BC</color>
+
+    <color name="token_light_nav_indicator">#DFE8FA</color>
+    <color name="token_light_snackbar_surface">#171A21</color>
+    <color name="token_light_snackbar_text">#F6F7F9</color>
+    <color name="token_light_snackbar_action">#7BA7FF</color>
+    <color name="token_light_snackbar_stroke">#2B3038</color>
 
     <!-- ================================================================
-         DARK THEME TOKENS
+         DARK THEME TOKENS (Graphite Blue Dark)
          ================================================================ -->
-    <!-- Surfaces -->
-    <color name="token_dark_surface">#131318</color>
-    <color name="token_dark_surface_subtle">#1B1B21</color>
-    <color name="token_dark_surface_container">#1F1F25</color>
+    <color name="token_dark_surface">#101114</color>
+    <color name="token_dark_surface_subtle">#191C21</color>
+    <color name="token_dark_surface_container">#23272F</color>
 
-    <!-- Elevated Cards & Floating Containers -->
-    <color name="token_dark_card_lowest">#0E0E13</color>
-    <color name="token_dark_card_elevated">#1B1B21</color>
-    <color name="token_dark_card_floating">#2A2930</color>
-    <color name="token_dark_card_highest">#35343A</color>
+    <color name="token_dark_card_lowest">#101114</color>
+    <color name="token_dark_card_elevated">#191C21</color>
+    <color name="token_dark_card_floating">#23272F</color>
+    <color name="token_dark_card_highest">#2B3038</color>
 
-    <!-- Hairline Borders & Outlines -->
-    <color name="token_dark_border_hairline">#47464F</color>
-    <color name="token_dark_border_strong">#928F9A</color>
+    <color name="token_dark_border_hairline">#2B3038</color>
+    <color name="token_dark_border_strong">#626B7B</color>
 
-    <!-- Text Hierarchy -->
-    <color name="token_dark_text_primary">#E4E1E9</color>
-    <color name="token_dark_text_secondary">#C8C5D0</color>
-    <color name="token_dark_text_muted">#928F9A</color>
+    <color name="token_dark_text_primary">#F1F3F5</color>
+    <color name="token_dark_text_secondary">#A0A8B5</color>
+    <color name="token_dark_text_muted">#7C8594</color>
+    <color name="token_dark_disabled">#666E7B</color>
 
-    <!-- Accent & Interactive Roles -->
-    <color name="token_dark_accent">#C5C0FF</color>
-    <color name="token_dark_on_accent">#2C1E93</color>
-    <color name="token_dark_accent_light">#D7D3FF</color>
-    <color name="token_dark_accent_container">#4337B7</color>
-    <color name="token_dark_on_accent_container">#E3DFFF</color>
-    <color name="token_dark_accent_secondary">#C7C4DC</color>
-    <color name="token_dark_on_accent_secondary">#302E41</color>
-    <color name="token_dark_accent_secondary_container">#464459</color>
-    <color name="token_dark_on_accent_secondary_container">#E4E0F9</color>
+    <color name="token_dark_accent">#7BA7FF</color>
+    <color name="token_dark_on_accent">#101B31</color>
+    <color name="token_dark_accent_light">#9ABAFF</color>
+    <color name="token_dark_accent_container">#293B56</color>
+    <color name="token_dark_on_accent_container">#7BA7FF</color>
+
+    <color name="token_dark_accent_secondary">#A0A8B5</color>
+    <color name="token_dark_on_accent_secondary">#101114</color>
+    <color name="token_dark_accent_secondary_container">#23272F</color>
+    <color name="token_dark_on_accent_secondary_container">#F1F3F5</color>
+
+    <color name="token_dark_live_fg">#46D990</color>
+    <color name="token_dark_live_bg">#122B20</color>
+    <color name="token_dark_live_stroke">#1F4A36</color>
+
+    <color name="token_dark_warning_fg">#F0B45A</color>
+    <color name="token_dark_warning_bg">#2E2412</color>
+    <color name="token_dark_warning_stroke">#4F3E1E</color>
+
+    <color name="token_dark_error">#FF7878</color>
+    <color name="token_dark_on_error">#2B0909</color>
+    <color name="token_dark_error_container">#341818</color>
+    <color name="token_dark_on_error_container">#FF7878</color>
+    <color name="token_dark_error_stroke">#542727</color>
+
+    <color name="token_dark_nav_indicator">#293B56</color>
+    <color name="token_dark_snackbar_surface">#23272F</color>
+    <color name="token_dark_snackbar_text">#F1F3F5</color>
+    <color name="token_dark_snackbar_action">#7BA7FF</color>
+    <color name="token_dark_snackbar_stroke">#3A414D</color>
 
     <!-- ================================================================
-         GEOMETRY, HAIRLINE & SHELL CLEARANCE TOKENS
+         SPACING SCALE (4, 8, 12, 16, 24, 32, 48dp)
          ================================================================ -->
+    <dimen name="token_space_4">4dp</dimen>
+    <dimen name="token_space_8">8dp</dimen>
+    <dimen name="token_space_12">12dp</dimen>
+    <dimen name="token_space_16">16dp</dimen>
+    <dimen name="token_space_24">24dp</dimen>
+    <dimen name="token_space_32">32dp</dimen>
+    <dimen name="token_space_48">48dp</dimen>
+
+    <!-- ================================================================
+         LAYOUT, GEOMETRY & TOUCH-TARGET TOKENS
+         ================================================================ -->
+    <dimen name="token_screen_gutter">16dp</dimen>
+    <dimen name="token_card_padding">16dp</dimen>
+    <dimen name="token_card_gap">10dp</dimen>
+    <dimen name="token_section_gap">24dp</dimen>
+
     <dimen name="token_border_hairline_width">1dp</dimen>
-    <dimen name="token_card_corner_radius">20dp</dimen>
-    <dimen name="token_card_compact_corner_radius">18dp</dimen>
+    <dimen name="token_card_corner_radius">12dp</dimen>
+    <dimen name="token_card_compact_corner_radius">12dp</dimen>
+    <dimen name="token_control_corner_radius">12dp</dimen>
 
-    <dimen name="token_header_padding_horizontal">20dp</dimen>
-    <dimen name="token_header_padding_top">20dp</dimen>
-    <dimen name="token_header_padding_bottom">12dp</dimen>
+    <dimen name="token_icon_size">24dp</dimen>
+    <dimen name="token_min_touch_target">48dp</dimen>
+    <dimen name="token_app_bar_height">60dp</dimen>
 
-    <dimen name="token_nav_pill_height">64dp</dimen>
-    <dimen name="token_nav_pill_corner_radius">28dp</dimen>
-    <dimen name="token_nav_pill_margin_horizontal">20dp</dimen>
-    <dimen name="token_nav_pill_margin_bottom">16dp</dimen>
+    <dimen name="token_header_padding_horizontal">16dp</dimen>
+    <dimen name="token_header_padding_top">12dp</dimen>
+    <dimen name="token_header_padding_bottom">8dp</dimen>
 
-    <!-- Bottom clearance for all scrollable tabs so items clear the 64dp+16dp floating pill -->
-    <dimen name="token_scroll_bottom_clearance">96dp</dimen>
+    <dimen name="token_nav_bar_height">72dp</dimen>
+    <dimen name="token_nav_pill_corner_radius">36dp</dimen>
+    <dimen name="token_nav_pill_margin_horizontal">16dp</dimen>
+    <dimen name="token_nav_pill_margin_bottom">10dp</dimen>
+    <dimen name="token_nav_pill_elevation">2dp</dimen>
+    <dimen name="token_nav_scrim_height">0dp</dimen>
+    <dimen name="token_scroll_bottom_clearance">112dp</dimen>
 
     <!-- ================================================================
-         TYPOGRAPHY TOKENS (Inter UI Sans + Tabular Numerals)
+         TYPOGRAPHY SCALE (Explicit Bundled Inter — no mixed families)
          ================================================================ -->
-    <style name="TextAppearance.Contestory.HeadlineMedium" parent="TextAppearance.Material3.HeadlineMedium">
-        <item name="fontFamily">@font/inter</item>
-        <item name="android:fontFamily">@font/inter</item>
+    <!-- Screen title: 26sp semibold -->
+    <style name="TextAppearance.Contestory.ScreenTitle" parent="TextAppearance.Material3.HeadlineMedium">
+        <item name="fontFamily">@font/inter_semibold</item>
+        <item name="android:fontFamily">@font/inter_semibold</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:textSize">26sp</item>
+        <item name="lineHeight">32sp</item>
+        <item name="android:letterSpacing">-0.02</item>
     </style>
 
-    <style name="TextAppearance.Contestory.TitleLarge" parent="TextAppearance.Material3.TitleLarge">
-        <item name="fontFamily">@font/inter</item>
-        <item name="android:fontFamily">@font/inter</item>
+    <style name="TextAppearance.Contestory.HeadlineMedium" parent="TextAppearance.Contestory.ScreenTitle" />
+
+    <style name="TextAppearance.Contestory.TitleLarge" parent="TextAppearance.Contestory.ScreenTitle" />
+
+    <!-- Nested screen title: 22sp semibold -->
+    <style name="TextAppearance.Contestory.NestedScreenTitle" parent="TextAppearance.Material3.TitleLarge">
+        <item name="fontFamily">@font/inter_semibold</item>
+        <item name="android:fontFamily">@font/inter_semibold</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:textSize">22sp</item>
+        <item name="lineHeight">28sp</item>
+        <item name="android:letterSpacing">-0.01</item>
     </style>
 
-    <style name="TextAppearance.Contestory.TitleMedium" parent="TextAppearance.Material3.TitleMedium">
-        <item name="fontFamily">@font/inter</item>
-        <item name="android:fontFamily">@font/inter</item>
+    <!-- Section heading: 18sp medium -->
+    <style name="TextAppearance.Contestory.SectionHeading" parent="TextAppearance.Material3.TitleMedium">
+        <item name="fontFamily">@font/inter_medium</item>
+        <item name="android:fontFamily">@font/inter_medium</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:textSize">18sp</item>
+        <item name="lineHeight">24sp</item>
+        <item name="android:letterSpacing">-0.01</item>
     </style>
 
-    <style name="TextAppearance.Contestory.TitleSmall" parent="TextAppearance.Material3.TitleSmall">
-        <item name="fontFamily">@font/inter</item>
-        <item name="android:fontFamily">@font/inter</item>
+    <style name="TextAppearance.Contestory.TitleMedium" parent="TextAppearance.Contestory.SectionHeading" />
+
+    <!-- Contest title: 16sp medium -->
+    <style name="TextAppearance.Contestory.ContestTitle" parent="TextAppearance.Material3.TitleSmall">
+        <item name="fontFamily">@font/inter_medium</item>
+        <item name="android:fontFamily">@font/inter_medium</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:textSize">16sp</item>
+        <item name="lineHeight">22sp</item>
+        <item name="android:letterSpacing">0.0</item>
     </style>
 
+    <style name="TextAppearance.Contestory.TitleSmall" parent="TextAppearance.Contestory.ContestTitle" />
+
+    <!-- Primary time / countdown: 22sp semibold, tabular numerals -->
+    <style name="TextAppearance.Contestory.PrimaryMetric" parent="TextAppearance.Material3.TitleLarge">
+        <item name="fontFamily">@font/inter_semibold</item>
+        <item name="android:fontFamily">@font/inter_semibold</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:textSize">22sp</item>
+        <item name="lineHeight">28sp</item>
+        <item name="android:letterSpacing">-0.01</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+    </style>
+
+    <!-- Body / metadata: 14sp / 13sp regular -->
     <style name="TextAppearance.Contestory.BodyLarge" parent="TextAppearance.Material3.BodyLarge">
-        <item name="fontFamily">@font/inter</item>
-        <item name="android:fontFamily">@font/inter</item>
+        <item name="fontFamily">@font/inter_regular</item>
+        <item name="android:fontFamily">@font/inter_regular</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:textSize">15sp</item>
+        <item name="lineHeight">22sp</item>
+        <item name="android:letterSpacing">0.0</item>
     </style>
 
     <style name="TextAppearance.Contestory.BodyMedium" parent="TextAppearance.Material3.BodyMedium">
-        <item name="fontFamily">@font/inter</item>
-        <item name="android:fontFamily">@font/inter</item>
+        <item name="fontFamily">@font/inter_regular</item>
+        <item name="android:fontFamily">@font/inter_regular</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:textSize">14sp</item>
+        <item name="lineHeight">20sp</item>
+        <item name="android:letterSpacing">0.0</item>
     </style>
 
     <style name="TextAppearance.Contestory.BodySmall" parent="TextAppearance.Material3.BodySmall">
-        <item name="fontFamily">@font/inter</item>
-        <item name="android:fontFamily">@font/inter</item>
+        <item name="fontFamily">@font/inter_regular</item>
+        <item name="android:fontFamily">@font/inter_regular</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:textSize">13sp</item>
+        <item name="lineHeight">18sp</item>
+        <item name="android:letterSpacing">0.0</item>
     </style>
 
+    <!-- Supporting labels: 12sp medium floor (no critical meaning in tiny text) -->
     <style name="TextAppearance.Contestory.LabelLarge" parent="TextAppearance.Material3.LabelLarge">
-        <item name="fontFamily">@font/inter</item>
-        <item name="android:fontFamily">@font/inter</item>
+        <item name="fontFamily">@font/inter_medium</item>
+        <item name="android:fontFamily">@font/inter_medium</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:textSize">14sp</item>
+        <item name="lineHeight">20sp</item>
+        <item name="android:letterSpacing">0.0</item>
     </style>
 
     <style name="TextAppearance.Contestory.LabelMedium" parent="TextAppearance.Material3.LabelMedium">
-        <item name="fontFamily">@font/inter</item>
-        <item name="android:fontFamily">@font/inter</item>
+        <item name="fontFamily">@font/inter_medium</item>
+        <item name="android:fontFamily">@font/inter_medium</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:textSize">12sp</item>
+        <item name="lineHeight">16sp</item>
+        <item name="android:letterSpacing">0.0</item>
     </style>
 
     <style name="TextAppearance.Contestory.LabelSmall" parent="TextAppearance.Material3.LabelSmall">
-        <item name="fontFamily">@font/inter</item>
-        <item name="android:fontFamily">@font/inter</item>
+        <item name="fontFamily">@font/inter_medium</item>
+        <item name="android:fontFamily">@font/inter_medium</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:textSize">12sp</item>
+        <item name="lineHeight">16sp</item>
+        <item name="android:letterSpacing">0.0</item>
     </style>
 
-    <!-- Tabular-numeric roles for clocks, durations, dates, and countdowns -->
-    <style name="TextAppearance.Contestory.TabularNumeric" parent="TextAppearance.Contestory.BodyMedium">
+    <style name="TextAppearance.Contestory.TabularNumeric" parent="TextAppearance.Contestory.BodySmall">
         <item name="android:fontFeatureSettings">tnum</item>
-    </style>
-
-    <style name="TextAppearance.Contestory.HeaderDate" parent="TextAppearance.Contestory.LabelLarge">
-        <item name="android:fontFeatureSettings">tnum</item>
-        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
-    </style>
-
-    <style name="TextAppearance.Contestory.HeaderTitle" parent="TextAppearance.Contestory.HeadlineMedium">
-        <item name="android:textStyle">bold</item>
-        <item name="android:textColor">?attr/colorOnSurface</item>
     </style>
 
     <style name="TextAppearance.Contestory.MetaTabular" parent="TextAppearance.Contestory.BodySmall">
@@ -166,34 +288,41 @@
         <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
     </style>
 
-    <style name="TextAppearance.Contestory.CountdownDigit" parent="TextAppearance.Contestory.TabularNumeric">
-        <item name="android:textSize">13.5sp</item>
-        <item name="android:textStyle">bold</item>
-        <item name="android:textColor">?attr/colorOnSurface</item>
-    </style>
-
-    <style name="TextAppearance.Contestory.ScheduleTime" parent="TextAppearance.Contestory.TabularNumeric">
-        <item name="android:textSize">12.5sp</item>
-        <item name="android:textStyle">bold</item>
-        <item name="android:textColor">?attr/colorPrimary</item>
-    </style>
-
     <!-- ================================================================
-         SHARED COMPONENT TOKEN STYLES
+         SHARED COMPONENT TOKEN STYLES (flat surfaces, no permanent card borders)
          ================================================================ -->
     <style name="Widget.Contestory.Card.Elevated" parent="Widget.Material3.CardView.Filled">
         <item name="cardBackgroundColor">?attr/colorSurfaceContainerLow</item>
         <item name="cardCornerRadius">@dimen/token_card_corner_radius</item>
         <item name="cardElevation">0dp</item>
-        <item name="strokeColor">?attr/colorOutlineVariant</item>
-        <item name="strokeWidth">@dimen/token_border_hairline_width</item>
+        <item name="strokeWidth">0dp</item>
     </style>
 
-    <style name="Widget.Contestory.FloatingNavCard" parent="Widget.Material3.CardView.Elevated">
-        <item name="cardBackgroundColor">?attr/colorSurfaceContainerHigh</item>
-        <item name="cardCornerRadius">@dimen/token_nav_pill_corner_radius</item>
-        <item name="cardElevation">3dp</item>
+    <style name="Widget.Contestory.TopAppBar" parent="Widget.Material3.Toolbar">
+        <item name="android:background">?attr/colorSurface</item>
+        <item name="titleTextAppearance">@style/TextAppearance.Contestory.ScreenTitle</item>
+        <item name="titleTextColor">?attr/colorOnSurface</item>
+        <item name="contentInsetStart">@dimen/token_screen_gutter</item>
+        <item name="contentInsetEnd">@dimen/token_screen_gutter</item>
+        <item name="titleMarginStart">0dp</item>
+        <item name="titleMarginTop">0dp</item>
+        <item name="titleMarginBottom">0dp</item>
+    </style>
+
+    <style name="Widget.Contestory.SegmentedButton" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:minHeight">@dimen/token_min_touch_target</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:paddingStart">@dimen/token_space_12</item>
+        <item name="android:paddingEnd">@dimen/token_space_12</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textAppearance">@style/TextAppearance.Contestory.LabelMedium</item>
+        <item name="android:textColor">@color/selector_segmented_text</item>
+        <item name="backgroundTint">@color/selector_segmented_bg</item>
         <item name="strokeColor">?attr/colorOutlineVariant</item>
         <item name="strokeWidth">@dimen/token_border_hairline_width</item>
+        <item name="cornerRadius">@dimen/token_control_corner_radius</item>
     </style>
 </resources>

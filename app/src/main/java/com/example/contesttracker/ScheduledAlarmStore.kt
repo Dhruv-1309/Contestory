@@ -33,7 +33,8 @@ data class PersistedContestAlarm(
 
 data class AlarmSnapshot(
     val alarms: List<PersistedContestAlarm> = emptyList(),
-    val scheduledRequestCodes: Set<Int> = emptySet()
+    val scheduledRequestCodes: Set<Int> = emptySet(),
+    val failedContestIds: Set<Long>? = emptySet()
 )
 
 /**
@@ -51,14 +52,32 @@ object ScheduledAlarmStore {
     @Volatile
     private var cachedSnapshot: AlarmSnapshot? = null
 
-    fun readSnapshot(context: Context): AlarmSnapshot {
-        cachedSnapshot?.let { return it }
-        return runBlocking(Dispatchers.IO) {
+    fun readSnapshot(context: Context): AlarmSnapshot =
+        readSnapshotResult(context).getOrElse { AlarmSnapshot() }
+
+    /**
+     * Reads the persisted alarm snapshot while surfacing read/timeout/parse failures
+     * so callers can distinguish an unverified store from an empty schedule.
+     */
+    fun readSnapshotResult(context: Context): Result<AlarmSnapshot> {
+        cachedSnapshot?.let { return Result.success(it) }
+        var readError: Throwable? = null
+        val loaded = runBlocking(Dispatchers.IO) {
             withTimeoutOrNull(3_000L) {
-                val prefs = context.applicationContext.alarmDataStore.data.first()
-                deserializeSnapshot(prefs[KEY_SNAPSHOT])
-            } ?: AlarmSnapshot()
-        }.also { cachedSnapshot = it }
+                runCatching {
+                    val prefs = context.applicationContext.alarmDataStore.data.first()
+                    deserializeSnapshotOrThrow(prefs[KEY_SNAPSHOT])
+                }.onFailure { e ->
+                    Log.w(TAG, "Failed to read alarm snapshot from DataStore", e)
+                    readError = e
+                }.getOrNull()
+            }
+        }
+        if (loaded != null) {
+            cachedSnapshot = loaded
+            return Result.success(loaded)
+        }
+        return Result.failure(readError ?: IllegalStateException("Alarm store read timed out"))
     }
 
     fun writeSnapshotAsync(context: Context, snapshot: AlarmSnapshot) {
@@ -90,10 +109,21 @@ object ScheduledAlarmStore {
     internal fun deserializeSnapshot(json: String?): AlarmSnapshot {
         if (json.isNullOrBlank()) return AlarmSnapshot()
         return try {
-            gson.fromJson(json, AlarmSnapshot::class.java) ?: AlarmSnapshot()
+            deserializeSnapshotOrThrow(json)
         } catch (e: Exception) {
             Log.w(TAG, "Failed to deserialize alarm snapshot", e)
             AlarmSnapshot()
+        }
+    }
+
+    private fun deserializeSnapshotOrThrow(json: String?): AlarmSnapshot {
+        if (json.isNullOrBlank()) return AlarmSnapshot()
+        val parsed = gson.fromJson(json, AlarmSnapshot::class.java)
+            ?: throw IllegalStateException("Alarm snapshot JSON parsed to null")
+        return if (parsed.failedContestIds == null) {
+            parsed.copy(failedContestIds = emptySet())
+        } else {
+            parsed
         }
     }
 

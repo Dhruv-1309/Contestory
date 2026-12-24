@@ -1,31 +1,49 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Shared Date / Section Header Primitive (18sp semibold, sentence case, clean whitespace) -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:gravity="center_vertical"
+    android:minHeight="@dimen/token_min_touch_target"
     android:orientation="horizontal"
-    android:paddingHorizontal="20dp"
-    android:paddingTop="20dp"
-    android:paddingBottom="8dp">
+    android:paddingHorizontal="@dimen/token_screen_gutter"
+    android:paddingTop="@dimen/token_section_gap"
+    android:paddingBottom="@dimen/token_space_8">
+
+    <View
+        android:id="@+id/groupLiveDot"
+        android:layout_width="8dp"
+        android:layout_height="8dp"
+        android:layout_marginEnd="@dimen/token_space_8"
+        android:background="@drawable/bg_dot_circle"
+        android:backgroundTint="@color/live_green"
+        android:importantForAccessibility="no"
+        android:visibility="gone"
+        tools:visibility="visible" />
 
     <TextView
         android:id="@+id/groupTitle"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:fontFeatureSettings="tnum"
+        android:maxLines="1"
+        android:textAppearance="@style/TextAppearance.Contestory.SectionHeading"
+        android:textColor="?attr/colorOnSurface"
+        tools:text="Today" />
+
+    <TextView
+        android:id="@+id/groupCount"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:background="@drawable/bg_badge"
-        android:backgroundTint="?attr/colorSecondaryContainer"
-        android:letterSpacing="0.06"
-        android:paddingHorizontal="12dp"
-        android:paddingVertical="5dp"
+        android:layout_marginStart="@dimen/token_space_8"
+        android:fontFeatureSettings="tnum"
         android:textAppearance="?attr/textAppearanceLabelMedium"
-        android:textColor="?attr/colorOnSecondaryContainer"
-        android:textStyle="bold" />
-
-    <com.google.android.material.divider.MaterialDivider
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="12dp"
-        app:dividerColor="?attr/colorOutlineVariant" />
+        android:textColor="?attr/colorOnSurfaceVariant"
+        android:visibility="gone"
+        tools:text="3"
+        tools:visibility="visible" />
 
 </LinearLayout>

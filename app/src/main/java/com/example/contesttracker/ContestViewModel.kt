@@ -5,7 +5,9 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import retrofit2.HttpException
 
 class ContestViewModel(application: Application) : AndroidViewModel(application) {
@@ -31,6 +33,14 @@ class ContestViewModel(application: Application) : AndroidViewModel(application)
     private val _isUsingCachedData = MutableLiveData(false)
     val isUsingCachedData: LiveData<Boolean> = _isUsingCachedData
 
+    /** Epoch ms of the most recent successful network sync (null if never synced this session). */
+    private val _lastSyncMillis = MutableLiveData<Long?>(null)
+    val lastSyncMillis: LiveData<Long?> = _lastSyncMillis
+
+    /** Emitted after [NotificationScheduler.scheduleAll] finishes persisting confirmed alarm state. */
+    private val _alarmsSyncedAt = MutableLiveData<Long?>(null)
+    val alarmsSyncedAt: LiveData<Long?> = _alarmsSyncedAt
+
     fun loadContests() {
         _isLoading.value = true
         _errorMessage.value = null
@@ -40,10 +50,11 @@ class ContestViewModel(application: Application) : AndroidViewModel(application)
                 .onSuccess { upcoming ->
                     _contests.value = upcoming
                     _isUsingCachedData.value = false
-                    scheduler.scheduleAll(upcoming)
-                    if (upcoming.isEmpty()) {
-                        _errorMessage.value = "No upcoming contests found for the selected platforms."
+                    _lastSyncMillis.value = System.currentTimeMillis()
+                    withContext(Dispatchers.IO) {
+                        scheduler.scheduleAll(upcoming)
                     }
+                    _alarmsSyncedAt.value = System.currentTimeMillis()
                 }
                 .onFailure { exception ->
                     exception.printStackTrace()
@@ -52,7 +63,12 @@ class ContestViewModel(application: Application) : AndroidViewModel(application)
                     // Do NOT wipe the current UI state on a network error.
                     // Try the on-disk cache first; only fall back to empty if
                     // the cache is also empty (e.g. first-ever launch offline).
-                    val cached = scheduler.getCachedContests()
+                    val cached = withContext(Dispatchers.IO) {
+                        scheduler.getCachedContests().onEach {
+                            it.startMillis
+                            it.endMillis
+                        }
+                    }
                     if (cached.isNotEmpty()) {
                         _contests.value = cached
                         _isUsingCachedData.value = true
