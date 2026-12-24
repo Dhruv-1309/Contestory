@@ -11,7 +11,7 @@
 
 A native Android app that tracks upcoming and live contests from **Codeforces**, **LeetCode**, **CodeChef**, and **AtCoder** — with local reminders and audible exact alarms.
 
-[**⬇️ Download Latest APK (v1.0.0)**](https://github.com/Dhruv-1309/Contestory/releases/latest/download/Contestory-v1.0.0.apk) &nbsp;·&nbsp; [**📦 Release Notes**](https://github.com/Dhruv-1309/Contestory/releases/latest)
+[**⬇️ Download Latest APK (v1.0.1)**](https://github.com/Dhruv-1309/Contestory/releases/latest/download/Contestory-v1.0.1.apk) &nbsp;·&nbsp; [**📦 Release Notes**](https://github.com/Dhruv-1309/Contestory/releases/latest)
 
 </div>
 
@@ -39,7 +39,7 @@ A native Android app that tracks upcoming and live contests from **Codeforces**,
 ## 📲 Installation
 
 1. On your Android device, enable **Install unknown apps** for your browser (**Settings → Apps → Special app access → Install unknown apps**).
-2. Download [**Contestory-v1.0.0.apk**](https://github.com/Dhruv-1309/Contestory/releases/latest/download/Contestory-v1.0.0.apk).
+2. Download [**Contestory-v1.0.1.apk**](https://github.com/Dhruv-1309/Contestory/releases/latest/download/Contestory-v1.0.1.apk).
 3. Tap the downloaded APK and choose **Install**.
 
 > After installing, open **Settings → Reminder reliability** to allow Notifications, Exact alarms, and Unrestricted battery optimization for on-time alerts.

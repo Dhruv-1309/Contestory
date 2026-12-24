@@ -71,7 +71,6 @@ class MainActivity : AppCompatActivity() {
     private lateinit var remindersLayout: View
     private lateinit var settingsLayout: View
     private lateinit var settingsReliabilityLayout: View
-    private lateinit var settingsDiagnosticsLayout: View
     private lateinit var settingsUpdatesLayout: View
     private lateinit var settingsAboutLayout: View
     private var activeSettingsSubScreen: View? = null
@@ -91,8 +90,6 @@ class MainActivity : AppCompatActivity() {
     private var tvReliabilitySummaryTitle: TextView? = null
     private var tvReliabilitySummaryDesc: TextView? = null
     private var tvMasterOffNote: View? = null
-    private var tvQuickTestStatus: TextView? = null
-    private var tvDiagnosticsTestStatus: TextView? = null
     private var tvUpdateStatus: TextView? = null
     private var tvNavUpdatesSubtitle: TextView? = null
     private var btnViewAvailableUpdate: MaterialButton? = null
@@ -153,17 +150,8 @@ class MainActivity : AppCompatActivity() {
 
     private var reliabilityWarningBanner: View? = null
     private var rowFullScreenIntent: View? = null
-    private var tvPendingRemindersCount: TextView? = null
-    private var tvNextScheduledAlarm: TextView? = null
     private var lastReliabilityBannerMessage: String? = null
     private var lastReliabilityBannerVisible: Boolean? = null
-    private var isTestScheduling = false
-    private var lastTestTriggeredAt: Long = 0L
-    private var lastTestExpectedAt: Long = 0L
-    private var lastTestOutcome: NotificationScheduler.ScheduleOutcome? = null
-    private val testStatusRefreshRunnable = Runnable {
-        if (!isDestroyed) updateTestNotificationStatus()
-    }
 
     private var filterJob: Job? = null
     private var alarmSyncJob: Job? = null
@@ -258,14 +246,12 @@ class MainActivity : AppCompatActivity() {
         val inMemory = viewModel.contests.value?.takeIf { it.isNotEmpty() }
         scheduleAlarmsInBackground(
             contests = inMemory,
-            refreshDiagnosticAfter = true,
             refreshUiAfter = true
         )
     }
 
     private fun scheduleAlarmsInBackground(
         contests: List<ContestModel>?,
-        refreshDiagnosticAfter: Boolean,
         refreshUiAfter: Boolean = false,
         onComplete: (() -> Unit)? = null
     ) {
@@ -278,10 +264,9 @@ class MainActivity : AppCompatActivity() {
             if (target.isNotEmpty()) {
                 scheduler.scheduleAll(target)
             }
-            if (refreshDiagnosticAfter || refreshUiAfter || onComplete != null) {
+            if (refreshUiAfter || onComplete != null) {
                 withContext(Dispatchers.Main) {
                     if (!isDestroyed) {
-                        if (refreshDiagnosticAfter) updateNextAlarmDiagnostic()
                         if (refreshUiAfter) applyFilters()
                         onComplete?.invoke()
                     }
@@ -368,7 +353,6 @@ class MainActivity : AppCompatActivity() {
         homeShimmer?.stop()
         scheduleShimmer?.stop()
         filterRefreshHandler.removeCallbacks(filterRefreshRunnable)
-        filterRefreshHandler.removeCallbacks(testStatusRefreshRunnable)
     }
 
     override fun onResume() {
@@ -386,21 +370,16 @@ class MainActivity : AppCompatActivity() {
             val inMemory = viewModel.contests.value?.takeIf { it.isNotEmpty() }
             scheduleAlarmsInBackground(
                 contests = inMemory,
-                refreshDiagnosticAfter = true,
                 refreshUiAfter = true
             )
         }
 
         updateReliabilityBanners()
         updateNotificationReliabilityUI()
-        updateTestNotificationStatus()
         if (::scheduleWeekDaysContainer.isInitialized) {
             renderScheduleWeekStrip()
         }
         applyFilters()
-        if (!notificationsEnabled) {
-            updateNextAlarmDiagnostic()
-        }
     }
 
     override fun onRequestPermissionsResult(
@@ -425,11 +404,6 @@ class MainActivity : AppCompatActivity() {
         openSettingsSubScreen(settingsReliabilityLayout)
     }
 
-    private fun openSettingsDiagnosticsSection() {
-        bottomNavigation.selectedItemId = R.id.nav_settings
-        openSettingsSubScreen(settingsDiagnosticsLayout)
-    }
-
     private fun openSettingsSubScreen(subScreen: View) {
         val outgoing = activeSettingsSubScreen ?: currentScreenView ?: settingsLayout
         activeSettingsSubScreen = subScreen
@@ -443,7 +417,6 @@ class MainActivity : AppCompatActivity() {
 
         topAppBar.title = when (subScreen) {
             settingsReliabilityLayout -> getString(R.string.reliability_section_title)
-            settingsDiagnosticsLayout -> getString(R.string.diagnostics_section_title)
             settingsUpdatesLayout -> getString(R.string.updates_section_title)
             settingsAboutLayout -> getString(R.string.about_section_title)
             else -> getString(R.string.nav_settings)
@@ -458,10 +431,7 @@ class MainActivity : AppCompatActivity() {
         bottomNavContainer.isVisible = false
         backPressedCallback.isEnabled = true
         contestsAdapter?.stopCountdown()
-        if (subScreen == settingsDiagnosticsLayout) {
-            updateNextAlarmDiagnostic()
-            updateTestNotificationStatus()
-        } else if (subScreen == settingsUpdatesLayout) {
+        if (subScreen == settingsUpdatesLayout) {
             settingsUpdatesLayout.findViewById<TextView>(R.id.tvLastChecked)?.text =
                 UpdatePreferences(this).getFormattedLastCheckTime()
         }
@@ -573,7 +543,6 @@ class MainActivity : AppCompatActivity() {
         val remindersList = findViewById<View>(R.id.remindersRecyclerView)
         val settingsScroll = findViewById<View>(R.id.settingsLayout)
         val reliabilityScroll = findViewById<View>(R.id.settingsReliabilityLayout)
-        val diagnosticsScroll = findViewById<View>(R.id.settingsDiagnosticsLayout)
         val updatesScroll = findViewById<View>(R.id.settingsUpdatesLayout)
         val aboutScroll = findViewById<View>(R.id.settingsAboutLayout)
 
@@ -606,7 +575,6 @@ class MainActivity : AppCompatActivity() {
             // Floating pill is hidden on nested Settings pages: reserve only system bar + clean bottom spacing
             val nestedBottomPad = barsBottom + nestedBottomExtraPx
             reliabilityScroll?.updatePadding(bottom = nestedBottomPad)
-            diagnosticsScroll?.updatePadding(bottom = nestedBottomPad)
             updatesScroll?.updatePadding(bottom = nestedBottomPad)
             aboutScroll?.updatePadding(bottom = nestedBottomPad)
         }
@@ -657,7 +625,6 @@ class MainActivity : AppCompatActivity() {
         remindersLayout = findViewById(R.id.remindersLayout)
         settingsLayout = findViewById(R.id.settingsLayout)
         settingsReliabilityLayout = findViewById(R.id.settingsReliabilityLayout)
-        settingsDiagnosticsLayout = findViewById(R.id.settingsDiagnosticsLayout)
         settingsUpdatesLayout = findViewById(R.id.settingsUpdatesLayout)
         settingsAboutLayout = findViewById(R.id.settingsAboutLayout)
         currentScreenView = homeLayout
@@ -700,14 +667,10 @@ class MainActivity : AppCompatActivity() {
 
         reliabilityWarningBanner = settingsReliabilityLayout.findViewById(R.id.reliabilityWarningBanner)
         rowFullScreenIntent = settingsReliabilityLayout.findViewById(R.id.rowFullScreenIntent)
-        tvPendingRemindersCount = settingsDiagnosticsLayout.findViewById(R.id.tvPendingRemindersCount)
-        tvNextScheduledAlarm = settingsDiagnosticsLayout.findViewById(R.id.tvNextScheduledAlarm)
-        tvDiagnosticsTestStatus = settingsDiagnosticsLayout.findViewById(R.id.tvDiagnosticsTestStatus)
         ivReliabilitySummaryIcon = settingsLayout.findViewById(R.id.ivReliabilitySummaryIcon)
         tvReliabilitySummaryTitle = settingsLayout.findViewById(R.id.tvReliabilitySummaryTitle)
         tvReliabilitySummaryDesc = settingsLayout.findViewById(R.id.tvReliabilitySummaryDesc)
         tvMasterOffNote = settingsLayout.findViewById(R.id.tvMasterOffNote)
-        tvQuickTestStatus = settingsLayout.findViewById(R.id.tvQuickTestStatus)
         tvUpdateStatus = settingsUpdatesLayout.findViewById(R.id.tvUpdateStatus)
         tvNavUpdatesSubtitle = settingsLayout.findViewById(R.id.tvNavUpdatesSubtitle)
         btnViewAvailableUpdate = settingsUpdatesLayout.findViewById(R.id.btnViewAvailableUpdate)
@@ -900,7 +863,6 @@ class MainActivity : AppCompatActivity() {
             is EffectiveReminderState.SchedulingFailed -> {
                 scheduleAlarmsInBackground(
                     contests = viewModel.contests.value?.takeIf { it.isNotEmpty() },
-                    refreshDiagnosticAfter = true,
                     refreshUiAfter = true,
                     onComplete = onAfterRetry
                 )
@@ -908,7 +870,6 @@ class MainActivity : AppCompatActivity() {
             is EffectiveReminderState.StatusUnavailable -> {
                 scheduleAlarmsInBackground(
                     contests = viewModel.contests.value?.takeIf { it.isNotEmpty() },
-                    refreshDiagnosticAfter = true,
                     refreshUiAfter = true,
                     onComplete = onAfterRetry
                 )
@@ -981,21 +942,19 @@ class MainActivity : AppCompatActivity() {
             is EffectiveReminderState.SchedulingFailed -> {
                 scheduleAlarmsInBackground(
                     contests = viewModel.contests.value?.takeIf { it.isNotEmpty() },
-                    refreshDiagnosticAfter = true,
                     refreshUiAfter = true
                 )
                 showReminderSnackbar(
                     message = getString(R.string.reminder_retry_snackbar),
-                    actionLabel = getString(R.string.diagnostics_section_title)
+                    actionLabel = getString(R.string.reliability_section_title)
                 ) {
-                    openSettingsDiagnosticsSection()
+                    openSettingsReliabilitySection()
                 }
             }
             is EffectiveReminderState.StatusUnavailable -> {
                 showReminderSnackbar(getString(R.string.reminder_checking_status_toast))
                 scheduleAlarmsInBackground(
                     contests = viewModel.contests.value?.takeIf { it.isNotEmpty() },
-                    refreshDiagnosticAfter = true,
                     refreshUiAfter = true
                 )
             }
@@ -1011,7 +970,6 @@ class MainActivity : AppCompatActivity() {
         val inMemory = viewModel.contests.value?.takeIf { it.isNotEmpty() }
         scheduleAlarmsInBackground(
             contests = inMemory,
-            refreshDiagnosticAfter = true,
             refreshUiAfter = true,
             onComplete = onComplete
         )
@@ -1325,7 +1283,6 @@ class MainActivity : AppCompatActivity() {
         remindersLayout,
         settingsLayout,
         settingsReliabilityLayout,
-        settingsDiagnosticsLayout,
         settingsUpdatesLayout,
         settingsAboutLayout
     )
@@ -1596,9 +1553,6 @@ class MainActivity : AppCompatActivity() {
                     previous?.join()
                     NotificationScheduler(appCtx).cancelAll()
                     DailyRefreshScheduler.cancel(appCtx)
-                    withContext(Dispatchers.Main) {
-                        if (!isDestroyed) updateNextAlarmDiagnostic()
-                    }
                 }
             } else {
                 DailyRefreshScheduler.schedule(this)
@@ -1609,7 +1563,6 @@ class MainActivity : AppCompatActivity() {
                 val inMemory = viewModel.contests.value?.takeIf { it.isNotEmpty() }
                 scheduleAlarmsInBackground(
                     contests = inMemory,
-                    refreshDiagnosticAfter = true,
                     refreshUiAfter = true
                 )
             }
@@ -1634,21 +1587,11 @@ class MainActivity : AppCompatActivity() {
         settingsLayout.findViewById<View>(R.id.rowNavUpdates)?.setOnClickListener {
             openSettingsSubScreen(settingsUpdatesLayout)
         }
-        settingsLayout.findViewById<View>(R.id.rowNavDiagnostics)?.setOnClickListener {
-            openSettingsSubScreen(settingsDiagnosticsLayout)
-        }
         settingsLayout.findViewById<View>(R.id.rowNavAbout)?.setOnClickListener {
             openSettingsSubScreen(settingsAboutLayout)
         }
         settingsAboutLayout.findViewById<TextView>(R.id.tvAboutVersion)?.text = "v${BuildConfig.VERSION_NAME}"
         settingsLayout.findViewById<TextView>(R.id.tvNavUpdatesSubtitle)?.text = getString(R.string.settings_row_updates_desc)
-
-        // Quick test notification inside Settings -> Notifications
-        val quickTestBtn = settingsLayout.findViewById<MaterialButton>(R.id.btnSendTestAlarmQuick)
-        quickTestBtn?.setOnClickListener { runTestNotification() }
-        settingsLayout.findViewById<View>(R.id.rowSendTestAlarmQuick)?.setOnClickListener {
-            runTestNotification()
-        }
 
         setupNotificationReliabilityUI()
 
@@ -1709,89 +1652,6 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun runTestNotification() {
-        if (isTestScheduling) return
-        isTestScheduling = true
-        val quickBtn = settingsLayout.findViewById<MaterialButton>(R.id.btnSendTestAlarmQuick)
-        val diagBtn = settingsDiagnosticsLayout.findViewById<MaterialButton>(R.id.btnSendTestAlarm)
-        quickBtn?.isEnabled = false
-        diagBtn?.isEnabled = false
-        filterRefreshHandler.postDelayed({
-            isTestScheduling = false
-            quickBtn?.isEnabled = true
-            diagBtn?.isEnabled = true
-        }, 2_000L)
-
-        if (!NotificationReliabilityHelper.isNotificationPermissionGranted(this)) {
-            NotificationReliabilityHelper.requestOrOpenNotificationSettings(this)
-        }
-        val schedulingMsg = getString(R.string.diagnostics_test_scheduling)
-        tvQuickTestStatus?.text = schedulingMsg
-        tvDiagnosticsTestStatus?.text = schedulingMsg
-        val triggeredAt = System.currentTimeMillis()
-        val expectedAt = triggeredAt + 15_000L
-        val outcome = NotificationScheduler(this).scheduleTestAlarm(15_000L)
-        lastTestTriggeredAt = triggeredAt
-        lastTestExpectedAt = expectedAt
-        lastTestOutcome = outcome
-        updateTestNotificationStatus()
-
-        val feedbackRes = when (outcome) {
-            NotificationScheduler.ScheduleOutcome.EXACT_ALARM_CLOCK,
-            NotificationScheduler.ScheduleOutcome.EXACT_IDLE_FALLBACK ->
-                R.string.test_alarm_scheduled_15s_toast
-            NotificationScheduler.ScheduleOutcome.INEXACT_FALLBACK ->
-                R.string.test_alarm_scheduled_15s_fallback_toast
-            NotificationScheduler.ScheduleOutcome.FAILED ->
-                R.string.diagnostics_test_failed
-        }
-        showReminderSnackbar(getString(feedbackRes))
-        if (outcome != NotificationScheduler.ScheduleOutcome.EXACT_ALARM_CLOCK &&
-            outcome != NotificationScheduler.ScheduleOutcome.FAILED
-        ) {
-            NotificationReliabilityHelper.promptExactAlarmIfNeeded(this)
-        }
-        filterRefreshHandler.removeCallbacks(testStatusRefreshRunnable)
-        if (outcome != NotificationScheduler.ScheduleOutcome.FAILED) {
-            filterRefreshHandler.postDelayed(testStatusRefreshRunnable, 16_000L)
-        }
-        updateNextAlarmDiagnostic()
-    }
-
-    private fun updateTestNotificationStatus() {
-        val statusMessage = if (lastTestTriggeredAt == 0L) {
-            getString(R.string.diagnostics_test_idle)
-        } else {
-            val postedAtResult = runCatching {
-                getSharedPreferences(SettingsActivity.PREFS_NAME, MODE_PRIVATE)
-                    .getLong(ContestAlarmReceiver.PREF_TEST_POSTED_AT, 0L)
-            }
-            val postedAt = postedAtResult.getOrNull()
-            when {
-                postedAtResult.isFailure ->
-                    getString(R.string.diagnostics_test_unavailable)
-                lastTestOutcome == NotificationScheduler.ScheduleOutcome.FAILED ->
-                    getString(R.string.diagnostics_test_failed)
-                postedAt != null && postedAt >= lastTestTriggeredAt ->
-                    getString(
-                        R.string.diagnostics_test_posted,
-                        ContestTimeUtils.formatLocalClock(this, postedAt)
-                    )
-                lastTestOutcome == NotificationScheduler.ScheduleOutcome.INEXACT_FALLBACK ->
-                    getString(R.string.diagnostics_test_fallback_pending)
-                System.currentTimeMillis() >= lastTestExpectedAt ->
-                    getString(R.string.diagnostics_test_waiting)
-                else ->
-                    getString(
-                        R.string.diagnostics_test_scheduled,
-                        ContestTimeUtils.formatLocalClock(this, lastTestExpectedAt)
-                    )
-            }
-        }
-        tvQuickTestStatus?.text = statusMessage
-        tvDiagnosticsTestStatus?.text = statusMessage
-    }
-
     private fun setupNotificationReliabilityUI() {
         val openNotifSettings: () -> Unit = {
             NotificationReliabilityHelper.requestOrOpenNotificationSettings(this)
@@ -1810,12 +1670,6 @@ class MainActivity : AppCompatActivity() {
         settingsReliabilityLayout.findViewById<View>(R.id.rowPermExactAlarms)?.setOnClickListener { openExactAlarms() }
         settingsReliabilityLayout.findViewById<View>(R.id.rowPermBattery)?.setOnClickListener { openBatterySettings() }
         settingsReliabilityLayout.findViewById<View>(R.id.rowPermFullScreen)?.setOnClickListener { openFullScreenSettings() }
-
-        val sendTestButton = settingsDiagnosticsLayout.findViewById<MaterialButton>(R.id.btnSendTestAlarm)
-        sendTestButton?.setOnClickListener { runTestNotification() }
-        settingsDiagnosticsLayout.findViewById<View>(R.id.rowSendTestAlarm)?.setOnClickListener {
-            runTestNotification()
-        }
 
         val oemGuidance = NotificationReliabilityHelper.getOemBackgroundGuidance()
         settingsReliabilityLayout.findViewById<TextView>(R.id.tvOemGuidanceTitle)?.text =
@@ -1852,7 +1706,6 @@ class MainActivity : AppCompatActivity() {
         }
 
         updateNotificationReliabilityUI()
-        updateNextAlarmDiagnostic()
     }
 
     private fun updateNotificationReliabilityUI() {
@@ -2014,51 +1867,6 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun updateNextAlarmDiagnostic() {
-        if (!::settingsLayout.isInitialized) return
-        val nextLabel = tvNextScheduledAlarm ?: return
-        val countLabel = tvPendingRemindersCount
-
-        val appCtx = applicationContext
-        lifecycleScope.launch {
-            val (countText, nextText) = withContext(Dispatchers.IO) {
-                val now = System.currentTimeMillis()
-                val masterEnabled = getSharedPreferences(SettingsActivity.PREFS_NAME, MODE_PRIVATE)
-                    .getBoolean("enable_notifications", true)
-                val notifGranted = NotificationReliabilityHelper.isNotificationPermissionGranted(appCtx)
-                val exactGranted = NotificationReliabilityHelper.isExactAlarmGranted(appCtx)
-                val snapshot = ScheduledAlarmStore.readSnapshotResult(appCtx).getOrNull()
-                val summary = ScheduledAlarmSummary.compute(
-                    snapshot = snapshot,
-                    nowMillis = now,
-                    masterNotificationsEnabled = masterEnabled,
-                    notificationsPermissionGranted = notifGranted,
-                    exactAlarmsGranted = exactGranted
-                )
-                if (summary == null) {
-                    val unavailable = getString(R.string.diagnostics_value_unavailable)
-                    return@withContext unavailable to unavailable
-                }
-                val earliest = summary.earliestAlert
-                val countStr = summary.scheduledAlertCount.toString()
-                val nextStr = if (earliest == null) {
-                    getString(R.string.diagnostics_next_reminder_none)
-                } else {
-                    val dayPart = ContestTimeUtils.formatRelativeDayLabel(
-                        targetMillis = earliest.triggerMillis,
-                        todayLabel = getString(R.string.section_today),
-                        tomorrowLabel = getString(R.string.section_tomorrow),
-                        nowMillis = now
-                    )
-                    "$dayPart, ${ContestTimeUtils.formatLocalClock(appCtx, earliest.triggerMillis)}"
-                }
-                countStr to nextStr
-            }
-            countLabel?.text = countText
-            nextLabel.text = nextText
-        }
-    }
-
     private fun applyReliabilityStatus(
         badgeId: Int,
         chevronId: Int,
@@ -2161,7 +1969,6 @@ class MainActivity : AppCompatActivity() {
     private fun bindViewModel() {
         viewModel.contests.observe(this) { contests ->
             applyFilters(contests)
-            updateNextAlarmDiagnostic()
         }
         viewModel.isLoading.observe(this) { isLoading ->
             if (!isLoading) {
@@ -2206,7 +2013,6 @@ class MainActivity : AppCompatActivity() {
         viewModel.alarmsSyncedAt.observe(this) { syncedAt ->
             if (syncedAt != null) {
                 applyFilters()
-                updateNextAlarmDiagnostic()
             }
         }
 
@@ -2846,7 +2652,6 @@ class MainActivity : AppCompatActivity() {
                         btnBrowseSchedule.setOnClickListener {
                             scheduleAlarmsInBackground(
                                 contests = viewModel.contests.value?.takeIf { it.isNotEmpty() },
-                                refreshDiagnosticAfter = true,
                                 refreshUiAfter = true
                             )
                         }
@@ -2969,8 +2774,8 @@ class MainActivity : AppCompatActivity() {
                 tvNextReminderContest.text = getString(R.string.reminders_next_error_title)
                 tvNextReminderMeta.text = getString(R.string.reminders_next_error_subtitle)
                 btnNextReminderAction.isVisible = true
-                btnNextReminderAction.text = getString(R.string.diagnostics_section_title)
-                btnNextReminderAction.setOnClickListener { openSettingsDiagnosticsSection() }
+                btnNextReminderAction.text = getString(R.string.reliability_section_title)
+                btnNextReminderAction.setOnClickListener { openSettingsReliabilitySection() }
             }
             NextReminderSummary.Unavailable -> {
                 ivNextReminderIcon.setImageResource(R.drawable.ic_info_outline)
@@ -2986,7 +2791,6 @@ class MainActivity : AppCompatActivity() {
                 btnNextReminderAction.setOnClickListener {
                     scheduleAlarmsInBackground(
                         contests = viewModel.contests.value?.takeIf { it.isNotEmpty() },
-                        refreshDiagnosticAfter = true,
                         refreshUiAfter = true
                     )
                 }

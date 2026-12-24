@@ -254,7 +254,7 @@
     <string name="reminders_next_master_off_title">Contest reminders paused</string>
     <string name="reminders_next_master_off_subtitle">Your saved preferences are kept. Turn on Receive contest reminders in Settings to resume.</string>
     <string name="reminders_next_error_title">Unable to schedule</string>
-    <string name="reminders_next_error_subtitle">One or more reminders could not be scheduled. Open Diagnostics or retry.</string>
+    <string name="reminders_next_error_subtitle">One or more reminders could not be scheduled. Check Reminder reliability or retry.</string>
     <string name="reminders_next_unavailable_title">Status unavailable</string>
     <string name="reminders_next_unavailable_subtitle">Could not confirm pending reminders right now. Tap Retry to refresh.</string>
     <string name="reminders_offsets_compact_format">%1$s before</string>
@@ -319,7 +319,7 @@
     <string name="reminder_expanded_platform_off">%1$s reminders are off in Settings.</string>
     <string name="reminder_expanded_perm_missing">Permission required. Grant missing permissions in Reminder reliability to schedule alerts.</string>
     <string name="reminder_expanded_no_upcoming">All reminder times for this contest have already passed.</string>
-    <string name="reminder_expanded_failed">Unable to schedule alerts for this contest. Try retrying or open Diagnostics.</string>
+    <string name="reminder_expanded_failed">Unable to schedule alerts for this contest. Try retrying or check Reminder reliability.</string>
     <string name="reminder_expanded_unavailable">Scheduling status could not be confirmed yet. Tap Retry to refresh.</string>
     <string name="detail_starts_on_format">Starts %1$s</string>
     <string name="detail_ends_on_format">Ends %1$s</string>

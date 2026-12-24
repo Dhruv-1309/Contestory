@@ -350,11 +350,6 @@
             android:visibility="gone" />
 
         <include
-            android:id="@+id/settingsDiagnosticsLayout"
-            layout="@layout/settings_sub_diagnostics"
-            android:visibility="gone" />
-
-        <include
             android:id="@+id/settingsUpdatesLayout"
             layout="@layout/settings_sub_updates"
             android:visibility="gone" />
