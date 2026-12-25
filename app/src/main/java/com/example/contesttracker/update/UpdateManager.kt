@@ -535,19 +535,19 @@ object UpdateManager {
             return "Downloaded update file is missing."
         }
         if (expectedSize != null && expectedSize > 0L && file.length() != expectedSize) {
-            return "Downloaded file size does not match the release."
+            return "The downloaded file appears incomplete. Try again."
         }
         if (expectedSha256.isNullOrBlank()) {
-            return "Release is missing a SHA-256 checksum."
+            return "This release is missing verification data. Open the release page to download it manually."
         }
         if (!SecurityVerifier.verify(file, expectedSha256)) {
-            return "Downloaded APK failed its SHA-256 verification."
+            return "The downloaded update couldn't be verified. Try downloading again."
         }
         val archivePackage = runCatching {
             context.packageManager.getPackageArchiveInfo(file.absolutePath, 0)?.packageName
         }.getOrNull()
         if (!isExpectedPackage(archivePackage, context.packageName)) {
-            return "Downloaded APK does not match ${context.packageName}."
+            return "The downloaded file doesn't match Contestory. Open the release page to download the official APK."
         }
         return null
     }
@@ -672,35 +672,130 @@ object UpdateManager {
     }
 
     /**
-     * Converts GitHub release Markdown into clean mobile-friendly text, stripping
-     * embedded HTML tables/images (like README screenshot grids) and redundant
-     * boilerplate so the dialog stays concise and readable.
+     * Converts GitHub release Markdown into concise mobile-friendly changelog text.
+     * Keeps only what's added/changed while removing embedded screenshot tables,
+     * download/install blocks, SHA-256/SSH/checksum trailers, and redundant headings.
      */
     internal fun formatReleaseNotes(raw: String?): String? {
         if (raw.isNullOrBlank()) return null
-        val cleaned = raw
+
+        val preCleaned = raw
+            .replace("\r\n", "\n")
+            .replace("\r", "\n")
             // Drop HTML table blocks (e.g., embedded screenshot grids)
             .replace(Regex("<table[\\s\\S]*?</table>", RegexOption.IGNORE_CASE), "")
             // Drop remaining HTML tags (<img>, <div>, etc.)
             .replace(Regex("<[^>]+>"), "")
             // Drop markdown image syntax ![alt](url)
             .replace(Regex("!\\[[^]]*]\\([^)]*\\)"), "")
-            // Drop markdown headings that only introduce removed screenshot sections
-            .replace(Regex("(?im)^#{1,6}\\s*(?:\\p{So}|\\s)*screenshots\\s*$"), "")
-            // Clean markdown links [text](url) -> text
-            .replace(Regex("\\[([^]]+)]\\([^)]+\\)"), "$1")
-            // Clean headings
-            .replace(Regex("(?m)^#{1,6}\\s+"), "")
-            // Clean bold / italic / inline code markers
-            .replace(Regex("\\*\\*(.+?)\\*\\*"), "$1")
-            .replace(Regex("`([^`]+)`"), "$1")
-            // Normalize bullet prefixes
-            .replace(Regex("(?m)^\\s*[-*]\\s+"), "• ")
-            // Collapse pipe-only leftover markdown table dividers
-            .replace(Regex("(?m)^[|\\s:-]+$"), "")
-            // Collapse excess blank lines
+
+        val headingRegex = Regex("^(#{1,6})\\s+(.+)$")
+        val excludedSectionRegex = Regex(
+            "^(?:screenshots?|downloads?|install(?:ation)?|how\\s+to\\s+install|" +
+                "checksums?|sha[-\\s]?256|sha[-\\s]?512|sha[-\\s]?1|md5|ssh|hashes?|" +
+                "signatures?|verif(?:y|ication)|integrity|assets?|full\\s+changelog|" +
+                "requirements?|notes?\\s+for\\s+upgrading)$",
+            RegexOption.IGNORE_CASE
+        )
+        val redundantWrapperHeadingRegex = Regex(
+            "^(?:what'?s\\s+(?:new|changed)|highlights?|release\\s+notes?|changelog)$",
+            RegexOption.IGNORE_CASE
+        )
+        val releaseTitleRegex = Regex(
+            "^(?:release\\s+)?(?:${Regex.escape(UpdateConfig.APK_ASSET_PREFIX)}\\s+)?v?\\d+\\.\\d+(?:\\.\\d+)?(?:[-+][\\w.-]+)?$",
+            RegexOption.IGNORE_CASE
+        )
+        val metadataLineRegex = Regex(
+            "^(?:[-*•]\\s*)?(?:apk|file|filename|sha[-\\s]?256|sha[-\\s]?512|sha[-\\s]?1|md5|ssh|" +
+                "checksum|hash|digest|signature|gpg|pgp|full\\s+changelog)\\s*:",
+            RegexOption.IGNORE_CASE
+        )
+        val pureHexHashRegex = Regex("^[a-f0-9]{40,128}$", RegexOption.IGNORE_CASE)
+        val pipeTableRowRegex = Regex("^\\|.*\\|$")
+        val pipeDividerRegex = Regex("^[|\\s:-]+$")
+
+        fun stripHeadingDecoration(text: String): String =
+            text.replace(Regex("[^\\p{L}\\p{N}'\\s.&+-]"), "")
+                .replace(Regex("\\s+"), " ")
+                .trim()
+
+        fun cleanInlineMarkdown(text: String): String =
+            text
+                .replace(Regex("\\[([^]]+)]\\([^)]+\\)"), "$1")
+                .replace(Regex("\\*\\*(.+?)\\*\\*"), "$1")
+                .replace(Regex("__(.+?)__"), "$1")
+                .replace(Regex("`([^`]+)`"), "$1")
+                .replace(Regex("(?<!\\*)\\*([^*\\n]+)\\*(?!\\*)"), "$1")
+                .trim()
+
+        val outputLines = mutableListOf<String>()
+        var skipSectionLevel: Int? = null
+
+        for (rawLine in preCleaned.lines()) {
+            val trimmed = rawLine.trim()
+            if (trimmed.isEmpty()) {
+                if (skipSectionLevel == null && outputLines.isNotEmpty() && outputLines.last().isNotEmpty()) {
+                    outputLines.add("")
+                }
+                continue
+            }
+
+            // Skip horizontal rules
+            if (trimmed.matches(Regex("^[-*_]{3,}$"))) continue
+
+            val headingMatch = headingRegex.matchEntire(trimmed)
+            if (headingMatch != null) {
+                val level = headingMatch.groupValues[1].length
+                val rawTitle = cleanInlineMarkdown(headingMatch.groupValues[2])
+                val normalizedTitle = stripHeadingDecoration(rawTitle)
+
+                // Resume if we hit a same-or-higher-level heading
+                if (skipSectionLevel != null && level <= skipSectionLevel) {
+                    skipSectionLevel = null
+                }
+
+                if (skipSectionLevel != null) continue
+
+                if (excludedSectionRegex.matches(normalizedTitle)) {
+                    skipSectionLevel = level
+                    continue
+                }
+
+                // Skip redundant top release title (dialog already displays version)
+                if (releaseTitleRegex.matches(normalizedTitle)) continue
+
+                // Skip redundant wrapper headings like "What's Changed" / "Highlights"
+                if (redundantWrapperHeadingRegex.matches(normalizedTitle)) continue
+
+                outputLines.add(rawTitle)
+                continue
+            }
+
+            if (skipSectionLevel != null) continue
+
+            // Drop leftover markdown screenshot/metadata tables
+            if (pipeTableRowRegex.matches(trimmed) || pipeDividerRegex.matches(trimmed)) continue
+
+            // Normalize bullet prefixes before cleaning inline italic markers
+            val bulletNormalized = trimmed.replace(Regex("^[-*]\\s+"), "• ")
+            val cleanedLine = cleanInlineMarkdown(bulletNormalized)
+            if (cleanedLine.isEmpty()) continue
+
+            // Drop trailing APK / SHA-256 / SSH / checksum metadata lines wherever they appear
+            if (metadataLineRegex.containsMatchIn(cleanedLine)) continue
+            if (pureHexHashRegex.matches(cleanedLine)) continue
+
+            // Drop bare horizontal-divider leftovers or empty bullet markers
+            if (cleanedLine.matches(Regex("^[-*•]+$"))) continue
+
+            outputLines.add(cleanedLine)
+        }
+
+        // Trim leading/trailing blank lines and collapse multiple blank lines
+        val collapsed = outputLines
+            .joinToString("\n")
             .replace(Regex("\\n{3,}"), "\n\n")
             .trim()
-        return cleaned.takeIf { it.isNotBlank() }
+        return collapsed.takeIf { it.isNotBlank() }
     }
 }

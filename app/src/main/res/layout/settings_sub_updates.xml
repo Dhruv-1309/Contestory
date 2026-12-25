@@ -19,10 +19,124 @@
         android:paddingTop="@dimen/token_space_12"
         android:paddingBottom="@dimen/token_space_24">
 
+        <!-- Status Hero Card -->
         <com.google.android.material.card.MaterialCardView
             style="@style/Widget.Contestory.Card.Elevated"
             android:layout_width="match_parent"
             android:layout_height="wrap_content">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="@dimen/token_card_padding">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <FrameLayout
+                        android:id="@+id/updateSubIconBadge"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:layout_marginEnd="@dimen/token_space_16"
+                        android:background="@drawable/bg_update_icon_badge">
+
+                        <ImageView
+                            android:id="@+id/ivUpdateSubIcon"
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
+                            android:layout_gravity="center"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_update_download"
+                            app:tint="?attr/colorPrimary" />
+                    </FrameLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/tvUpdateSubTitle"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:textAppearance="@style/TextAppearance.Contestory.ContestTitle"
+                            android:textColor="?attr/colorOnSurface"
+                            tools:text="Contestory v1.0.1" />
+
+                        <TextView
+                            android:id="@+id/tvUpdateStatus"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:accessibilityLiveRegion="polite"
+                            android:textAppearance="?attr/textAppearanceBodySmall"
+                            android:textColor="?attr/colorOnSurfaceVariant"
+                            tools:text="Check GitHub Releases for new versions." />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <com.google.android.material.progressindicator.LinearProgressIndicator
+                    android:id="@+id/updateSubProgressBar"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/token_space_16"
+                    android:max="100"
+                    android:visibility="gone"
+                    app:indicatorColor="?attr/colorPrimary"
+                    app:trackColor="?attr/colorSurfaceContainerHighest"
+                    app:trackCornerRadius="4dp"
+                    app:trackThickness="6dp"
+                    tools:visibility="visible" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnViewAvailableUpdate"
+                    style="@style/Widget.Material3.Button"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/token_space_16"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:minHeight="@dimen/token_min_touch_target"
+                    android:text="@string/update_action_download"
+                    android:textAllCaps="false"
+                    android:textAppearance="?attr/textAppearanceLabelLarge"
+                    android:visibility="gone"
+                    app:cornerRadius="@dimen/token_control_corner_radius"
+                    app:icon="@drawable/ic_update_download"
+                    app:iconGravity="textStart"
+                    app:iconSize="18dp"
+                    tools:visibility="visible" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnCheckForUpdates"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/token_space_12"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:minHeight="@dimen/token_min_touch_target"
+                    android:text="@string/check_for_updates"
+                    android:textAllCaps="false"
+                    android:textAppearance="?attr/textAppearanceLabelLarge"
+                    app:cornerRadius="@dimen/token_control_corner_radius"
+                    app:icon="@drawable/ic_update_refresh"
+                    app:iconGravity="textStart"
+                    app:iconSize="18dp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Version & Check Metadata Card -->
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.Contestory.Card.Elevated"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/token_space_12">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -38,9 +152,17 @@
                     android:paddingHorizontal="@dimen/token_card_padding"
                     android:paddingVertical="@dimen/token_space_12">
 
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_info_outline"
+                        app:tint="?attr/colorOnSurfaceVariant" />
+
                     <TextView
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/token_space_16"
                         android:layout_weight="1"
                         android:text="@string/current_version_label"
                         android:textAppearance="?attr/textAppearanceBodyMedium"
@@ -53,14 +175,14 @@
                         android:fontFeatureSettings="tnum"
                         android:textAppearance="@style/TextAppearance.Contestory.MetaTabular"
                         android:textColor="?attr/colorOnSurfaceVariant"
-                        tools:text="v1.0.0" />
+                        tools:text="v1.0.1" />
                 </LinearLayout>
 
                 <com.google.android.material.divider.MaterialDivider
                     android:layout_width="match_parent"
                     android:layout_height="@dimen/token_border_hairline_width"
                     app:dividerColor="?attr/colorOutlineVariant"
-                    app:dividerInsetStart="@dimen/token_card_padding" />
+                    app:dividerInsetStart="52dp" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -71,9 +193,17 @@
                     android:paddingHorizontal="@dimen/token_card_padding"
                     android:paddingVertical="@dimen/token_space_12">
 
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_clock"
+                        app:tint="?attr/colorOnSurfaceVariant" />
+
                     <TextView
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/token_space_16"
                         android:layout_weight="1"
                         android:text="@string/last_checked_label"
                         android:textAppearance="?attr/textAppearanceBodyMedium"
@@ -87,58 +217,6 @@
                         android:textAppearance="@style/TextAppearance.Contestory.MetaTabular"
                         android:textColor="?attr/colorOnSurfaceVariant"
                         tools:text="Never" />
-                </LinearLayout>
-
-                <com.google.android.material.divider.MaterialDivider
-                    android:layout_width="match_parent"
-                    android:layout_height="@dimen/token_border_hairline_width"
-                    app:dividerColor="?attr/colorOutlineVariant"
-                    app:dividerInsetStart="@dimen/token_card_padding" />
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="@dimen/token_card_padding">
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnCheckForUpdates"
-                        style="@style/Widget.Material3.Button"
-                        android:layout_width="match_parent"
-                        android:layout_height="@dimen/token_min_touch_target"
-                        android:insetTop="0dp"
-                        android:insetBottom="0dp"
-                        android:text="@string/check_for_updates"
-                        android:textAllCaps="false"
-                        android:textAppearance="?attr/textAppearanceLabelLarge"
-                        app:cornerRadius="@dimen/token_control_corner_radius" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnViewAvailableUpdate"
-                        style="@style/Widget.Material3.Button.TonalButton"
-                        android:layout_width="match_parent"
-                        android:layout_height="@dimen/token_min_touch_target"
-                        android:layout_marginTop="@dimen/token_space_8"
-                        android:insetTop="0dp"
-                        android:insetBottom="0dp"
-                        android:text="@string/update_action_download"
-                        android:textAllCaps="false"
-                        android:textAppearance="?attr/textAppearanceLabelLarge"
-                        android:visibility="gone"
-                        app:cornerRadius="@dimen/token_control_corner_radius"
-                        tools:visibility="visible" />
-
-                    <TextView
-                        android:id="@+id/tvUpdateStatus"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/token_space_8"
-                        android:gravity="center"
-                        android:textAppearance="?attr/textAppearanceBodySmall"
-                        android:textColor="?attr/colorOnSurfaceVariant"
-                        android:visibility="gone"
-                        tools:text="You're up to date"
-                        tools:visibility="visible" />
                 </LinearLayout>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>

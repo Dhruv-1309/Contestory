@@ -121,6 +121,71 @@ class UpdateManagerTest {
         assertTrue(formatted.contains("faster"))
         assertTrue(formatted.contains("• Added in-app updater"))
         assertTrue(formatted.contains("• Fixed notifications"))
+        assertFalse(formatted.contains("Contestory v1.0.1"))
+        assertFalse(formatted.contains("Highlights"))
+    }
+
+    @Test
+    fun formatReleaseNotes_stripsDownloadShaSshAndScreenshotTables() {
+        val v101Raw = """
+            ## Contestory v1.0.1
+
+            ### What's Changed
+            - Removed the **Testing** section and **Diagnostics** screen from Settings
+            - Redirected reminder scheduling error actions directly to **Reminder reliability**
+            - Kept all existing contest tracking, reminder, alarm, and reliability features unchanged
+
+            ### Download
+            - **APK:** `Contestory-v1.0.1.apk` (Android 6.0+)
+            - **SHA-256:** `0954fe72d62372139cb1bb7846c2c9444339f7bafa0a3409998f6d5929aa6719`
+        """.trimIndent()
+
+        val v101Formatted = UpdateManager.formatReleaseNotes(v101Raw)
+        assertEquals(
+            listOf(
+                "• Removed the Testing section and Diagnostics screen from Settings",
+                "• Redirected reminder scheduling error actions directly to Reminder reliability",
+                "• Kept all existing contest tracking, reminder, alarm, and reliability features unchanged"
+            ).joinToString("\n"),
+            v101Formatted
+        )
+
+        val v100Raw = """
+            ## Contestory v1.0.0
+
+            First public release of **Contestory**.
+
+            ### 📸 Screenshots
+
+            | Contests | Schedule | Reminders | Settings |
+            |:---:|:---:|:---:|:---:|
+            | <img src="https://example.com/a.png" /> | <img src="https://example.com/b.png" /> | <img src="https://example.com/c.png" /> | <img src="https://example.com/d.png" /> |
+
+            ### ✨ Highlights
+            * Added *clean* Material 3 UI
+            - Alerts at **1h**, **15m**, and **5m**
+
+            ### SSH
+            - Fingerprint: SHA256:abcdef123456
+
+            ### 📲 Download
+            - **APK:** `Contestory-v1.0.0.apk`
+            - **SHA-256:** `75be7ef3073f2a1b61fb0b6d07e073d246ba98efafd871b55d13fde432b2cb90`
+
+            75be7ef3073f2a1b61fb0b6d07e073d246ba98efafd871b55d13fde432b2cb90
+        """.trimIndent()
+
+        val v100Formatted = UpdateManager.formatReleaseNotes(v100Raw)
+        assertNotNull(v100Formatted)
+        assertFalse(v100Formatted!!.contains("Screenshots"))
+        assertFalse(v100Formatted.contains("| Contests"))
+        assertFalse(v100Formatted.contains("SSH"))
+        assertFalse(v100Formatted.contains("Download"))
+        assertFalse(v100Formatted.contains("APK:"))
+        assertFalse(v100Formatted.contains("75be7ef3"))
+        assertTrue(v100Formatted.contains("First public release of Contestory."))
+        assertTrue(v100Formatted.contains("• Added clean Material 3 UI"))
+        assertTrue(v100Formatted.contains("• Alerts at 1h, 15m, and 5m"))
     }
 
     @Test

@@ -91,6 +91,10 @@ class MainActivity : AppCompatActivity() {
     private var tvReliabilitySummaryDesc: TextView? = null
     private var tvMasterOffNote: View? = null
     private var tvUpdateStatus: TextView? = null
+    private var tvUpdateSubTitle: TextView? = null
+    private var updateSubIconBadge: View? = null
+    private var ivUpdateSubIcon: ImageView? = null
+    private var updateSubProgressBar: com.google.android.material.progressindicator.LinearProgressIndicator? = null
     private var tvNavUpdatesSubtitle: TextView? = null
     private var btnViewAvailableUpdate: MaterialButton? = null
     
@@ -672,6 +676,10 @@ class MainActivity : AppCompatActivity() {
         tvReliabilitySummaryDesc = settingsLayout.findViewById(R.id.tvReliabilitySummaryDesc)
         tvMasterOffNote = settingsLayout.findViewById(R.id.tvMasterOffNote)
         tvUpdateStatus = settingsUpdatesLayout.findViewById(R.id.tvUpdateStatus)
+        tvUpdateSubTitle = settingsUpdatesLayout.findViewById(R.id.tvUpdateSubTitle)
+        updateSubIconBadge = settingsUpdatesLayout.findViewById(R.id.updateSubIconBadge)
+        ivUpdateSubIcon = settingsUpdatesLayout.findViewById(R.id.ivUpdateSubIcon)
+        updateSubProgressBar = settingsUpdatesLayout.findViewById(R.id.updateSubProgressBar)
         tvNavUpdatesSubtitle = settingsLayout.findViewById(R.id.tvNavUpdatesSubtitle)
         btnViewAvailableUpdate = settingsUpdatesLayout.findViewById(R.id.btnViewAvailableUpdate)
 
@@ -1889,6 +1897,27 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun applyUpdateHeroBadge(iconRes: Int, iconTint: Int, badgeBg: Int) {
+        ivUpdateSubIcon?.setImageResource(iconRes)
+        ivUpdateSubIcon?.imageTintList = android.content.res.ColorStateList.valueOf(iconTint)
+        updateSubIconBadge?.backgroundTintList = android.content.res.ColorStateList.valueOf(badgeBg)
+    }
+
+    private fun renderIdleUpdateHero() {
+        val colorPrimary = MaterialColors.getColor(
+            settingsUpdatesLayout,
+            com.google.android.material.R.attr.colorPrimary
+        )
+        val colorPrimaryContainer = MaterialColors.getColor(
+            settingsUpdatesLayout,
+            com.google.android.material.R.attr.colorPrimaryContainer
+        )
+        applyUpdateHeroBadge(R.drawable.ic_update_download, colorPrimary, colorPrimaryContainer)
+        tvUpdateSubTitle?.text = getString(R.string.update_status_idle_title, BuildConfig.VERSION_NAME)
+        tvUpdateStatus?.text = getString(R.string.update_status_idle_desc)
+        updateSubProgressBar?.isVisible = false
+    }
+
     private fun setupUpdateSettingsUI() {
         val updatePrefs = UpdatePreferences(this)
 
@@ -1896,8 +1925,11 @@ class MainActivity : AppCompatActivity() {
         val tvLastChecked = settingsUpdatesLayout.findViewById<TextView>(R.id.tvLastChecked)
         val btnCheckUpdates = settingsUpdatesLayout.findViewById<MaterialButton>(R.id.btnCheckForUpdates)
 
-        tvCurrentVersion.text = "v${BuildConfig.VERSION_NAME}"
+        tvCurrentVersion.text = getString(R.string.update_version_label, BuildConfig.VERSION_NAME)
         tvLastChecked.text = updatePrefs.getFormattedLastCheckTime()
+        if (UpdateManager.available.value == null) {
+            renderIdleUpdateHero()
+        }
 
         btnViewAvailableUpdate?.setOnClickListener {
             UpdateManager.showUpdateDialogIfAvailable(this)
@@ -1905,16 +1937,46 @@ class MainActivity : AppCompatActivity() {
 
         btnCheckUpdates.setOnClickListener {
             btnCheckUpdates.isEnabled = false
-            btnCheckUpdates.text = "Checking\u2026"
-            tvUpdateStatus?.isVisible = true
-            tvUpdateStatus?.text = "Checking\u2026"
+            btnCheckUpdates.text = getString(R.string.update_status_checking)
+            if (UpdateManager.available.value == null) {
+                tvUpdateSubTitle?.text = getString(R.string.update_status_checking)
+                tvUpdateStatus?.text = getString(R.string.update_status_idle_desc)
+            }
             UpdateManager.checkForUpdatesManually(this) { result ->
                 btnCheckUpdates.isEnabled = true
                 btnCheckUpdates.text = getString(R.string.check_for_updates)
                 tvLastChecked.text = updatePrefs.getFormattedLastCheckTime()
                 tvUpdateStatus?.isVisible = true
-                tvUpdateStatus?.text = result
-                Toast.makeText(this, result, Toast.LENGTH_LONG).show()
+                if (UpdateManager.available.value != null) {
+                    tvUpdateStatus?.text = result
+                } else if (result.startsWith("You're on the latest", ignoreCase = true)) {
+                    val colorSuccess = androidx.core.content.ContextCompat.getColor(
+                        this,
+                        R.color.banner_battery_text
+                    )
+                    val colorSuccessBg = androidx.core.content.ContextCompat.getColor(
+                        this,
+                        R.color.banner_battery_bg
+                    )
+                    applyUpdateHeroBadge(R.drawable.ic_update_check_circle, colorSuccess, colorSuccessBg)
+                    tvUpdateSubTitle?.text = getString(R.string.update_status_up_to_date_title)
+                    tvUpdateStatus?.text = getString(R.string.update_status_up_to_date_desc, BuildConfig.VERSION_NAME)
+                } else if (result.startsWith("No published releases", ignoreCase = true)) {
+                    renderIdleUpdateHero()
+                    tvUpdateStatus?.text = getString(R.string.update_status_no_releases)
+                } else {
+                    val colorError = androidx.core.content.ContextCompat.getColor(
+                        this,
+                        R.color.alarm_banner_text
+                    )
+                    val colorErrorBg = androidx.core.content.ContextCompat.getColor(
+                        this,
+                        R.color.alarm_banner_bg
+                    )
+                    applyUpdateHeroBadge(R.drawable.ic_error_outline, colorError, colorErrorBg)
+                    tvUpdateSubTitle?.text = getString(R.string.update_status_check_failed_title)
+                    tvUpdateStatus?.text = result.removePrefix("Could not check for updates: ")
+                }
             }
         }
     }
@@ -1927,31 +1989,81 @@ class MainActivity : AppCompatActivity() {
                     if (info == null) {
                         tvNavUpdatesSubtitle?.text = getString(R.string.settings_row_updates_desc)
                         btnViewAvailableUpdate?.isVisible = false
+                        updateSubProgressBar?.isVisible = false
                         return@collect
                     }
+
+                    val colorPrimary = MaterialColors.getColor(
+                        settingsUpdatesLayout,
+                        com.google.android.material.R.attr.colorPrimary
+                    )
+                    val colorPrimaryContainer = MaterialColors.getColor(
+                        settingsUpdatesLayout,
+                        com.google.android.material.R.attr.colorPrimaryContainer
+                    )
+                    val colorSuccess = androidx.core.content.ContextCompat.getColor(
+                        this@MainActivity,
+                        R.color.banner_battery_text
+                    )
+                    val colorSuccessBg = androidx.core.content.ContextCompat.getColor(
+                        this@MainActivity,
+                        R.color.banner_battery_bg
+                    )
+                    val colorError = androidx.core.content.ContextCompat.getColor(
+                        this@MainActivity,
+                        R.color.alarm_banner_text
+                    )
+                    val colorErrorBg = androidx.core.content.ContextCompat.getColor(
+                        this@MainActivity,
+                        R.color.alarm_banner_bg
+                    )
 
                     btnViewAvailableUpdate?.isVisible = true
                     when (state) {
                         is UpdateManager.DownloadState.Downloading -> {
+                            applyUpdateHeroBadge(R.drawable.ic_update_download, colorPrimary, colorPrimaryContainer)
+                            tvUpdateSubTitle?.text = getString(R.string.update_dialog_title_downloading)
+                            updateSubProgressBar?.isVisible = true
+                            btnViewAvailableUpdate?.setIconResource(R.drawable.ic_update_download)
                             val total = state.totalBytes
                             if (total != null && total > 0L) {
                                 val pct = (state.fraction * 100f).toInt().coerceIn(0, 100)
+                                updateSubProgressBar?.isIndeterminate = false
+                                updateSubProgressBar?.setProgressCompat(pct, true)
+                                tvUpdateStatus?.text = getString(R.string.update_subtitle_downloading, info.version, pct)
                                 tvNavUpdatesSubtitle?.text = getString(R.string.update_subtitle_downloading, info.version, pct)
                                 btnViewAvailableUpdate?.text = getString(R.string.update_button_view_download, pct)
                             } else {
+                                updateSubProgressBar?.isIndeterminate = true
+                                tvUpdateStatus?.text = getString(R.string.update_subtitle_downloading_indeterminate, info.version)
                                 tvNavUpdatesSubtitle?.text = getString(R.string.update_subtitle_downloading_indeterminate, info.version)
                                 btnViewAvailableUpdate?.text = getString(R.string.update_button_view_download_indeterminate)
                             }
                         }
                         is UpdateManager.DownloadState.Ready -> {
+                            applyUpdateHeroBadge(R.drawable.ic_update_check_circle, colorSuccess, colorSuccessBg)
+                            tvUpdateSubTitle?.text = getString(R.string.update_dialog_title_ready)
+                            tvUpdateStatus?.text = getString(R.string.update_dialog_body_ready, info.version)
+                            updateSubProgressBar?.isVisible = false
+                            btnViewAvailableUpdate?.setIconResource(R.drawable.ic_update_install)
                             tvNavUpdatesSubtitle?.text = getString(R.string.update_subtitle_ready, info.version)
                             btnViewAvailableUpdate?.text = getString(R.string.update_button_install_version, info.version)
                         }
                         is UpdateManager.DownloadState.Failed -> {
+                            applyUpdateHeroBadge(R.drawable.ic_error_outline, colorError, colorErrorBg)
+                            tvUpdateSubTitle?.text = getString(R.string.update_dialog_title_failed)
+                            tvUpdateStatus?.text = state.message
+                            updateSubProgressBar?.isVisible = false
+                            btnViewAvailableUpdate?.setIconResource(R.drawable.ic_update_refresh)
                             tvNavUpdatesSubtitle?.text = getString(R.string.update_subtitle_available, info.version)
                             btnViewAvailableUpdate?.text = getString(R.string.update_button_download_version, info.version)
                         }
                         is UpdateManager.DownloadState.Idle -> {
+                            applyUpdateHeroBadge(R.drawable.ic_update_download, colorPrimary, colorPrimaryContainer)
+                            tvUpdateSubTitle?.text = getString(R.string.update_subtitle_available, info.version)
+                            tvUpdateStatus?.text = getString(R.string.update_dialog_body_available)
+                            updateSubProgressBar?.isVisible = false
+                            btnViewAvailableUpdate?.setIconResource(R.drawable.ic_update_download)
                             tvNavUpdatesSubtitle?.text = getString(R.string.update_subtitle_available, info.version)
                             btnViewAvailableUpdate?.text = getString(R.string.update_button_download_version, info.version)
                         }
@@ -1964,6 +2076,20 @@ class MainActivity : AppCompatActivity() {
         val item = topAppBar.menu.findItem(R.id.action_update_available) ?: return
         val onHome = currentScreenView == homeLayout && activeSettingsSubScreen == null
         item.isVisible = onHome && UpdateManager.available.value != null
+        val isReady = UpdateManager.download.value is UpdateManager.DownloadState.Ready
+        item.setIcon(if (isReady) R.drawable.ic_update_check_circle else R.drawable.ic_update_download)
+        val iconColor = if (isReady) {
+            androidx.core.content.ContextCompat.getColor(this, R.color.banner_battery_text)
+        } else {
+            MaterialColors.getColor(topAppBar, com.google.android.material.R.attr.colorPrimary)
+        }
+        androidx.core.view.MenuItemCompat.setIconTintList(
+            item,
+            android.content.res.ColorStateList.valueOf(iconColor)
+        )
+        item.title = getString(
+            if (isReady) R.string.update_dialog_title_ready else R.string.update_dialog_title_available
+        )
     }
 
     private fun bindViewModel() {
