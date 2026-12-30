@@ -239,24 +239,35 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content">
 
-            <androidx.core.widget.NestedScrollView
+            <androidx.constraintlayout.widget.ConstraintLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:fadeScrollbars="false"
-                android:maxHeight="220dp"
-                android:overScrollMode="ifContentScrolls"
-                android:scrollbars="vertical">
+                android:layout_height="wrap_content">
 
-                <TextView
-                    android:id="@+id/tvUpdateDialogNotes"
-                    android:layout_width="match_parent"
+                <androidx.core.widget.NestedScrollView
+                    android:id="@+id/updateNotesScrollView"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:lineSpacingExtra="4dp"
-                    android:padding="@dimen/token_card_padding"
-                    android:textAppearance="?attr/textAppearanceBodyMedium"
-                    android:textColor="?attr/colorOnSurface"
-                    tools:text="• Removed Testing and Diagnostics from Settings\n• Redirected error actions directly to Reminder reliability" />
-            </androidx.core.widget.NestedScrollView>
+                    android:fadeScrollbars="false"
+                    android:overScrollMode="ifContentScrolls"
+                    android:scrollbars="vertical"
+                    app:layout_constrainedHeight="true"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintHeight_max="220dp"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent">
+
+                    <TextView
+                        android:id="@+id/tvUpdateDialogNotes"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:lineSpacingExtra="4dp"
+                        android:padding="@dimen/token_card_padding"
+                        android:textAppearance="?attr/textAppearanceBodyMedium"
+                        android:textColor="?attr/colorOnSurface"
+                        tools:text="• Removed Testing and Diagnostics from Settings\n• Redirected error actions directly to Reminder reliability" />
+                </androidx.core.widget.NestedScrollView>
+            </androidx.constraintlayout.widget.ConstraintLayout>
         </com.google.android.material.card.MaterialCardView>
     </LinearLayout>
 

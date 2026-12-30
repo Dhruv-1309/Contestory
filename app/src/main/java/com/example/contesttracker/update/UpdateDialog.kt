@@ -10,6 +10,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -68,6 +69,7 @@ object UpdateDialog {
         val errorContainer = view.findViewById<View>(R.id.updateErrorContainer)
         val tvError = view.findViewById<TextView>(R.id.tvUpdateDialogError)
         val notesContainer = view.findViewById<View>(R.id.updateNotesContainer)
+        val notesScrollView = view.findViewById<View>(R.id.updateNotesScrollView)
         val tvNotes = view.findViewById<TextView>(R.id.tvUpdateDialogNotes)
         val btnPrimary = view.findViewById<MaterialButton>(R.id.btnUpdatePrimary)
         val btnSecondary = view.findViewById<MaterialButton>(R.id.btnUpdateSecondary)
@@ -93,7 +95,15 @@ object UpdateDialog {
 
         if (!info.notes.isNullOrBlank()) {
             notesContainer.isVisible = true
-            val bulletIndentPx = (14f * activity.resources.displayMetrics.density).toInt()
+            val density = activity.resources.displayMetrics.density
+            val defaultMaxPx = (220f * density).toInt()
+            val minMaxPx = (96f * density).toInt()
+            val viewportCapPx = (activity.resources.displayMetrics.heightPixels * 0.28f).toInt()
+            (notesScrollView?.layoutParams as? ConstraintLayout.LayoutParams)?.let { lp ->
+                lp.matchConstraintMaxHeight = minOf(defaultMaxPx, maxOf(minMaxPx, viewportCapPx))
+                notesScrollView.layoutParams = lp
+            }
+            val bulletIndentPx = (14f * density).toInt()
             tvNotes.text = formatBulletsWithHangingIndent(info.notes, bulletIndentPx)
         } else {
             notesContainer.isVisible = false
