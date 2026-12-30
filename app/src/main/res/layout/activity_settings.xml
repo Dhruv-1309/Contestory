@@ -93,6 +93,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/token_space_4"
             android:layout_marginBottom="@dimen/token_space_8"
+            android:accessibilityHeading="true"
             android:text="@string/reminder_prefs_section_title"
             android:textAppearance="@style/TextAppearance.Contestory.SectionHeading"
             android:textColor="?attr/colorOnSurface" />
@@ -189,6 +190,7 @@
             android:layout_marginStart="@dimen/token_space_4"
             android:layout_marginTop="@dimen/token_section_gap"
             android:layout_marginBottom="@dimen/token_space_8"
+            android:accessibilityHeading="true"
             android:text="@string/coding_platforms_section_title"
             android:textAppearance="@style/TextAppearance.Contestory.SectionHeading"
             android:textColor="?attr/colorOnSurface" />
@@ -234,7 +236,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Codeforces"
+                            android:text="@string/platform_name_codeforces"
                             android:textAppearance="?attr/textAppearanceBodyMedium"
                             android:textColor="?attr/colorOnSurface" />
 
@@ -253,7 +255,7 @@
                         android:id="@+id/switchCodeforces"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:contentDescription="Codeforces"
+                        android:contentDescription="@string/platform_name_codeforces"
                         app:thumbTint="@color/selector_switch_thumb"
                         app:trackDecorationTint="@color/selector_switch_track_decoration"
                         app:trackTint="@color/selector_switch_track" />
@@ -296,7 +298,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="LeetCode"
+                            android:text="@string/platform_name_leetcode"
                             android:textAppearance="?attr/textAppearanceBodyMedium"
                             android:textColor="?attr/colorOnSurface" />
 
@@ -315,7 +317,7 @@
                         android:id="@+id/switchLeetCode"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:contentDescription="LeetCode"
+                        android:contentDescription="@string/platform_name_leetcode"
                         app:thumbTint="@color/selector_switch_thumb"
                         app:trackDecorationTint="@color/selector_switch_track_decoration"
                         app:trackTint="@color/selector_switch_track" />
@@ -358,7 +360,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="CodeChef"
+                            android:text="@string/platform_name_codechef"
                             android:textAppearance="?attr/textAppearanceBodyMedium"
                             android:textColor="?attr/colorOnSurface" />
 
@@ -377,7 +379,7 @@
                         android:id="@+id/switchCodeChef"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:contentDescription="CodeChef"
+                        android:contentDescription="@string/platform_name_codechef"
                         app:thumbTint="@color/selector_switch_thumb"
                         app:trackDecorationTint="@color/selector_switch_track_decoration"
                         app:trackTint="@color/selector_switch_track" />
@@ -420,7 +422,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="AtCoder"
+                            android:text="@string/platform_name_atcoder"
                             android:textAppearance="?attr/textAppearanceBodyMedium"
                             android:textColor="?attr/colorOnSurface" />
 
@@ -439,7 +441,7 @@
                         android:id="@+id/switchAtCoder"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:contentDescription="AtCoder"
+                        android:contentDescription="@string/platform_name_atcoder"
                         app:thumbTint="@color/selector_switch_thumb"
                         app:trackDecorationTint="@color/selector_switch_track_decoration"
                         app:trackTint="@color/selector_switch_track" />
@@ -457,6 +459,7 @@
             android:layout_marginStart="@dimen/token_space_4"
             android:layout_marginTop="@dimen/token_section_gap"
             android:layout_marginBottom="@dimen/token_space_8"
+            android:accessibilityHeading="true"
             android:text="@string/appearance_section_title"
             android:textAppearance="@style/TextAppearance.Contestory.SectionHeading"
             android:textColor="?attr/colorOnSurface" />
@@ -508,21 +511,21 @@
                         style="@style/Widget.Contestory.SegmentedButton"
                         android:layout_width="0dp"
                         android:layout_weight="1"
-                        android:text="System" />
+                        android:text="@string/theme_option_system" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnThemeLight"
                         style="@style/Widget.Contestory.SegmentedButton"
                         android:layout_width="0dp"
                         android:layout_weight="1"
-                        android:text="Light" />
+                        android:text="@string/theme_option_light" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnThemeDark"
                         style="@style/Widget.Contestory.SegmentedButton"
                         android:layout_width="0dp"
                         android:layout_weight="1"
-                        android:text="Dark" />
+                        android:text="@string/theme_option_dark" />
                 </com.google.android.material.button.MaterialButtonToggleGroup>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
@@ -536,6 +539,7 @@
             android:layout_marginStart="@dimen/token_space_4"
             android:layout_marginTop="@dimen/token_section_gap"
             android:layout_marginBottom="@dimen/token_space_8"
+            android:accessibilityHeading="true"
             android:text="@string/application_section_title"
             android:textAppearance="@style/TextAppearance.Contestory.SectionHeading"
             android:textColor="?attr/colorOnSurface" />

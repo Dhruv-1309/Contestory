@@ -47,6 +47,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/token_space_8"
+                android:ellipsize="end"
+                android:maxLines="1"
                 android:textAppearance="?attr/textAppearanceLabelMedium"
                 android:textColor="?attr/colorOnSurfaceVariant"
                 tools:text="Codeforces" />
@@ -56,7 +58,9 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/token_space_4"
+                android:ellipsize="end"
                 android:fontFeatureSettings="tnum"
+                android:maxLines="1"
                 android:textAppearance="?attr/textAppearanceLabelMedium"
                 android:textColor="?attr/colorOnSurfaceVariant"
                 tools:text="· 8:00 PM" />
@@ -145,7 +149,7 @@
                 android:layout_width="@dimen/token_min_touch_target"
                 android:layout_height="@dimen/token_min_touch_target"
                 android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="@string/desc_expand_reminder"
+                android:importantForAccessibility="no"
                 android:padding="@dimen/token_space_12"
                 android:scaleType="centerInside"
                 android:src="@drawable/ic_chevron_down"

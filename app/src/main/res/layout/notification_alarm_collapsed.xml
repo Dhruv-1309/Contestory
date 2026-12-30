@@ -46,6 +46,6 @@
         android:text="@string/stop_alarm_short"
         android:textAllCaps="true"
         android:textColor="@color/alarm_stop_text"
-        android:textSize="12.5sp"
+        android:textSize="12sp"
         android:textStyle="bold" />
 </LinearLayout>

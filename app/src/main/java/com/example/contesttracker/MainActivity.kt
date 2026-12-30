@@ -1601,7 +1601,8 @@ class MainActivity : AppCompatActivity() {
         settingsLayout.findViewById<View>(R.id.rowNavAbout)?.setOnClickListener {
             openSettingsSubScreen(settingsAboutLayout)
         }
-        settingsAboutLayout.findViewById<TextView>(R.id.tvAboutVersion)?.text = "v${BuildConfig.VERSION_NAME}"
+        settingsAboutLayout.findViewById<TextView>(R.id.tvAboutVersion)?.text =
+            getString(R.string.update_version_label, BuildConfig.VERSION_NAME)
         settingsLayout.findViewById<TextView>(R.id.tvNavUpdatesSubtitle)?.text = getString(R.string.settings_row_updates_desc)
 
         setupNotificationReliabilityUI()
@@ -1648,7 +1649,9 @@ class MainActivity : AppCompatActivity() {
             row.isClickable = masterEnabled
             row.isFocusable = masterEnabled
             (row.getChildAt(0) as? ImageView)?.alpha = if (masterEnabled) 1f else 0.5f
-            val titleView = (row.getChildAt(1) as? android.view.ViewGroup)?.getChildAt(0) as? TextView
+            val textColumn = row.getChildAt(1) as? android.view.ViewGroup
+            val titleView = textColumn?.getChildAt(0) as? TextView
+            val descView = textColumn?.getChildAt(1) as? TextView
             titleView?.setTextColor(
                 MaterialColors.getColor(
                     titleView,
@@ -1659,6 +1662,7 @@ class MainActivity : AppCompatActivity() {
                     }
                 )
             )
+            descView?.alpha = if (masterEnabled) 1f else 0.65f
             settingsLayout.findViewById<View>(switchId)?.isEnabled = masterEnabled
         }
     }

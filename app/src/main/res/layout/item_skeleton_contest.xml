@@ -8,8 +8,7 @@
     app:cardBackgroundColor="?attr/colorSurfaceContainerLow"
     app:cardCornerRadius="@dimen/token_card_compact_corner_radius"
     app:cardElevation="0dp"
-    app:strokeColor="?attr/colorOutlineVariant"
-    app:strokeWidth="@dimen/token_border_hairline_width">
+    app:strokeWidth="0dp">
 
     <LinearLayout
         android:layout_width="match_parent"

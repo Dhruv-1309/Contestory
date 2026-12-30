@@ -3,16 +3,17 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:gravity="center"
-    android:paddingHorizontal="16dp"
-    android:paddingTop="4dp"
-    android:paddingBottom="8dp">
+    android:paddingHorizontal="@dimen/token_screen_gutter"
+    android:paddingTop="@dimen/token_space_4"
+    android:paddingBottom="@dimen/token_space_8">
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnViewFullSchedule"
         style="@style/Widget.Material3.Button.TextButton"
         android:layout_width="wrap_content"
-        android:layout_height="48dp"
-        android:paddingHorizontal="16dp"
+        android:layout_height="wrap_content"
+        android:minHeight="@dimen/token_min_touch_target"
+        android:paddingHorizontal="@dimen/token_space_16"
         android:text="@string/view_full_schedule"
         android:textAllCaps="false"
         android:textAppearance="?attr/textAppearanceLabelLarge"

@@ -176,9 +176,6 @@ class ReminderAdapter(
             val isExpanded = contest.id in expandedIds
             expandedBody.isVisible = isExpanded
             chevron.rotation = if (isExpanded) 180f else 0f
-            chevron.contentDescription = context.getString(
-                if (isExpanded) R.string.desc_collapse_reminder else R.string.desc_expand_reminder
-            )
             ViewCompat.setStateDescription(
                 itemView,
                 context.getString(if (isExpanded) R.string.state_expanded else R.string.state_collapsed)
@@ -209,9 +206,6 @@ class ReminderAdapter(
                 } else {
                     chevron.animate().rotation(targetRotation).setDuration(150L).start()
                 }
-                chevron.contentDescription = context.getString(
-                    if (nowExpanded) R.string.desc_collapse_reminder else R.string.desc_expand_reminder
-                )
                 ViewCompat.setStateDescription(
                     itemView,
                     context.getString(if (nowExpanded) R.string.state_expanded else R.string.state_collapsed)
@@ -222,7 +216,7 @@ class ReminderAdapter(
                 actionLink.contentDescription = when (item.effectiveState) {
                     is EffectiveReminderState.DisabledInSettings ->
                         context.getString(R.string.reminder_action_open_settings_for, contest.name)
-                    else -> "${actionLink.text} for ${contest.name}"
+                    else -> context.getString(R.string.reminder_action_for_format, actionLink.text, contest.name)
                 }
             }
             detailsLink.setOnClickListener { onContestClick(contest) }
@@ -236,7 +230,7 @@ class ReminderAdapter(
         private const val VIEW_TYPE_ENTRY = 1
         private const val HEADER_ID_BIT = 1L shl 62
 
-        val LEAD_TIMES = listOf(60 to "1 hour", 15 to "15 min", 5 to "5 min")
+        val LEAD_TIMES = listOf(60 to "1 hour", 15 to "15 min", 5 to "5 min", 0 to "At start")
 
         fun calculateDiff(
             oldList: List<ListItem>,

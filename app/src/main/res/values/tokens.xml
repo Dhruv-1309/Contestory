@@ -144,6 +144,7 @@
     <dimen name="token_card_corner_radius">12dp</dimen>
     <dimen name="token_card_compact_corner_radius">12dp</dimen>
     <dimen name="token_control_corner_radius">12dp</dimen>
+    <dimen name="token_sheet_corner_radius">28dp</dimen>
 
     <dimen name="token_icon_size">24dp</dimen>
     <dimen name="token_min_touch_target">48dp</dimen>

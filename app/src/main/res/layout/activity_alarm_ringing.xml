@@ -1,13 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/alarmRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="?attr/colorSurface"
-    android:paddingHorizontal="16dp"
-    android:paddingVertical="24dp">
+    android:clipToPadding="false"
+    android:fillViewport="true"
+    android:paddingHorizontal="@dimen/token_screen_gutter"
+    android:paddingVertical="@dimen/token_space_24">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
 
     <LinearLayout
         android:id="@+id/alarmHeaderGroup"
@@ -72,7 +78,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="18dp"
             android:fontFeatureSettings="tnum"
-            android:textAppearance="@style/TextAppearance.Contestory.TabularNumeric"
+            android:textAppearance="@style/TextAppearance.Contestory.PrimaryMetric"
             android:textColor="?attr/colorPrimary"
             android:textSize="28sp"
             tools:text="Starts in 04:52" />
@@ -101,27 +107,30 @@
             android:id="@+id/btnAlarmOpenContest"
             style="@style/Widget.Material3.Button.OutlinedButton"
             android:layout_width="match_parent"
-            android:layout_height="52dp"
-            android:layout_marginBottom="12dp"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/token_space_12"
+            android:minHeight="52dp"
             android:text="@string/detail_open_contest"
             android:textAllCaps="false"
             android:textAppearance="?attr/textAppearanceLabelLarge"
             android:visibility="gone"
-            app:cornerRadius="14dp"
+            app:cornerRadius="@dimen/token_control_corner_radius"
             tools:visibility="visible" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnAlarmStop"
             style="@style/Widget.Material3.Button"
             android:layout_width="match_parent"
-            android:layout_height="64dp"
+            android:layout_height="wrap_content"
             android:letterSpacing="0.06"
+            android:minHeight="64dp"
             android:text="@string/stop_alarm"
             android:textAllCaps="true"
             android:textAppearance="?attr/textAppearanceTitleMedium"
             android:textColor="@color/alarm_stop_text"
             app:backgroundTint="@color/alarm_stop_bg"
-            app:cornerRadius="14dp" />
+            app:cornerRadius="@dimen/token_control_corner_radius" />
     </LinearLayout>
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</androidx.core.widget.NestedScrollView>
