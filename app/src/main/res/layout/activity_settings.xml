@@ -27,8 +27,11 @@
             style="@style/Widget.Contestory.Card.Elevated"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/token_section_gap"
             android:clickable="true"
-            android:focusable="true">
+            android:focusable="true"
+            android:visibility="gone"
+            tools:visibility="visible">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -59,7 +62,7 @@
                         android:id="@+id/tvReliabilitySummaryTitle"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/settings_reliability_ok_title"
+                        android:text="@string/settings_reliability_unknown_title"
                         android:textAppearance="@style/TextAppearance.Contestory.ContestTitle"
                         android:textColor="?attr/colorOnSurface" />
 
@@ -68,7 +71,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="@string/settings_reliability_ok_desc"
+                        android:text="@string/settings_reliability_unknown_desc"
                         android:textAppearance="?attr/textAppearanceBodySmall"
                         android:textColor="?attr/colorOnSurfaceVariant" />
                 </LinearLayout>
@@ -89,7 +92,6 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/token_space_4"
-            android:layout_marginTop="@dimen/token_section_gap"
             android:layout_marginBottom="@dimen/token_space_8"
             android:text="@string/reminder_prefs_section_title"
             android:textAppearance="@style/TextAppearance.Contestory.SectionHeading"

@@ -1730,34 +1730,29 @@ class MainActivity : AppCompatActivity() {
         val requiredStatuses = if (exactRequired) listOf(notifStatus, exactStatus) else listOf(notifStatus)
         val missingRequiredCount = requiredStatuses.count { it == false }
         val hasUnknownRequired = requiredStatuses.any { it == null }
-        val allRequiredGood = missingRequiredCount == 0 && !hasUnknownRequired
+        val showReliabilitySummary = missingRequiredCount > 0 || hasUnknownRequired
         val batteryAdviceNeeded = batteryStatus == false
 
-        // Update Settings root summary card (optional battery advice is never a required permission failure)
-        ivReliabilitySummaryIcon?.let { icon ->
-            icon.setImageResource(
-                if (allRequiredGood) R.drawable.ic_shield_check else R.drawable.ic_warning_outline
-            )
-            androidx.core.widget.ImageViewCompat.setImageTintList(
-                icon,
-                android.content.res.ColorStateList.valueOf(
-                    ContextCompat.getColor(
-                        this,
-                        if (allRequiredGood) R.color.banner_battery_text else R.color.banner_warning_text
+        // Show Settings root summary card only when a required permission is missing or unknown
+        settingsLayout.findViewById<View>(R.id.cardReliabilitySummary)?.isVisible = showReliabilitySummary
+        if (showReliabilitySummary) {
+            ivReliabilitySummaryIcon?.let { icon ->
+                icon.setImageResource(R.drawable.ic_warning_outline)
+                androidx.core.widget.ImageViewCompat.setImageTintList(
+                    icon,
+                    android.content.res.ColorStateList.valueOf(
+                        ContextCompat.getColor(this, R.color.banner_warning_text)
                     )
                 )
-            )
-        }
-        tvReliabilitySummaryTitle?.text = when {
-            missingRequiredCount > 0 -> getString(R.string.settings_reliability_warn_title, missingRequiredCount)
-            hasUnknownRequired -> getString(R.string.settings_reliability_unknown_title)
-            else -> getString(R.string.settings_reliability_ok_title)
-        }
-        tvReliabilitySummaryDesc?.text = when {
-            missingRequiredCount > 0 -> getString(R.string.settings_reliability_warn_desc)
-            hasUnknownRequired -> getString(R.string.settings_reliability_unknown_desc)
-            batteryAdviceNeeded -> getString(R.string.settings_reliability_ready_battery_advice)
-            else -> getString(R.string.settings_reliability_ok_desc)
+            }
+            tvReliabilitySummaryTitle?.text = when {
+                missingRequiredCount > 0 -> getString(R.string.settings_reliability_warn_title, missingRequiredCount)
+                else -> getString(R.string.settings_reliability_unknown_title)
+            }
+            tvReliabilitySummaryDesc?.text = when {
+                missingRequiredCount > 0 -> getString(R.string.settings_reliability_warn_desc)
+                else -> getString(R.string.settings_reliability_unknown_desc)
+            }
         }
 
         (reliabilityWarningBanner as? TextView)?.let { banner ->
