@@ -1595,6 +1595,9 @@ class MainActivity : AppCompatActivity() {
         settingsLayout.findViewById<View>(R.id.rowNavUpdates)?.setOnClickListener {
             openSettingsSubScreen(settingsUpdatesLayout)
         }
+        settingsLayout.findViewById<View>(R.id.rowNavFeedback)?.setOnClickListener {
+            openTelegramCommunity()
+        }
         settingsLayout.findViewById<View>(R.id.rowNavAbout)?.setOnClickListener {
             openSettingsSubScreen(settingsAboutLayout)
         }
@@ -3305,6 +3308,15 @@ class MainActivity : AppCompatActivity() {
             startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(validated)))
         }.onFailure {
             showReminderSnackbar(getString(R.string.error_browser))
+        }
+    }
+
+    private fun openTelegramCommunity() {
+        val url = getString(R.string.telegram_community_url)
+        runCatching {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+        }.onFailure {
+            showReminderSnackbar(getString(R.string.error_open_telegram))
         }
     }
 

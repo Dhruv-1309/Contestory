@@ -282,6 +282,10 @@
     <string name="settings_master_off_note">Paused while Receive contest reminders is off</string>
     <string name="settings_row_reliability_desc">Manage reminder permissions</string>
     <string name="settings_row_updates_desc">Check for updates</string>
+    <string name="settings_row_feedback_title">Feedback &amp; community</string>
+    <string name="settings_row_feedback_desc">Suggest features or report bugs on Telegram</string>
+    <string name="telegram_community_url" translatable="false">https://t.me/+-gu7BijkzyhjNGU1</string>
+    <string name="error_open_telegram">Could not open Telegram or browser</string>
     <string name="settings_row_diagnostics_desc">View notification diagnostics</string>
     <string name="settings_row_about_desc">Version and developer information</string>
     <string name="updates_advanced_label">Advanced options</string>
