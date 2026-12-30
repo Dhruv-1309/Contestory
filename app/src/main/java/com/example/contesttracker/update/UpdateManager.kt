@@ -20,6 +20,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okhttp3.Call
@@ -28,6 +29,9 @@ import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
 import java.util.Locale
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
+import kotlin.coroutines.coroutineContext
 
 /**
  * In-app updater modeled after BitChord's `AppUpdateChecker`:
@@ -72,21 +76,35 @@ object UpdateManager {
             val bytesRead: Long,
             val totalBytes: Long?
         ) : DownloadState
-        data class Ready(val file: File) : DownloadState
+        data class Ready(val version: String, val file: File) : DownloadState
         data class Failed(val message: String) : DownloadState
     }
 
+    sealed interface CheckResult {
+        data class UpdateAvailable(val info: UpdateInfo) : CheckResult
+        data class UpToDate(val currentVersion: String) : CheckResult
+        data object NoReleases : CheckResult
+        data class Failed(val message: String) : CheckResult
+    }
+
+    private const val MAX_SIDECAR_BYTES = 4_096L
+    private val CONTENT_RANGE_START_REGEX =
+        Regex("""^bytes\s+(\d+)-\d+/(?:\d+|\*)$""", RegexOption.IGNORE_CASE)
+    private val CONTENT_RANGE_TOTAL_REGEX =
+        Regex("""^bytes\s+\*/(\d+)$""", RegexOption.IGNORE_CASE)
+
     /** App-scoped coroutine scope so downloads survive dialog dismissal and Activity recreation. */
     private val updateScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val downloadLock = Any()
+    private val downloadGeneration = AtomicInteger(0)
+    private val manualCheckInFlight = AtomicBoolean(false)
+
+    @Volatile
     private var downloadJob: Job? = null
 
     /** In-flight HTTP request so Cancel stops a stalled transfer immediately. */
     @Volatile
     private var activeCall: Call? = null
-
-    /** Set from UI when the user cancels; polled between network reads. */
-    @Volatile
-    private var downloadCancelled = false
 
     /** Ensures auto-check pops up the dialog at most once per app launch for a given tag. */
     private val autoShownTags = mutableSetOf<String>()
@@ -117,11 +135,28 @@ object UpdateManager {
     }
 
     internal fun clearCache(context: Context) {
-        if (downloadJob?.isActive == true || _download.value is DownloadState.Ready) return
+        val current = _download.value
+        if (downloadJob?.isActive == true) return
+        if (current is DownloadState.Ready && current.file.exists()) return
         val dir = File(context.cacheDir, UpdateConfig.CACHE_SUBDIR)
         dir.listFiles()?.forEach { file ->
             if (!file.name.endsWith(UpdateConfig.PARTIAL_SUFFIX)) {
                 file.delete()
+            }
+        }
+    }
+
+    private fun syncAvailableInfo(info: UpdateInfo) {
+        val previous = _available.value
+        _available.value = info
+        if (previous != null && previous.tagName != info.tagName) {
+            val state = _download.value
+            if (state is DownloadState.Ready && state.version != info.version) {
+                _download.value = DownloadState.Idle
+            } else if (state is DownloadState.Downloading) {
+                cancelDownload()
+            } else if (state is DownloadState.Failed) {
+                _download.value = DownloadState.Idle
             }
         }
     }
@@ -153,7 +188,7 @@ object UpdateManager {
                     return@launch
                 }
 
-                _available.value = info
+                syncAvailableInfo(info)
 
                 val shouldAutoShow = synchronized(autoShownTags) {
                     autoShownTags.add(info.tagName)
@@ -175,9 +210,11 @@ object UpdateManager {
 
     /**
      * Force-checks `/releases/latest` for the user (from Settings → App updates).
-     * Reports a short human-readable status message on the main thread.
+     * Reports a typed [CheckResult] on the main thread if [activity] is still alive.
      */
-    fun checkForUpdatesManually(activity: Activity, onResult: (String) -> Unit) {
+    fun checkForUpdatesManually(activity: Activity, onResult: (CheckResult) -> Unit) {
+        if (!manualCheckInFlight.compareAndSet(false, true)) return
+
         val appContext = activity.applicationContext
         val prefs = UpdatePreferences(appContext)
         val currentVersion = getCurrentVersion(appContext)
@@ -187,33 +224,37 @@ object UpdateManager {
                 val info = fetchLatestUpdateInfo()
                 prefs.markChecked()
 
-                if (info == null) {
-                    withContext(Dispatchers.Main) {
-                        onResult("No published releases found.")
+                val result = when {
+                    info == null -> CheckResult.NoReleases
+                    VersionComparator.isNewerVersion(currentVersion, info.tagName) -> {
+                        syncAvailableInfo(info)
+                        CheckResult.UpdateAvailable(info)
                     }
-                    return@launch
-                }
-
-                val isNewer = VersionComparator.isNewerVersion(currentVersion, info.tagName)
-                withContext(Dispatchers.Main) {
-                    if (isNewer) {
-                        _available.value = info
-                        if (!activity.isFinishing && !activity.isDestroyed) {
-                            UpdateDialog.show(activity, info)
-                        }
-                        onResult("Update available: v${info.version}")
-                    } else {
+                    else -> {
                         _available.value = null
                         if (_download.value !is DownloadState.Downloading) {
                             _download.value = DownloadState.Idle
                         }
-                        onResult("You're on the latest version (v$currentVersion)")
+                        CheckResult.UpToDate(currentVersion)
+                    }
+                }
+
+                withContext(Dispatchers.Main) {
+                    if (!activity.isFinishing && !activity.isDestroyed) {
+                        if (result is CheckResult.UpdateAvailable) {
+                            UpdateDialog.show(activity, result.info)
+                        }
+                        onResult(result)
                     }
                 }
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
-                    onResult("Could not check for updates: ${e.message ?: "Network error"}")
+                    if (!activity.isFinishing && !activity.isDestroyed) {
+                        onResult(CheckResult.Failed(e.message ?: "Network error"))
+                    }
                 }
+            } finally {
+                manualCheckInFlight.set(false)
             }
         }
     }
@@ -313,12 +354,24 @@ object UpdateManager {
             val req = Request.Builder().url(sidecar.downloadUrl).build()
             GitHubUpdateService.okHttpClient.newCall(req).execute().use { response ->
                 if (!response.isSuccessful) return@use null
-                response.body?.string()
-                    ?.trim()
-                    ?.split(Regex("\\s+"))
-                    ?.firstOrNull()
-                    ?.lowercase(Locale.ROOT)
-                    ?.takeIf(::isValidSha256)
+                val body = response.body ?: return@use null
+                val len = body.contentLength()
+                if (len > MAX_SIDECAR_BYTES) return@use null
+                body.byteStream().use { input ->
+                    val buffer = ByteArray(MAX_SIDECAR_BYTES.toInt())
+                    var total = 0
+                    while (total < buffer.size) {
+                        val read = input.read(buffer, total, buffer.size - total)
+                        if (read == -1) break
+                        total += read
+                    }
+                    String(buffer, 0, total, Charsets.UTF_8)
+                        .trim()
+                        .split(Regex("\\s+"))
+                        .firstOrNull()
+                        ?.lowercase(Locale.ROOT)
+                        ?.takeIf(::isValidSha256)
+                }
             }
         }.getOrNull()
     }
@@ -332,24 +385,36 @@ object UpdateManager {
 
     /** Starts streaming the available update APK on the app-scoped coroutine scope. */
     fun startDownload(context: Context) {
-        if (downloadJob?.isActive == true) return
         val appContext = context.applicationContext
-        val previous = downloadJob
-        downloadJob = updateScope.launch {
-            previous?.join()
-            downloadApk(appContext)
+        val info = _available.value ?: return
+        synchronized(downloadLock) {
+            if (downloadJob?.isActive == true && _download.value is DownloadState.Downloading) return
+            val token = downloadGeneration.incrementAndGet()
+            val previous = downloadJob
+            downloadJob = updateScope.launch {
+                previous?.join()
+                if (downloadGeneration.get() != token) return@launch
+                downloadApk(appContext, info, token)
+            }
         }
     }
 
-    internal suspend fun downloadApk(context: Context) = withContext(Dispatchers.IO) {
-        val info = _available.value ?: return@withContext
+    internal suspend fun downloadApk(
+        context: Context,
+        info: UpdateInfo,
+        token: Int
+    ) = withContext(Dispatchers.IO) {
+        val isStale: () -> Boolean = {
+            downloadGeneration.get() != token || !coroutineContext.isActive
+        }
         val url = info.apkUrl
         if (url.isNullOrBlank()) {
-            _download.value = DownloadState.Failed("This release has no APK asset.")
+            if (!isStale()) {
+                _download.value = DownloadState.Failed("This release has no APK asset.")
+            }
             return@withContext
         }
 
-        downloadCancelled = false
         val dir = File(context.cacheDir, UpdateConfig.CACHE_SUBDIR).apply { mkdirs() }
         val target = File(dir, "contestory-${info.version}.apk")
         val partial = File(dir, target.name + UpdateConfig.PARTIAL_SUFFIX)
@@ -359,6 +424,7 @@ object UpdateManager {
             if (file != partial) file.delete()
         }
 
+        if (isStale()) return@withContext
         _download.value = DownloadState.Downloading(
             fraction = if (info.apkSize != null && info.apkSize > 0L) {
                 (partial.length().toFloat() / info.apkSize).coerceIn(0f, 1f)
@@ -370,12 +436,16 @@ object UpdateManager {
         var attempt = 0
         while (true) {
             try {
-                if (!transfer(url, partial, info.apkSize)) {
-                    _download.value = DownloadState.Idle
+                val completed = transfer(url, partial, info.apkSize, isStale)
+                if (!completed || isStale()) {
+                    if (downloadGeneration.get() == token) {
+                        _download.value = DownloadState.Idle
+                    }
                     return@withContext
                 }
 
                 val failure = verifyDownload(context, info.apkSize, info.apkSha256, partial)
+                if (isStale()) return@withContext
                 if (failure != null) {
                     partial.delete()
                     _download.value = DownloadState.Failed(failure)
@@ -387,14 +457,20 @@ object UpdateManager {
                     throw IOException("Couldn't save the downloaded update.")
                 }
 
-                _download.value = DownloadState.Ready(target)
+                if (downloadGeneration.get() == token) {
+                    _download.value = DownloadState.Ready(info.version, target)
+                }
                 return@withContext
             } catch (e: CancellationException) {
-                _download.value = DownloadState.Idle
+                if (downloadGeneration.get() == token) {
+                    _download.value = DownloadState.Idle
+                }
                 throw e
             } catch (e: IOException) {
-                if (downloadCancelled) {
-                    _download.value = DownloadState.Idle
+                if (isStale()) {
+                    if (downloadGeneration.get() == token) {
+                        _download.value = DownloadState.Idle
+                    }
                     return@withContext
                 }
                 if (++attempt > UpdateConfig.MAX_RETRIES) {
@@ -403,10 +479,8 @@ object UpdateManager {
                 }
                 delay(UpdateConfig.RETRY_BASE_DELAY_MS shl (attempt - 1))
             } catch (e: Exception) {
-                _download.value = if (downloadCancelled) {
-                    DownloadState.Idle
-                } else {
-                    DownloadState.Failed(e.message ?: "Download failed.")
+                if (downloadGeneration.get() == token) {
+                    _download.value = DownloadState.Failed(e.message ?: "Download failed.")
                 }
                 return@withContext
             }
@@ -416,7 +490,18 @@ object UpdateManager {
     private fun isTransientHttpCode(code: Int): Boolean =
         code == 408 || code == 425 || code == 429 || code >= 500
 
-    internal fun transfer(url: String, partial: File, expectedTotalSize: Long?): Boolean {
+    internal fun parseContentRangeStart(header: String?): Long? =
+        header?.trim()?.let { CONTENT_RANGE_START_REGEX.matchEntire(it)?.groupValues?.get(1)?.toLongOrNull() }
+
+    internal fun parseContentRangeTotal(header: String?): Long? =
+        header?.trim()?.let { CONTENT_RANGE_TOTAL_REGEX.matchEntire(it)?.groupValues?.get(1)?.toLongOrNull() }
+
+    internal fun transfer(
+        url: String,
+        partial: File,
+        expectedTotalSize: Long?,
+        isCancelled: () -> Boolean
+    ): Boolean {
         val have = partial.length()
         val request = Request.Builder()
             .url(url)
@@ -429,12 +514,10 @@ object UpdateManager {
         val call = GitHubUpdateService.okHttpClient.newCall(request)
         activeCall = call
         try {
-            if (downloadCancelled) return false
+            if (isCancelled()) return false
             call.execute().use { response ->
                 if (response.code == 416) {
-                    val serverSize = response.header("Content-Range")
-                        ?.substringAfter("/")
-                        ?.toLongOrNull()
+                    val serverSize = parseContentRangeTotal(response.header("Content-Range"))
                     if (serverSize != null && serverSize == have) return true
                     partial.delete()
                     throw IOException("Download restarted.")
@@ -450,10 +533,7 @@ object UpdateManager {
                 val body = response.body ?: throw IOException("Empty download response.")
                 val resumed = response.code == 206 && have > 0L
                 if (resumed) {
-                    val rangeStart = response.header("Content-Range")
-                        ?.removePrefix("bytes ")
-                        ?.substringBefore("-")
-                        ?.toLongOrNull()
+                    val rangeStart = parseContentRangeStart(response.header("Content-Range"))
                     if (rangeStart != have) {
                         partial.delete()
                         throw IOException("Server resumed from an unexpected offset.")
@@ -470,7 +550,7 @@ object UpdateManager {
                     FileOutputStream(partial, resumed).use { output ->
                         val buffer = ByteArray(64 * 1024)
                         while (true) {
-                            if (downloadCancelled) return false
+                            if (isCancelled()) return false
                             val read = input.read(buffer)
                             if (read == -1) break
                             output.write(buffer, 0, read)
@@ -482,11 +562,13 @@ object UpdateManager {
                                 val fraction = if (total != null && total > 0L) {
                                     (written.toFloat() / total).coerceIn(0f, 1f)
                                 } else 0f
-                                _download.value = DownloadState.Downloading(
-                                    fraction = fraction,
-                                    bytesRead = written,
-                                    totalBytes = total
-                                )
+                                if (!isCancelled()) {
+                                    _download.value = DownloadState.Downloading(
+                                        fraction = fraction,
+                                        bytesRead = written,
+                                        totalBytes = total
+                                    )
+                                }
                             }
                         }
                     }
@@ -497,17 +579,23 @@ object UpdateManager {
                 }
             }
         } finally {
-            activeCall = null
+            if (activeCall === call) {
+                activeCall = null
+            }
         }
         return true
     }
 
     /** Stops the in-flight download immediately while leaving `.part` on disk for resume. */
     fun cancelDownload() {
-        downloadCancelled = true
-        activeCall?.cancel()
-        downloadJob?.cancel()
-        _download.value = DownloadState.Idle
+        synchronized(downloadLock) {
+            downloadGeneration.incrementAndGet()
+            activeCall?.cancel()
+            activeCall = null
+            downloadJob?.cancel()
+            downloadJob = null
+            _download.value = DownloadState.Idle
+        }
     }
 
     /** Resets failure state back to Idle so the user can retry cleanly. */
@@ -588,26 +676,14 @@ object UpdateManager {
                 "${activity.packageName}.fileprovider",
                 file
             )
-            val installIntent = Intent(Intent.ACTION_INSTALL_PACKAGE).apply {
+            val viewIntent = Intent(Intent.ACTION_VIEW).apply {
                 setDataAndType(uri, "application/vnd.android.package-archive")
-                putExtra(Intent.EXTRA_NOT_UNKNOWN_SOURCE, true)
-                putExtra(Intent.EXTRA_RETURN_RESULT, true)
                 addFlags(
                     Intent.FLAG_GRANT_READ_URI_PERMISSION or
                         Intent.FLAG_ACTIVITY_NEW_TASK
                 )
             }
-            val started = runCatching { activity.startActivity(installIntent) }.isSuccess
-            if (!started) {
-                val viewIntent = Intent(Intent.ACTION_VIEW).apply {
-                    setDataAndType(uri, "application/vnd.android.package-archive")
-                    addFlags(
-                        Intent.FLAG_GRANT_READ_URI_PERMISSION or
-                            Intent.FLAG_ACTIVITY_NEW_TASK
-                    )
-                }
-                activity.startActivity(viewIntent)
-            }
+            activity.startActivity(viewIntent)
         } catch (e: Exception) {
             Toast.makeText(
                 activity,

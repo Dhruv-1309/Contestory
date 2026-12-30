@@ -10,7 +10,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
-import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -43,14 +42,18 @@ import java.lang.ref.WeakReference
 object UpdateDialog {
 
     private var activeDialogRef: WeakReference<BottomSheetDialog>? = null
+    private var activeDialogTag: String? = null
     private var observerJob: Job? = null
 
     fun show(activity: Activity, info: UpdateManager.UpdateInfo) {
         if (activity.isFinishing || activity.isDestroyed) return
 
-        // Avoid stacking duplicate sheets if already open.
+        // Avoid stacking duplicate sheets for the same release; replace if a newer tag arrived.
         val existing = activeDialogRef?.get()
-        if (existing != null && existing.isShowing) return
+        if (existing != null && existing.isShowing) {
+            if (activeDialogTag == info.tagName) return
+            existing.dismiss()
+        }
 
         val view = LayoutInflater.from(activity).inflate(R.layout.dialog_update_available, null)
         val root = view.findViewById<View>(R.id.updateSheetRoot)
@@ -69,7 +72,6 @@ object UpdateDialog {
         val errorContainer = view.findViewById<View>(R.id.updateErrorContainer)
         val tvError = view.findViewById<TextView>(R.id.tvUpdateDialogError)
         val notesContainer = view.findViewById<View>(R.id.updateNotesContainer)
-        val notesScrollView = view.findViewById<View>(R.id.updateNotesScrollView)
         val tvNotes = view.findViewById<TextView>(R.id.tvUpdateDialogNotes)
         val btnPrimary = view.findViewById<MaterialButton>(R.id.btnUpdatePrimary)
         val btnSecondary = view.findViewById<MaterialButton>(R.id.btnUpdateSecondary)
@@ -96,13 +98,6 @@ object UpdateDialog {
         if (!info.notes.isNullOrBlank()) {
             notesContainer.isVisible = true
             val density = activity.resources.displayMetrics.density
-            val defaultMaxPx = (220f * density).toInt()
-            val minMaxPx = (96f * density).toInt()
-            val viewportCapPx = (activity.resources.displayMetrics.heightPixels * 0.28f).toInt()
-            (notesScrollView?.layoutParams as? ConstraintLayout.LayoutParams)?.let { lp ->
-                lp.matchConstraintMaxHeight = minOf(defaultMaxPx, maxOf(minMaxPx, viewportCapPx))
-                notesScrollView.layoutParams = lp
-            }
             val bulletIndentPx = (14f * density).toInt()
             tvNotes.text = formatBulletsWithHangingIndent(info.notes, bulletIndentPx)
         } else {
@@ -212,6 +207,10 @@ object UpdateDialog {
                 }
 
                 is UpdateManager.DownloadState.Ready -> {
+                    if (state.version != info.version || !state.file.exists()) {
+                        UpdateManager.resetDownload()
+                        return
+                    }
                     applyBadge(R.drawable.ic_update_check_circle, colorSuccess, colorSuccessBg)
                     tvTitle.text = activity.getString(R.string.update_dialog_title_ready)
                     tvSubtitle.text = activity.getString(R.string.update_dialog_body_ready, info.version)
@@ -271,10 +270,12 @@ object UpdateDialog {
             observerJob = null
             if (activeDialogRef?.get() === dialog) {
                 activeDialogRef = null
+                activeDialogTag = null
             }
         }
 
         activeDialogRef = WeakReference(dialog)
+        activeDialogTag = info.tagName
         dialog.show()
     }
 

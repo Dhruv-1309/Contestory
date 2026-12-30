@@ -1,261 +1,265 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/updateSheetRoot"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="@drawable/bg_bottom_sheet"
-    android:orientation="vertical"
     android:paddingHorizontal="@dimen/token_space_24"
     android:paddingBottom="@dimen/token_space_24">
 
     <com.google.android.material.bottomsheet.BottomSheetDragHandleView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content" />
-
-    <!-- Header: State Icon Badge + Title + Subtitle -->
-    <LinearLayout
-        android:layout_width="match_parent"
+        android:id="@+id/updateDragHandle"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
-        <FrameLayout
-            android:id="@+id/updateStateIconBadge"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
-            android:layout_marginEnd="@dimen/token_space_16"
-            android:background="@drawable/bg_update_icon_badge">
-
-            <ImageView
-                android:id="@+id/ivUpdateDialogIcon"
-                android:layout_width="22dp"
-                android:layout_height="22dp"
-                android:layout_gravity="center"
-                android:importantForAccessibility="no"
-                android:src="@drawable/ic_update_download"
-                app:tint="?attr/colorPrimary" />
-        </FrameLayout>
+    <!-- Scrollable content area: shrinks automatically so pinned footer actions are always visible -->
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/updateContentScrollView"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:fadeScrollbars="false"
+        android:overScrollMode="ifContentScrolls"
+        android:scrollbars="vertical"
+        app:layout_constrainedHeight="true"
+        app:layout_constraintBottom_toTopOf="@id/updateActionsContainer"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/updateDragHandle">
 
         <LinearLayout
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
             android:orientation="vertical">
 
-            <TextView
-                android:id="@+id/tvUpdateDialogTitle"
+            <!-- Header: State Icon Badge + Title + Subtitle -->
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/update_dialog_title_available"
-                android:textAppearance="@style/TextAppearance.Contestory.SectionHeading"
-                android:textColor="?attr/colorOnSurface" />
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
-            <TextView
-                android:id="@+id/tvUpdateDialogSubtitle"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:textAppearance="?attr/textAppearanceBodySmall"
-                android:textColor="?attr/colorOnSurfaceVariant"
-                tools:text="A new version of Contestory is ready to download." />
-        </LinearLayout>
-    </LinearLayout>
+                <FrameLayout
+                    android:id="@+id/updateStateIconBadge"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:layout_marginEnd="@dimen/token_space_16"
+                    android:background="@drawable/bg_update_icon_badge">
 
-    <!-- Version Transition Chips & Size -->
-    <LinearLayout
-        android:id="@+id/updateMetaRow"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/token_space_16"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
+                    <ImageView
+                        android:id="@+id/ivUpdateDialogIcon"
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:layout_gravity="center"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_update_download"
+                        app:tint="?attr/colorPrimary" />
+                </FrameLayout>
 
-        <TextView
-            android:id="@+id/tvUpdateVersionFrom"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:background="@drawable/bg_update_version_chip"
-            android:fontFeatureSettings="tnum"
-            android:paddingHorizontal="10dp"
-            android:paddingVertical="@dimen/token_space_4"
-            android:textAppearance="@style/TextAppearance.Contestory.LabelMedium"
-            android:textColor="?attr/colorOnSurfaceVariant"
-            tools:text="v1.0.0" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="@dimen/token_space_8"
-            android:importantForAccessibility="no"
-            android:text="→"
-            android:textAppearance="@style/TextAppearance.Contestory.LabelMedium"
-            android:textColor="?attr/colorOnSurfaceVariant" />
-
-        <TextView
-            android:id="@+id/tvUpdateVersionTo"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:background="@drawable/bg_update_version_chip"
-            android:backgroundTint="?attr/colorPrimaryContainer"
-            android:fontFeatureSettings="tnum"
-            android:paddingHorizontal="10dp"
-            android:paddingVertical="@dimen/token_space_4"
-            android:textAppearance="@style/TextAppearance.Contestory.LabelMedium"
-            android:textColor="?attr/colorPrimary"
-            tools:text="v1.0.1" />
-
-        <View
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:layout_weight="1" />
-
-        <TextView
-            android:id="@+id/tvUpdateDialogSize"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:fontFeatureSettings="tnum"
-            android:textAppearance="@style/TextAppearance.Contestory.MetaTabular"
-            android:textColor="?attr/colorOnSurfaceVariant"
-            android:visibility="gone"
-            tools:text="7.0 MB"
-            tools:visibility="visible" />
-    </LinearLayout>
-
-    <!-- Live Download Progress Panel -->
-    <LinearLayout
-        android:id="@+id/updateProgressContainer"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/token_space_16"
-        android:background="@drawable/bg_banner_stale"
-        android:backgroundTint="?attr/colorSurfaceContainerLow"
-        android:orientation="vertical"
-        android:padding="@dimen/token_card_padding"
-        android:visibility="gone"
-        tools:visibility="visible">
-
-        <com.google.android.material.progressindicator.LinearProgressIndicator
-            android:id="@+id/updateProgressBar"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:max="100"
-            app:indicatorColor="?attr/colorPrimary"
-            app:trackColor="?attr/colorSurfaceContainerHighest"
-            app:trackCornerRadius="4dp"
-            app:trackThickness="8dp" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/token_space_8"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <TextView
-                android:id="@+id/tvUpdateProgressBytes"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:fontFeatureSettings="tnum"
-                android:textAppearance="@style/TextAppearance.Contestory.MetaTabular"
-                android:textColor="?attr/colorOnSurfaceVariant"
-                tools:text="3.2 MB / 7.0 MB" />
-
-            <TextView
-                android:id="@+id/tvUpdateProgressPercent"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFeatureSettings="tnum"
-                android:textAppearance="@style/TextAppearance.Contestory.LabelMedium"
-                android:textColor="?attr/colorPrimary"
-                tools:text="46%" />
-        </LinearLayout>
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/token_space_4"
-            android:text="@string/update_downloading_background_hint"
-            android:textAppearance="?attr/textAppearanceBodySmall"
-            android:textColor="?attr/colorOnSurfaceVariant" />
-    </LinearLayout>
-
-    <!-- Error Banner -->
-    <LinearLayout
-        android:id="@+id/updateErrorContainer"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/token_space_16"
-        android:accessibilityLiveRegion="polite"
-        android:background="@drawable/bg_banner_error"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingHorizontal="@dimen/token_space_12"
-        android:paddingVertical="@dimen/token_space_12"
-        android:visibility="gone"
-        tools:visibility="gone">
-
-        <ImageView
-            android:layout_width="20dp"
-            android:layout_height="20dp"
-            android:layout_marginEnd="@dimen/token_space_12"
-            android:importantForAccessibility="no"
-            android:src="@drawable/ic_error_outline"
-            app:tint="@color/alarm_banner_text" />
-
-        <TextView
-            android:id="@+id/tvUpdateDialogError"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:lineSpacingExtra="2dp"
-            android:textAppearance="?attr/textAppearanceBodySmall"
-            android:textColor="@color/alarm_banner_text"
-            tools:text="The downloaded update couldn't be verified. Try downloading again." />
-    </LinearLayout>
-
-    <!-- What's new Changelog Section -->
-    <LinearLayout
-        android:id="@+id/updateNotesContainer"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/token_space_16"
-        android:orientation="vertical"
-        android:visibility="gone"
-        tools:visibility="visible">
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="@dimen/token_space_8"
-            android:text="@string/update_whats_new"
-            android:textAppearance="?attr/textAppearanceLabelLarge"
-            android:textColor="?attr/colorOnSurfaceVariant" />
-
-        <com.google.android.material.card.MaterialCardView
-            style="@style/Widget.Contestory.Card.Elevated"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content">
-
-            <androidx.constraintlayout.widget.ConstraintLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content">
-
-                <androidx.core.widget.NestedScrollView
-                    android:id="@+id/updateNotesScrollView"
+                <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:fadeScrollbars="false"
-                    android:overScrollMode="ifContentScrolls"
-                    android:scrollbars="vertical"
-                    app:layout_constrainedHeight="true"
-                    app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintHeight_max="220dp"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent">
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tvUpdateDialogTitle"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/update_dialog_title_available"
+                        android:textAppearance="@style/TextAppearance.Contestory.SectionHeading"
+                        android:textColor="?attr/colorOnSurface" />
+
+                    <TextView
+                        android:id="@+id/tvUpdateDialogSubtitle"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:textAppearance="?attr/textAppearanceBodySmall"
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        tools:text="A new version of Contestory is ready to download." />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Version Transition Chips & Size -->
+            <LinearLayout
+                android:id="@+id/updateMetaRow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/token_space_16"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/tvUpdateVersionFrom"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_update_version_chip"
+                    android:fontFeatureSettings="tnum"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="@dimen/token_space_4"
+                    android:textAppearance="@style/TextAppearance.Contestory.LabelMedium"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    tools:text="v1.0.0" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="@dimen/token_space_8"
+                    android:importantForAccessibility="no"
+                    android:text="→"
+                    android:textAppearance="@style/TextAppearance.Contestory.LabelMedium"
+                    android:textColor="?attr/colorOnSurfaceVariant" />
+
+                <TextView
+                    android:id="@+id/tvUpdateVersionTo"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_update_version_chip"
+                    android:backgroundTint="?attr/colorPrimaryContainer"
+                    android:fontFeatureSettings="tnum"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="@dimen/token_space_4"
+                    android:textAppearance="@style/TextAppearance.Contestory.LabelMedium"
+                    android:textColor="?attr/colorPrimary"
+                    tools:text="v1.1.0" />
+
+                <View
+                    android:layout_width="0dp"
+                    android:layout_height="0dp"
+                    android:layout_weight="1" />
+
+                <TextView
+                    android:id="@+id/tvUpdateDialogSize"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFeatureSettings="tnum"
+                    android:textAppearance="@style/TextAppearance.Contestory.MetaTabular"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:visibility="gone"
+                    tools:text="7.1 MB"
+                    tools:visibility="visible" />
+            </LinearLayout>
+
+            <!-- Live Download Progress Panel -->
+            <LinearLayout
+                android:id="@+id/updateProgressContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/token_space_16"
+                android:background="@drawable/bg_banner_stale"
+                android:backgroundTint="?attr/colorSurfaceContainerLow"
+                android:orientation="vertical"
+                android:padding="@dimen/token_card_padding"
+                android:visibility="gone"
+                tools:visibility="visible">
+
+                <com.google.android.material.progressindicator.LinearProgressIndicator
+                    android:id="@+id/updateProgressBar"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:max="100"
+                    app:indicatorColor="?attr/colorPrimary"
+                    app:trackColor="?attr/colorSurfaceContainerHighest"
+                    app:trackCornerRadius="4dp"
+                    app:trackThickness="8dp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/token_space_8"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/tvUpdateProgressBytes"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:fontFeatureSettings="tnum"
+                        android:textAppearance="@style/TextAppearance.Contestory.MetaTabular"
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        tools:text="3.2 MB / 7.1 MB" />
+
+                    <TextView
+                        android:id="@+id/tvUpdateProgressPercent"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFeatureSettings="tnum"
+                        android:textAppearance="@style/TextAppearance.Contestory.LabelMedium"
+                        android:textColor="?attr/colorPrimary"
+                        tools:text="46%" />
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/token_space_4"
+                    android:text="@string/update_downloading_background_hint"
+                    android:textAppearance="?attr/textAppearanceBodySmall"
+                    android:textColor="?attr/colorOnSurfaceVariant" />
+            </LinearLayout>
+
+            <!-- Error Banner -->
+            <LinearLayout
+                android:id="@+id/updateErrorContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/token_space_16"
+                android:accessibilityLiveRegion="polite"
+                android:background="@drawable/bg_banner_error"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="@dimen/token_space_12"
+                android:paddingVertical="@dimen/token_space_12"
+                android:visibility="gone"
+                tools:visibility="gone">
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:layout_marginEnd="@dimen/token_space_12"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_error_outline"
+                    app:tint="@color/alarm_banner_text" />
+
+                <TextView
+                    android:id="@+id/tvUpdateDialogError"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:lineSpacingExtra="2dp"
+                    android:textAppearance="?attr/textAppearanceBodySmall"
+                    android:textColor="@color/alarm_banner_text"
+                    tools:text="The downloaded update couldn't be verified. Try downloading again." />
+            </LinearLayout>
+
+            <!-- What's new Changelog Section -->
+            <LinearLayout
+                android:id="@+id/updateNotesContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/token_space_16"
+                android:orientation="vertical"
+                android:visibility="gone"
+                tools:visibility="visible">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="@dimen/token_space_8"
+                    android:text="@string/update_whats_new"
+                    android:textAppearance="?attr/textAppearanceLabelLarge"
+                    android:textColor="?attr/colorOnSurfaceVariant" />
+
+                <com.google.android.material.card.MaterialCardView
+                    style="@style/Widget.Contestory.Card.Elevated"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
 
                     <TextView
                         android:id="@+id/tvUpdateDialogNotes"
@@ -265,41 +269,51 @@
                         android:padding="@dimen/token_card_padding"
                         android:textAppearance="?attr/textAppearanceBodyMedium"
                         android:textColor="?attr/colorOnSurface"
-                        tools:text="• Removed Testing and Diagnostics from Settings\n• Redirected error actions directly to Reminder reliability" />
-                </androidx.core.widget.NestedScrollView>
-            </androidx.constraintlayout.widget.ConstraintLayout>
-        </com.google.android.material.card.MaterialCardView>
+                        tools:text="• Telegram feedback &amp; community link in Settings\n• Hide permissions card when granted" />
+                </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <!-- Pinned Actions Footer: always visible regardless of release notes length or screen height -->
+    <LinearLayout
+        android:id="@+id/updateActionsContainer"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingTop="@dimen/token_space_16"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnUpdatePrimary"
+            style="@style/Widget.Material3.Button"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:minHeight="@dimen/token_min_touch_target"
+            android:paddingHorizontal="@dimen/token_space_16"
+            android:text="@string/update_action_download"
+            android:textAllCaps="false"
+            android:textAppearance="?attr/textAppearanceLabelLarge"
+            app:cornerRadius="@dimen/token_control_corner_radius"
+            app:icon="@drawable/ic_update_download"
+            app:iconGravity="textStart"
+            app:iconSize="18dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnUpdateSecondary"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/token_space_4"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:minHeight="@dimen/token_min_touch_target"
+            android:text="@string/update_action_later"
+            android:textAllCaps="false"
+            android:textAppearance="?attr/textAppearanceLabelLarge" />
     </LinearLayout>
-
-    <!-- Actions (full-width thumb-friendly Material 3 buttons) -->
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnUpdatePrimary"
-        style="@style/Widget.Material3.Button"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/token_space_24"
-        android:insetTop="0dp"
-        android:insetBottom="0dp"
-        android:minHeight="@dimen/token_min_touch_target"
-        android:paddingHorizontal="@dimen/token_space_16"
-        android:text="@string/update_action_download"
-        android:textAllCaps="false"
-        android:textAppearance="?attr/textAppearanceLabelLarge"
-        app:cornerRadius="@dimen/token_control_corner_radius"
-        app:icon="@drawable/ic_update_download"
-        app:iconGravity="textStart"
-        app:iconSize="18dp" />
-
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnUpdateSecondary"
-        style="@style/Widget.Material3.Button.TextButton"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/token_space_4"
-        android:insetTop="0dp"
-        android:insetBottom="0dp"
-        android:minHeight="@dimen/token_min_touch_target"
-        android:text="@string/update_action_later"
-        android:textAllCaps="false"
-        android:textAppearance="?attr/textAppearanceLabelLarge" />
-</LinearLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

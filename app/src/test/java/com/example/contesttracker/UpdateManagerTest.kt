@@ -193,8 +193,21 @@ class UpdateManagerTest {
         assertTrue(VersionComparator.isNewerVersion("1.0.0", "v1.0.1"))
         assertTrue(VersionComparator.isNewerVersion("1.0.0", "v1.1.0"))
         assertTrue(VersionComparator.isNewerVersion("1.0.0-beta", "v1.0.0"))
+        assertTrue(VersionComparator.isNewerVersion("1.0.0-alpha.2", "1.0.0-alpha.10"))
         assertFalse(VersionComparator.isNewerVersion("1.0.0", "v1.0.0"))
         assertFalse(VersionComparator.isNewerVersion("1.1.0", "v1.0.9"))
+        assertNull(VersionComparator.parse("1.2.invalid"))
+        assertNull(VersionComparator.parse(""))
+    }
+
+    @Test
+    fun parseContentRange_handlesCaseInsensitiveAndMalformedHeaders() {
+        assertEquals(1024L, UpdateManager.parseContentRangeStart("bytes 1024-7481505/7481506"))
+        assertEquals(512L, UpdateManager.parseContentRangeStart("BYTES 512-1023/*"))
+        assertNull(UpdateManager.parseContentRangeStart("invalid"))
+        assertEquals(7481506L, UpdateManager.parseContentRangeTotal("bytes */7481506"))
+        assertEquals(42L, UpdateManager.parseContentRangeTotal("BYTES */42"))
+        assertNull(UpdateManager.parseContentRangeTotal("bytes 0-10/11"))
     }
 
     @Test

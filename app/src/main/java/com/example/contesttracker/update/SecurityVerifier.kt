@@ -14,6 +14,17 @@ import java.security.MessageDigest
 object SecurityVerifier {
 
     private const val TAG = "SecurityVerifier"
+    private val HEX_CHARS = "0123456789abcdef".toCharArray()
+
+    private fun ByteArray.toLowerHex(): String {
+        val out = CharArray(size * 2)
+        for (i in indices) {
+            val v = this[i].toInt() and 0xFF
+            out[i * 2] = HEX_CHARS[v ushr 4]
+            out[i * 2 + 1] = HEX_CHARS[v and 0x0F]
+        }
+        return String(out)
+    }
 
     /**
      * Computes the SHA-256 of [apkFile] and compares it to [expectedHash]
@@ -32,14 +43,14 @@ object SecurityVerifier {
         return try {
             val digest = MessageDigest.getInstance("SHA-256")
             apkFile.inputStream().buffered().use { stream ->
-                val buf = ByteArray(8_192)
+                val buf = ByteArray(16_384)
                 var n: Int
                 while (stream.read(buf).also { n = it } != -1) {
                     digest.update(buf, 0, n)
                 }
             }
-            val actualHex   = digest.digest().joinToString("") { "%02x".format(it) }
-            val expectedHex = expectedHash.trim().lowercase()
+            val actualHex = digest.digest().toLowerHex()
+            val expectedHex = expectedHash.trim().lowercase(java.util.Locale.ROOT)
 
             if (actualHex == expectedHex) {
                 Log.i(TAG, "SHA-256 OK ✓")
