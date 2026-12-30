@@ -8,7 +8,6 @@
     android:layout_height="wrap_content"
     android:layout_marginHorizontal="@dimen/token_screen_gutter"
     android:layout_marginBottom="@dimen/token_card_gap"
-    android:animateLayoutChanges="true"
     android:background="@drawable/bg_contest_card"
     android:clickable="true"
     android:focusable="true"

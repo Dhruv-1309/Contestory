@@ -174,7 +174,10 @@ class ReminderAdapter(
             }
 
             val isExpanded = contest.id in expandedIds
+            expandedBody.animate().cancel()
+            expandedBody.alpha = 1f
             expandedBody.isVisible = isExpanded
+            chevron.animate().cancel()
             chevron.rotation = if (isExpanded) 180f else 0f
             ViewCompat.setStateDescription(
                 itemView,
@@ -191,20 +194,32 @@ class ReminderAdapter(
                     expandedIds.add(contest.id)
                     true
                 }
-                expandedBody.isVisible = nowExpanded
                 val targetRotation = if (nowExpanded) 180f else 0f
-                val reducedMotion = runCatching {
-                    android.provider.Settings.Global.getFloat(
-                        context.contentResolver,
-                        android.provider.Settings.Global.ANIMATOR_DURATION_SCALE,
-                        1f
-                    ) == 0f
-                }.getOrDefault(false)
+                val reducedMotion = ContestoryMotion.isReducedMotionEnabled(context)
+                chevron.animate().cancel()
+                expandedBody.animate().cancel()
                 if (reducedMotion) {
-                    chevron.animate().cancel()
                     chevron.rotation = targetRotation
+                    expandedBody.alpha = 1f
+                    expandedBody.isVisible = nowExpanded
                 } else {
-                    chevron.animate().rotation(targetRotation).setDuration(150L).start()
+                    chevron.animate()
+                        .rotation(targetRotation)
+                        .setDuration(ContestoryMotion.ACCORDION_DURATION_MS)
+                        .setInterpolator(ContestoryMotion.EASE_OUT)
+                        .start()
+                    if (nowExpanded) {
+                        expandedBody.alpha = 0f
+                        expandedBody.isVisible = true
+                        expandedBody.animate()
+                            .alpha(1f)
+                            .setDuration(ContestoryMotion.ACCORDION_DURATION_MS)
+                            .setInterpolator(ContestoryMotion.EASE_OUT)
+                            .start()
+                    } else {
+                        expandedBody.isVisible = false
+                        expandedBody.alpha = 1f
+                    }
                 }
                 ViewCompat.setStateDescription(
                     itemView,

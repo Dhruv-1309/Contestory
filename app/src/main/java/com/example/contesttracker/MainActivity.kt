@@ -416,7 +416,9 @@ class MainActivity : AppCompatActivity() {
             outgoing = outgoing,
             incoming = subScreen,
             enterOffsetFraction = SUBSCREEN_ENTER_FRACTION,
-            exitOffsetFraction = SUBSCREEN_EXIT_FRACTION
+            exitOffsetFraction = -SUBSCREEN_EXIT_FRACTION,
+            enterDurationMs = ContestoryMotion.SUBSCREEN_ENTER_DURATION_MS,
+            exitDurationMs = ContestoryMotion.SUBSCREEN_EXIT_DURATION_MS
         )
 
         topAppBar.title = when (subScreen) {
@@ -432,7 +434,7 @@ class MainActivity : AppCompatActivity() {
         )
         topAppBar.navigationContentDescription = getString(R.string.action_back)
         topAppBar.setNavigationOnClickListener { closeSettingsSubScreen() }
-        bottomNavContainer.isVisible = false
+        setBottomNavVisible(false)
         backPressedCallback.isEnabled = true
         contestsAdapter?.stopCountdown()
         if (subScreen == settingsUpdatesLayout) {
@@ -449,7 +451,7 @@ class MainActivity : AppCompatActivity() {
         topAppBar.setTitleTextAppearance(this, R.style.TextAppearance_Contestory_ScreenTitle)
         topAppBar.navigationIcon = null
         topAppBar.setNavigationOnClickListener(null)
-        bottomNavContainer.isVisible = true
+        setBottomNavVisible(true)
         backPressedCallback.isEnabled = false
         if (outgoing != null) {
             currentScreenView = settingsLayout
@@ -457,7 +459,9 @@ class MainActivity : AppCompatActivity() {
                 outgoing = outgoing,
                 incoming = settingsLayout,
                 enterOffsetFraction = -SUBSCREEN_EXIT_FRACTION,
-                exitOffsetFraction = -SUBSCREEN_ENTER_FRACTION
+                exitOffsetFraction = SUBSCREEN_ENTER_FRACTION,
+                enterDurationMs = ContestoryMotion.SUBSCREEN_ENTER_DURATION_MS,
+                exitDurationMs = ContestoryMotion.SUBSCREEN_EXIT_DURATION_MS
             )
             topAppBar.title = getString(R.string.nav_settings)
             contestsAdapter?.stopCountdown()
@@ -1302,11 +1306,62 @@ class MainActivity : AppCompatActivity() {
         else -> 3
     }
 
+    private fun setBottomNavVisible(visible: Boolean) {
+        if (!::bottomNavContainer.isInitialized) return
+        val nav = bottomNavContainer
+        val slideOffsetPx = 12f * resources.displayMetrics.density
+        val wasVisible = nav.isVisible
+        nav.animate().cancel()
+
+        if (isReducedMotionEnabled()) {
+            nav.isVisible = visible
+            nav.alpha = 1f
+            nav.translationY = 0f
+            return
+        }
+
+        if (visible) {
+            if (wasVisible && nav.alpha == 1f && nav.translationY == 0f) return
+            if (!wasVisible) {
+                nav.alpha = 0f
+                nav.translationY = slideOffsetPx
+                nav.isVisible = true
+            }
+            nav.animate()
+                .alpha(1f)
+                .translationY(0f)
+                .setDuration(ContestoryMotion.NAV_PILL_DURATION_MS)
+                .setInterpolator(ContestoryMotion.EASE_OUT)
+                .withEndAction {
+                    nav.alpha = 1f
+                    nav.translationY = 0f
+                }
+                .start()
+        } else {
+            if (!wasVisible) return
+            nav.animate()
+                .alpha(0f)
+                .translationY(slideOffsetPx)
+                .setDuration(ContestoryMotion.NAV_PILL_DURATION_MS)
+                .setInterpolator(ContestoryMotion.EASE_OUT)
+                .withEndAction {
+                    if (activeSettingsSubScreen != null) {
+                        nav.isVisible = false
+                    }
+                    nav.alpha = 1f
+                    nav.translationY = 0f
+                }
+                .start()
+        }
+    }
+
     private fun animateScreenTransition(
         outgoing: View?,
         incoming: View,
         enterOffsetFraction: Float,
         exitOffsetFraction: Float,
+        enterDurationMs: Long = ContestoryMotion.TAB_ENTER_DURATION_MS,
+        exitDurationMs: Long = ContestoryMotion.TAB_EXIT_DURATION_MS,
         animate: Boolean = true
     ) {
         val views = allScreenViews()
@@ -1320,6 +1375,10 @@ class MainActivity : AppCompatActivity() {
             }
             return
         }
+
+        // Capture live state before cancelling so rapid switches retarget cleanly instead of flashing
+        val incomingWasVisible = incoming.isVisible
+        val outgoingWasVisible = outgoing.isVisible
 
         // Immediately hide any third screen left behind by a rapid previous switch
         views.forEach { v ->
@@ -1335,29 +1394,33 @@ class MainActivity : AppCompatActivity() {
             .takeIf { it > 0 }?.toFloat()
             ?: resources.displayMetrics.widthPixels.toFloat()
 
-        incoming.translationX = enterOffsetFraction * width
-        incoming.alpha = 0f
+        if (!incomingWasVisible) {
+            incoming.translationX = enterOffsetFraction * width
+            incoming.alpha = 0f
+        }
         incoming.isVisible = true
         incoming.bringToFront()
         incoming.animate()
             .translationX(0f)
             .alpha(1f)
-            .setDuration(TAB_ENTER_DURATION_MS)
-            .setInterpolator(FAST_OUT_SLOW_IN)
+            .setDuration(enterDurationMs)
+            .setInterpolator(ContestoryMotion.EASE_OUT)
             .withEndAction {
                 incoming.translationX = 0f
                 incoming.alpha = 1f
             }
             .start()
 
-        outgoing.translationX = 0f
-        outgoing.alpha = 1f
+        if (!outgoingWasVisible) {
+            outgoing.translationX = 0f
+            outgoing.alpha = 1f
+        }
         outgoing.isVisible = true
         outgoing.animate()
             .translationX(exitOffsetFraction * width)
             .alpha(0f)
-            .setDuration(TAB_EXIT_DURATION_MS)
-            .setInterpolator(FAST_OUT_LINEAR_IN)
+            .setDuration(exitDurationMs)
+            .setInterpolator(ContestoryMotion.EASE_OUT)
             .withEndAction {
                 if (currentScreenView != outgoing) {
                     outgoing.isVisible = false
@@ -1375,7 +1438,7 @@ class MainActivity : AppCompatActivity() {
         topAppBar.setTitleTextAppearance(this, R.style.TextAppearance_Contestory_ScreenTitle)
         topAppBar.navigationIcon = null
         topAppBar.setNavigationOnClickListener(null)
-        bottomNavContainer.isVisible = true
+        setBottomNavVisible(true)
         if (::backPressedCallback.isInitialized) backPressedCallback.isEnabled = false
 
         val forward = outgoing == null || tabIndex(target) >= tabIndex(outgoing)
@@ -1704,16 +1767,34 @@ class MainActivity : AppCompatActivity() {
         val oemChevron = settingsReliabilityLayout.findViewById<View>(R.id.ivOemChevron)
         settingsReliabilityLayout.findViewById<View>(R.id.rowOemGuidanceHeader)?.setOnClickListener {
             val nextVisible = oemBody?.isVisible != true
-            oemBody?.isVisible = nextVisible
             oemToggle?.text = getString(
                 if (nextVisible) R.string.oem_guidance_action_hide else R.string.oem_guidance_action_show
             )
             val oemRotation = if (nextVisible) 180f else 0f
+            oemChevron?.animate()?.cancel()
+            oemBody?.animate()?.cancel()
             if (isReducedMotionEnabled()) {
-                oemChevron?.animate()?.cancel()
                 oemChevron?.rotation = oemRotation
+                oemBody?.alpha = 1f
+                oemBody?.isVisible = nextVisible
             } else {
-                oemChevron?.animate()?.rotation(oemRotation)?.setDuration(180L)?.start()
+                oemChevron?.animate()
+                    ?.rotation(oemRotation)
+                    ?.setDuration(ContestoryMotion.ACCORDION_DURATION_MS)
+                    ?.setInterpolator(ContestoryMotion.EASE_OUT)
+                    ?.start()
+                if (nextVisible) {
+                    oemBody?.alpha = 0f
+                    oemBody?.isVisible = true
+                    oemBody?.animate()
+                        ?.alpha(1f)
+                        ?.setDuration(ContestoryMotion.ACCORDION_DURATION_MS)
+                        ?.setInterpolator(ContestoryMotion.EASE_OUT)
+                        ?.start()
+                } else {
+                    oemBody?.isVisible = false
+                    oemBody?.alpha = 1f
+                }
             }
         }
         settingsReliabilityLayout.findViewById<MaterialButton>(R.id.btnOpenAppInfo)?.setOnClickListener {
@@ -3029,13 +3110,8 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun isReducedMotionEnabled(): Boolean = runCatching {
-        android.provider.Settings.Global.getFloat(
-            contentResolver,
-            android.provider.Settings.Global.ANIMATOR_DURATION_SCALE,
-            1f
-        ) == 0f
-    }.getOrDefault(false)
+    private fun isReducedMotionEnabled(): Boolean =
+        ContestoryMotion.isReducedMotionEnabled(this)
 
     private fun showContestDetailSheet(contest: ContestModel) {
         val dialog = BottomSheetDialog(this)
@@ -3286,21 +3362,7 @@ class MainActivity : AppCompatActivity() {
             openBtn.setOnClickListener(null)
         }
 
-        // Subtle short sheet-entry transition (respects system reduced motion)
-        val contentRoot = view.findViewById<View>(R.id.sheetContentRoot)
-        if (!isReducedMotionEnabled() && contentRoot != null) {
-            contentRoot.alpha = 0.85f
-            contentRoot.translationY = 18f
-            dialog.setOnShowListener {
-                contentRoot.animate()
-                    .alpha(1f)
-                    .translationY(0f)
-                    .setDuration(180L)
-                    .setInterpolator(android.view.animation.DecelerateInterpolator(2f))
-                    .start()
-            }
-        }
-
+        dialog.dismissWithAnimation = true
         dialog.show()
     }
 
@@ -3337,13 +3399,9 @@ class MainActivity : AppCompatActivity() {
         private const val STATE_SCHEDULE_WEEK_OFFSET = "state_schedule_week_offset"
         private const val STATE_SCHEDULE_DATE_KEY = "state_schedule_date_key"
         private const val STATE_REMINDERS_VIEW_FILTER = "state_reminders_view_filter"
-        private const val TAB_ENTER_DURATION_MS = 220L
-        private const val TAB_EXIT_DURATION_MS = 150L
         private const val TAB_ENTER_FRACTION = 0.07f
         private const val TAB_EXIT_FRACTION = 0.04f
         private const val SUBSCREEN_ENTER_FRACTION = 0.12f
         private const val SUBSCREEN_EXIT_FRACTION = 0.06f
-        private val FAST_OUT_SLOW_IN = android.view.animation.PathInterpolator(0.4f, 0f, 0.2f, 1f)
-        private val FAST_OUT_LINEAR_IN = android.view.animation.PathInterpolator(0.4f, 0f, 1f, 1f)
     }
 }

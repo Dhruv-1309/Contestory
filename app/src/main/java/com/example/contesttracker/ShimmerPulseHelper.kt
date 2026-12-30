@@ -1,7 +1,6 @@
 package com.example.contesttracker
 
 import android.animation.ObjectAnimator
-import android.provider.Settings
 import android.view.View
 
 /**
@@ -12,14 +11,15 @@ class ShimmerPulseHelper(private val target: View) {
     private var animator: ObjectAnimator? = null
 
     fun start() {
-        if (isReducedMotion()) {
+        if (ContestoryMotion.isReducedMotionEnabled(target.context)) {
             stop()
             return
         }
         if (animator?.isRunning == true) return
         target.alpha = 0.72f
         animator = ObjectAnimator.ofFloat(target, View.ALPHA, 0.72f, 1f).apply {
-            duration = 200L
+            duration = ContestoryMotion.SKELETON_FADE_DURATION_MS
+            interpolator = ContestoryMotion.EASE_OUT
             start()
         }
     }
@@ -29,12 +29,4 @@ class ShimmerPulseHelper(private val target: View) {
         animator = null
         target.alpha = 1f
     }
-
-    private fun isReducedMotion(): Boolean = runCatching {
-        Settings.Global.getFloat(
-            target.context.contentResolver,
-            Settings.Global.ANIMATOR_DURATION_SCALE,
-            1f
-        ) == 0f
-    }.getOrDefault(false)
 }
