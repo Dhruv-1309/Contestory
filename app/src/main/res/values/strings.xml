@@ -75,11 +75,11 @@
     <!-- Home screen empty state strings -->
     <string name="home_empty_no_contests_title">No contests today</string>
     <string name="home_empty_no_contests_subtitle">There are no contests scheduled for today on the selected platforms. Check back tomorrow!</string>
-    <string name="home_empty_all_done_title">All done for today! ðŸŽ‰</string>
+    <string name="home_empty_all_done_title">All done for today! 🎉</string>
     <string name="home_empty_all_done_subtitle">All of today\'s contests have ended. Come back tomorrow for more.</string>
 
     <!-- Shown when displaying cached data after a network failure -->
-    <string name="stale_data_banner">âš ï¸ Offline â€” showing cached data. Tap to refresh.</string>
+    <string name="stale_data_banner">⚠️ Offline — showing cached data. Tap to refresh.</string>
 
     <!-- Dynamic strings for adapters -->
     <string name="today">TODAY</string>
@@ -104,9 +104,9 @@
     <string name="error_browser">Cannot open browser</string>
 
     <string name="reminders_empty_title">No reminders set</string>
-    <string name="reminders_empty_subtitle">Tap the bell on any contest in the Contests tab to schedule 1h, 15m, and 5m alerts.</string>
+    <string name="reminders_empty_subtitle">Tap the bell on any contest in the Contests tab to schedule 1h, 15m, 5m, and start alerts.</string>
     <string name="reminders_browse_schedule">Browse Contests</string>
-    <string name="reminders_info_concise">Default reminders: 1h, 15m, 5m before</string>
+    <string name="reminders_info_concise">Default reminders: 1h, 15m, 5m before · At start</string>
     <string name="a11y_day_selected">selected</string>
     <string name="a11y_day_no_contests">no contests</string>
 
@@ -221,7 +221,7 @@
     <string name="detail_time">Time</string>
     <string name="detail_timezone">Timezone</string>
     <string name="detail_status">Status</string>
-    <string name="detail_active_offsets_format">Alerts: %1$s before start</string>
+    <string name="detail_active_offsets_format">Alerts: %1$s</string>
     <string name="last_sync_format">Updated %1$s</string>
     <string name="last_sync_cached">Showing saved data</string>
     <string name="last_sync_cached_time_format">Saved data · Updated %1$s</string>
@@ -261,6 +261,8 @@
     <string name="reminders_next_none_subtitle">Turn on reminders on upcoming contests to see them here.</string>
     <string name="reminders_next_perm_title">Permission required</string>
     <string name="reminders_next_perm_subtitle">Grant required permissions in Reminder reliability so scheduled alerts can appear.</string>
+    <string name="reminders_next_exact_fallback_title">Best-effort reminders active</string>
+    <string name="reminders_next_exact_fallback_subtitle">Alerts are queued with inexact timing and may be delayed. Allow Exact alarms in Reminder reliability for on-time alerts.</string>
     <string name="reminders_next_master_off_title">Contest reminders paused</string>
     <string name="reminders_next_master_off_subtitle">Your saved preferences are kept. Turn on Receive contest reminders in Settings to resume.</string>
     <string name="reminders_next_error_title">Unable to schedule</string>
@@ -328,6 +330,7 @@
     <string name="reminder_expanded_master_off">Notifications are off in Settings.</string>
     <string name="reminder_expanded_platform_off">%1$s reminders are off in Settings.</string>
     <string name="reminder_expanded_perm_missing">Permission required. Grant missing permissions in Reminder reliability to schedule alerts.</string>
+    <string name="reminder_expanded_exact_fallback">Exact alarm access is off. Alerts are queued with best-effort timing and may be delayed — grant Exact alarms in Reminder reliability for on-time alerts.</string>
     <string name="reminder_expanded_no_upcoming">All reminder times for this contest have already passed.</string>
     <string name="reminder_expanded_failed">Unable to schedule alerts for this contest. Try retrying or check Reminder reliability.</string>
     <string name="reminder_expanded_unavailable">Scheduling status could not be confirmed yet. Tap Retry to refresh.</string>

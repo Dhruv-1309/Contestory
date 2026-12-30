@@ -486,14 +486,6 @@ class NotificationScheduler(private val context: Context) {
         if (triggerAtMillis <= System.currentTimeMillis()) return ScheduleOutcome.FAILED
 
         val leadLabel = leadTimeLabel(offsetMinutes)
-        val body = if (isTest) {
-            "15-second test notification fired reliably!"
-        } else when (offsetMinutes) {
-            60 -> "$title starts in 1 hour. Get ready!"
-            15 -> "$title starts in 15 minutes. Join now!"
-            0 -> "$title is starting now! Open and join."
-            else -> "$title starts in $leadLabel. Get ready!"
-        }
 
         val intent = Intent(appContext, NotificationReceiver::class.java).apply {
             action = NotificationReceiver.ACTION_CONTEST_REMINDER
@@ -510,7 +502,6 @@ class NotificationScheduler(private val context: Context) {
             // Legacy extras for compatibility with older receivers
             putExtra("contest_name", title)
             putExtra("url", contestUrl)
-            putExtra("body", body)
             putExtra("notification_id", requestCode)
         }
 

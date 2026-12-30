@@ -2486,14 +2486,7 @@ class MainActivity : AppCompatActivity() {
                         } else {
                             emptyList()
                         }
-                        val compactOffsets = if (futureOffsets.isNotEmpty()) {
-                            val compact = futureOffsets.joinToString(", ") { (min, _) ->
-                                if (min == 60) "1h" else "${min}m"
-                            }
-                            getString(R.string.reminders_offsets_compact_format, compact)
-                        } else {
-                            ""
-                        }
+                        val compactOffsets = formatOffsetsSummary(futureOffsets.map { it.first })
                         val expandedLines = when (effectiveState) {
                             is EffectiveReminderState.Scheduled -> futureOffsets.joinToString("\n") { (min, _) ->
                                 val trigger = contest.startMillis - min * 60_000L
@@ -2502,7 +2495,12 @@ class MainActivity : AppCompatActivity() {
                                     triggerMillis = trigger,
                                     contestStartMillis = contest.startMillis
                                 )
-                                "${NotificationScheduler.leadTimeLabel(min)} before \u2014 $triggerStr"
+                                val label = if (min == 0) {
+                                    getString(R.string.reminder_offset_at_start)
+                                } else {
+                                    "${NotificationScheduler.leadTimeLabel(min)} before"
+                                }
+                                "$label \u2014 $triggerStr"
                             }
                             is EffectiveReminderState.DisabledInSettings -> when (effectiveState.reason) {
                                 EffectiveReminderState.DisabledInSettings.SettingsReason.MASTER_OFF ->
@@ -2511,7 +2509,11 @@ class MainActivity : AppCompatActivity() {
                                     getString(R.string.reminder_expanded_platform_off, contest.platform?.displayName ?: "")
                             }
                             is EffectiveReminderState.PermissionRequired ->
-                                getString(R.string.reminder_expanded_perm_missing)
+                                if (!effectiveState.missingNotifications && effectiveState.missingExactAlarms) {
+                                    getString(R.string.reminder_expanded_exact_fallback)
+                                } else {
+                                    getString(R.string.reminder_expanded_perm_missing)
+                                }
                             EffectiveReminderState.NoUpcomingReminder ->
                                 getString(R.string.reminder_expanded_no_upcoming)
                             is EffectiveReminderState.SchedulingFailed ->
@@ -2550,7 +2552,10 @@ class MainActivity : AppCompatActivity() {
                 val crossDayTemplate = getString(R.string.reminder_cross_day_summary)
                 val summary = when {
                     !areNotificationsEnabled -> NextReminderSummary.MasterOff
-                    !notifGranted || !exactGranted -> NextReminderSummary.PermissionMissing
+                    !notifGranted || !exactGranted -> NextReminderSummary.PermissionMissing(
+                        missingNotifications = !notifGranted,
+                        missingExactAlarms = !exactGranted
+                    )
                     verificationError != null || alarmSummary == null -> NextReminderSummary.Unavailable
                     earliestAlert != null -> {
                         val dateText = ContestTimeUtils.formatReminderSummaryDate(
@@ -2861,15 +2866,25 @@ class MainActivity : AppCompatActivity() {
                 tvNextReminderMeta.text = "${summary.dateLabel} \u00B7 $offsetLabel"
                 btnNextReminderAction.isVisible = false
             }
-            NextReminderSummary.PermissionMissing -> {
+            is NextReminderSummary.PermissionMissing -> {
                 ivNextReminderIcon.setImageResource(R.drawable.ic_warning_outline)
                 androidx.core.widget.ImageViewCompat.setImageTintList(ivNextReminderIcon, android.content.res.ColorStateList.valueOf(warn))
-                tvNextReminderEyebrow.text = getString(R.string.reminder_state_permission_required)
+                val onlyExactMissing = !summary.missingNotifications && summary.missingExactAlarms
+                tvNextReminderEyebrow.text = getString(
+                    if (onlyExactMissing) R.string.reminder_state_exact_alarm_fallback
+                    else R.string.reminder_state_permission_required
+                )
                 tvNextReminderEyebrow.setTextColor(warn)
                 tvNextReminderOffset.isVisible = false
                 tvNextReminderTime.isVisible = false
-                tvNextReminderContest.text = getString(R.string.reminders_next_perm_title)
-                tvNextReminderMeta.text = getString(R.string.reminders_next_perm_subtitle)
+                tvNextReminderContest.text = getString(
+                    if (onlyExactMissing) R.string.reminders_next_exact_fallback_title
+                    else R.string.reminders_next_perm_title
+                )
+                tvNextReminderMeta.text = getString(
+                    if (onlyExactMissing) R.string.reminders_next_exact_fallback_subtitle
+                    else R.string.reminders_next_perm_subtitle
+                )
                 btnNextReminderAction.isVisible = true
                 btnNextReminderAction.text = getString(R.string.reminder_action_fix_permission)
                 btnNextReminderAction.setOnClickListener { openSettingsReliabilitySection() }
@@ -2942,7 +2957,10 @@ class MainActivity : AppCompatActivity() {
             val offsetMinutes: Int,
             val dateLabel: String
         ) : NextReminderSummary()
-        data object PermissionMissing : NextReminderSummary()
+        data class PermissionMissing(
+            val missingNotifications: Boolean,
+            val missingExactAlarms: Boolean
+        ) : NextReminderSummary()
         data object MasterOff : NextReminderSummary()
         data object Error : NextReminderSummary()
         data object Unavailable : NextReminderSummary()
@@ -2983,6 +3001,20 @@ class MainActivity : AppCompatActivity() {
         val nextReminderSummary: NextReminderSummary,
         val remindersEmptyKind: RemindersEmptyKind
     )
+
+    private fun formatOffsetsSummary(offsetsMinutes: List<Int>): String {
+        val preLabels = offsetsMinutes.filter { it > 0 }.map { if (it == 60) "1h" else "${it}m" }
+        val hasAtStart = offsetsMinutes.any { it == 0 }
+        return when {
+            preLabels.isNotEmpty() && hasAtStart ->
+                "${getString(R.string.reminders_offsets_compact_format, preLabels.joinToString(", "))} \u00B7 ${getString(R.string.reminder_offset_at_start)}"
+            preLabels.isNotEmpty() ->
+                getString(R.string.reminders_offsets_compact_format, preLabels.joinToString(", "))
+            hasAtStart ->
+                getString(R.string.reminder_offset_at_start)
+            else -> ""
+        }
+    }
 
     private fun isReducedMotionEnabled(): Boolean = runCatching {
         android.provider.Settings.Global.getFloat(
@@ -3101,20 +3133,23 @@ class MainActivity : AppCompatActivity() {
 
                     // Never show an active blue effective switch when blocked or unverified.
                     isBindingSwitches = true
-                    alarmSwitch.isVisible = isDirectlyToggleable
-                    if (isDirectlyToggleable) {
-                        alarmSwitch.isChecked = state is EffectiveReminderState.Scheduled
+                    try {
+                        alarmSwitch.isVisible = isDirectlyToggleable
+                        if (isDirectlyToggleable) {
+                            alarmSwitch.isChecked = state is EffectiveReminderState.Scheduled
+                        }
+                        savedPrefDivider.isVisible = isBlockedWithEditablePref
+                        savedPrefRow.isVisible = isBlockedWithEditablePref
+                        if (isBlockedWithEditablePref) {
+                            savedPrefSwitch.isChecked = userPrefEnabled
+                            savedPrefHelper?.setText(
+                                if (userPrefEnabled) R.string.detail_individual_pref_helper
+                                else R.string.detail_individual_pref_helper_off
+                            )
+                        }
+                    } finally {
+                        isBindingSwitches = false
                     }
-                    savedPrefDivider.isVisible = isBlockedWithEditablePref
-                    savedPrefRow.isVisible = isBlockedWithEditablePref
-                    if (isBlockedWithEditablePref) {
-                        savedPrefSwitch.isChecked = userPrefEnabled
-                        savedPrefHelper?.setText(
-                            if (userPrefEnabled) R.string.detail_individual_pref_helper
-                            else R.string.detail_individual_pref_helper_off
-                        )
-                    }
-                    isBindingSwitches = false
 
                     // Simplified blocked-state copy: remove redundant saved-pref line (already shown in savedPrefRow)
                     savedPrefNote.isVisible = false
@@ -3165,12 +3200,10 @@ class MainActivity : AppCompatActivity() {
                     }
 
                     if (state is EffectiveReminderState.Scheduled && state.futureOffsetsMinutes.isNotEmpty()) {
-                        val labels = state.futureOffsetsMinutes.filter { it > 0 }.map {
-                            if (it == 60) "1h" else "${it}m"
-                        }
-                        if (labels.isNotEmpty()) {
+                        val summary = formatOffsetsSummary(state.futureOffsetsMinutes)
+                        if (summary.isNotEmpty()) {
                             offsetsText.isVisible = true
-                            offsetsText.text = getString(R.string.detail_active_offsets_format, labels.joinToString(", "))
+                            offsetsText.text = getString(R.string.detail_active_offsets_format, summary)
                         } else {
                             offsetsText.isVisible = false
                         }
@@ -3192,8 +3225,8 @@ class MainActivity : AppCompatActivity() {
                 lifecycle.removeObserver(sheetResumeObserver)
             }
 
-            alarmSwitch.setOnCheckedChangeListener { buttonView, isChecked ->
-                if (isBindingSwitches || !buttonView.isPressed) return@setOnCheckedChangeListener
+            alarmSwitch.setOnCheckedChangeListener { _, isChecked ->
+                if (isBindingSwitches) return@setOnCheckedChangeListener
                 onReminderToggled(contest, isChecked) {
                     if (dialog.isShowing) renderEffectiveState()
                 }
@@ -3208,8 +3241,8 @@ class MainActivity : AppCompatActivity() {
 
             // Separated muted control: edits saved individual preference while blocked without
             // silently enabling master or platform settings.
-            savedPrefSwitch.setOnCheckedChangeListener { buttonView, isChecked ->
-                if (isBindingSwitches || !buttonView.isPressed) return@setOnCheckedChangeListener
+            savedPrefSwitch.setOnCheckedChangeListener { _, isChecked ->
+                if (isBindingSwitches) return@setOnCheckedChangeListener
                 savedPrefHelper?.setText(
                     if (isChecked) R.string.detail_individual_pref_helper
                     else R.string.detail_individual_pref_helper_off
